@@ -42,7 +42,7 @@ export default function Login({ onLogin }) {
           }}
         >
           <img
-            src="public/icons/Linker-icon-light.png"
+            src="icons/Linker-icon-light.png"
             alt="Linker Logo"
             style={{ width: "100px", display: "block" }}
             onError={(e) => (e.target.style.visibility = "hidden")}
