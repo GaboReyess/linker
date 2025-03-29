@@ -72,7 +72,7 @@ export default function Register() {
     <div className="d-flex justify-content-center align-items-center vh-100 bg-light-subtle">
       <div className="card shadow-lg p-4" style={{ maxWidth: "500px", width: "100%" }}>
         <div className="text-center mb-3">
-          <img src="public/icons/Linker-icon-light.png" alt="Linker Logo" style={{ width: "100px" }} />
+          <img src="icons/Linker-icon-light.png" alt="Linker Logo" style={{ width: "100px" }} />
         </div>
         <h2 className="mb-3 text-center">Linker - Registro</h2>
         <form onSubmit={handleRegister}>
