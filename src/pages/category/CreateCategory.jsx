@@ -8,18 +8,18 @@ export default function CreateCategory() {
     description: "",
     color: "#4F46E5",
   });
-  const [userId, setUserId] = useState(null)
+  const [userId, setUserId] = useState(null);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
   const navigate = useNavigate();
 
   useEffect(() => {
     const getUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser()
-      if (user) setUserId(user.id)
-    }
-    getUser()
-  }, [])
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) setUserId(user.id);
+    };
+    getUser();
+  }, []);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -52,8 +52,8 @@ export default function CreateCategory() {
 
   return (
     <div className="container mt-5" style={{ maxWidth: "600px" }}>
-      <h2 className="mb-4">Crear nueva categoría</h2>
-      <form onSubmit={handleSubmit}>
+      <h2 className="mb-4 text-center">Crear nueva categoría</h2>
+      <form onSubmit={handleSubmit} className="p-4 shadow rounded bg-light">
         <div className="mb-3">
           <label htmlFor="name" className="form-label">Nombre</label>
           <input
@@ -68,7 +68,7 @@ export default function CreateCategory() {
         </div>
 
         <div className="mb-3">
-          <label htmlFor="descripcion" className="form-label">Descripción</label>
+          <label htmlFor="description" className="form-label">Descripción</label>
           <textarea
             name="description"
             className="form-control"
@@ -79,7 +79,7 @@ export default function CreateCategory() {
         </div>
 
         <div className="mb-3">
-          <label htmlFor="color" className="form-label">Color (selector)</label>
+          <label htmlFor="color" className="form-label">Color</label>
           <input
             type="color"
             name="color"
@@ -92,7 +92,7 @@ export default function CreateCategory() {
         {error && <div className="alert alert-danger">{error}</div>}
         {success && <div className="alert alert-success">{success}</div>}
 
-        <button type="submit" className="btn btn-primary w-100">
+        <button type="submit" className="btn btn-primary w-100 rounded-pill">
           Crear categoría
         </button>
       </form>

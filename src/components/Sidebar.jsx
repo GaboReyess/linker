@@ -6,7 +6,6 @@ import DashboardIcon from "@mui/icons-material/Dashboard";
 import CategoryIcon from "@mui/icons-material/Category";
 import LogoutIcon from "@mui/icons-material/Logout";
 import AccountBoxIcon from "@mui/icons-material/AccountBox";
-import WidgetsIcon from "@mui/icons-material/Widgets";
 
 export default function Sidebar() {
   const navigate = useNavigate();
@@ -42,7 +41,7 @@ export default function Sidebar() {
       {/* Parte superior */}
       <Box>
         <Tooltip title="Inicio">
-          <ListItem button onClick={() => navigate("/")}>
+          <ListItem component="div" onClick={() => navigate("/")}>
             <img
               src="/icons/Linker-icon-light.png"
               alt="Linker"
@@ -53,31 +52,31 @@ export default function Sidebar() {
             />
           </ListItem>
         </Tooltip>
-        </Box>
-        <Divider sx={{ my: 2 }} />
+      </Box>
 
-        <List>
-          {menuItems.map((item) => (
-            <Tooltip key={item.path} title={item.tooltip} placement="right">
-              <ListItem button onClick={() => navigate(item.path)}>
-                {item.icon}
-              </ListItem>
-            </Tooltip>
-          ))}
-        </List>
-      
+      <Divider sx={{ my: 2 }} />
+
+      <List>
+        {menuItems.map((item) => (
+          <Tooltip key={item.path} title={item.tooltip} placement="right">
+            <ListItem component="div" onClick={() => navigate(item.path)}>
+              {item.icon}
+            </ListItem>
+          </Tooltip>
+        ))}
+      </List>
 
       {/* Parte inferior */}
       <Box sx={{ mt: "auto" }}>
         <List>
           <Tooltip title="Perfil" placement="right">
-            <ListItem button onClick={() => navigate("/profile")}>
+            <ListItem component="div" onClick={() => navigate("/profile")}>
               <AccountBoxIcon />
             </ListItem>
           </Tooltip>
 
           <Tooltip title="Cerrar sesión" placement="right">
-            <ListItem button onClick={handleLogout}>
+            <ListItem component="div" onClick={handleLogout}>
               <LogoutIcon />
             </ListItem>
           </Tooltip>

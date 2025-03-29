@@ -1,22 +1,33 @@
-import { Link } from 'react-router-dom'
+import { useNavigate } from 'react-router-dom';
 
 export default function CategoryCard({ category }) {
+  const navigate = useNavigate();
+
   return (
-    <div className="col-md-4 mb-4">
-      <div
-        className="card text-white h-100 shadow"
-        style={{ backgroundColor: category.color }}
+    <div className="col">
+      <div 
+        className="card text-white h-100 shadow category-card"
+        style={{ backgroundColor: category.color, cursor: 'pointer' }}
+        onClick={() => navigate(`/categories/${category.id}`)}
       >
         <div className="card-body">
           <h5 className="card-title">{category.name}</h5>
           <p className="card-text">{category.description}</p>
         </div>
-        <div className="card-footer bg-transparent border-top-0">
-          <Link to={`/categories/${category.id}`} className="btn btn-light btn-sm">
-            Ver enlaces
-          </Link>
-        </div>
       </div>
+
+      {/* Estilos personalizados */}
+      <style>
+        {`
+          .category-card {
+            transition: transform 0.2s, box-shadow 0.2s;
+          }
+          .category-card:hover {
+            transform: scale(1.05);
+            box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+          }
+        `}
+      </style>
     </div>
-  )
+  );
 }
