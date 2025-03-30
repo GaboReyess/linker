@@ -1,0 +1,108 @@
+/* Tema claro */
+body.light {
+    background-color: #ffffff;
+    color: #000000;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  
+  /* Tema oscuro */
+  body.dark {
+    background-color: #121212;
+    color: #ffffff;
+    transition: background-color 0.3s ease, color 0.3s ease;
+  }
+  
+  /* Estilos base para el botón con ID 'add-info' */
+#add-info {
+  color: #212529; /* Color de texto oscuro */
+  border: 2px solid #212529; /* Borde oscuro */
+  background-color: transparent; /* Fondo transparente */
+  padding: 8px 16px;
+  border-radius: 6px;
+  text-decoration: none;
+  font-weight: 500;
+  display: inline-block;
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Efecto hover en modo claro */
+#add-info:hover {
+  background-color: #212529;
+  color: #ffffff;
+}
+
+/* Estilos en modo oscuro */
+body.dark #add-info {
+  color: #ffffff; /* Texto claro */
+  border: 2px solid #ffffff; /* Borde claro */
+}
+
+/* Efecto hover en modo oscuro */
+body.dark #add-info:hover {
+  background-color: #ffffff;
+  color: #212529;
+}
+
+/* Card más grande y centrada */
+#category-card {
+  background-color: #f8f9fa; 
+  color: #212529;
+  width: 650px; /* Más ancho */
+  max-width: 95%;
+  border-radius: 10px;
+}
+
+/* Ajuste de la vista previa */
+.preview-container {
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.category-preview {
+  width: 100%;
+  max-width: 350px;
+  margin: 0 auto;
+  border-radius: 8px;
+  transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.category-preview:hover {
+  transform: scale(1.05);
+  box-shadow: 0px 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+/* Modo oscuro */
+body.dark #category-card {
+  background-color: #222; 
+  color: #fff;
+}
+
+body.dark .form-control {
+  background-color: #333;
+  color: #fff;
+  border-color: #555;
+}
+
+body.dark .form-control::placeholder {
+  color: #bbb;
+}
+
+body.dark .sketch-picker {
+  background-color: #444 !important;
+  border: 1px solid #555 !important;
+}
+
+body.dark .btn-primary {
+  background-color: #4F46E5;
+  border-color: #4F46E5;
+}
+
+body.dark .btn-outline-secondary {
+  border-color: #fff;
+  color: #fff;
+}
+
+body.dark .btn-outline-secondary:hover {
+  background-color: #fff;
+  color: #222;
+}

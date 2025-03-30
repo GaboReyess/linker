@@ -7,6 +7,7 @@ export default function Dashboard() {
 
   // Traer el usuario autenticado
   useEffect(() => {
+    document.title =' Linker | Dashboard'
     const getUser = async () => {
       const {
         data: { session },

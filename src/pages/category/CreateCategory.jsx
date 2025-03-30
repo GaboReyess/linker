@@ -1,4 +1,5 @@
 import { useState, useEffect } from "react";
+import { SketchPicker } from "react-color"; 
 import { supabase } from "../../services/supabaseClient";
 import { useNavigate } from "react-router-dom";
 
@@ -26,10 +27,19 @@ export default function CreateCategory() {
     setForm({ ...form, [name]: value });
   };
 
+  const handleColorChange = (color) => {
+    setForm({ ...form, color: color.hex });
+  };
+
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError(null);
     setSuccess(null);
+
+    if (!form.name.trim()) {
+      setError("El nombre es obligatorio.");
+      return;
+    }
 
     if (!userId) {
       setError("No se pudo obtener el usuario actual.");
@@ -51,51 +61,77 @@ export default function CreateCategory() {
   };
 
   return (
-    <div className="container mt-5" style={{ maxWidth: "600px" }}>
-      <h2 className="mb-4 text-center">Crear nueva categoría</h2>
-      <form onSubmit={handleSubmit} className="p-4 shadow rounded bg-light">
-        <div className="mb-3">
-          <label htmlFor="name" className="form-label">Nombre</label>
-          <input
-            type="text"
-            name="name"
-            id="name"
-            className="form-control"
-            value={form.name}
-            onChange={handleChange}
-            required
-          />
-        </div>
+    <div className="d-flex justify-content-center align-items-center vh-100">
+      <div className="card p-5 shadow-lg" id="category-card">
+        <h2 className="mb-4 text-center">Crear nueva categoría</h2>
 
-        <div className="mb-3">
-          <label htmlFor="description" className="form-label">Descripción</label>
-          <textarea
-            name="description"
-            className="form-control"
-            value={form.description}
-            onChange={handleChange}
-            rows={3}
-          />
-        </div>
+        <form onSubmit={handleSubmit}>
+          <div className="row">
+            {/* Columna izquierda (Nombre y Descripción) */}
+            <div className="col-md-7">
+              <div className="mb-3">
+                <label htmlFor="name" className="form-label">Nombre</label>
+                <input
+                  type="text"
+                  name="name"
+                  id="name"
+                  className="form-control"
+                  value={form.name}
+                  onChange={handleChange}
+                  required
+                />
+              </div>
 
-        <div className="mb-3">
-          <label htmlFor="color" className="form-label">Color</label>
-          <input
-            type="color"
-            name="color"
-            className="form-control form-control-color"
-            value={form.color}
-            onChange={handleChange}
-          />
-        </div>
+              <div className="mb-3">
+                <label htmlFor="description" className="form-label">Descripción</label>
+                <textarea
+                  name="description"
+                  className="form-control"
+                  value={form.description}
+                  onChange={handleChange}
+                  rows={5} // Aumenta el tamaño
+                />
+              </div>
+            </div>
 
-        {error && <div className="alert alert-danger">{error}</div>}
-        {success && <div className="alert alert-success">{success}</div>}
+            {/* Columna derecha (Selector de Color) */}
+            <div className="col-md-5 d-flex flex-column align-items-center">
+              <label htmlFor="color" className="form-label">Color</label>
+              <SketchPicker
+                color={form.color}
+                onChange={handleColorChange}
+                disableAlpha
+              />
+            </div>
+          </div>
 
-        <button type="submit" className="btn btn-primary w-100 rounded-pill">
-          Crear categoría
-        </button>
-      </form>
+          {/* Vista previa de la categoría */}
+          <div className="preview-container mt-4">
+            <h5 className="text-center">Vista previa</h5>
+            <div 
+              className="card text-white shadow category-preview"
+              style={{ backgroundColor: form.color }}
+            >
+              <div className="card-body text-center">
+                <h5 className="card-title">{form.name || "Nombre de categoría"}</h5>
+                {form.description && <p className="card-text">{form.description}</p>}
+              </div>
+            </div>
+          </div>
+
+          {/* Mensajes de error o éxito */}
+          {error && <div className="alert alert-danger mt-3">{error}</div>}
+          {success && <div className="alert alert-success mt-3">{success}</div>}
+
+          {/* Botones */}
+          <div className="d-flex justify-content-center mt-4">
+            <button type="submit" className="btn btn-primary me-3 px-4">Crear</button>
+            <button type="button" className="btn btn-outline-secondary px-4" onClick={() => navigate("/categories")}>
+              Volver
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }

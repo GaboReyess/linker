@@ -9,6 +9,7 @@ export default function Categories() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    document.title = 'Linker | Categorías';
     const fetchUserAndCategories = async () => {
       const { data: { user } } = await supabase.auth.getUser();
       if (!user) {
@@ -36,7 +37,7 @@ export default function Categories() {
     <div className="container mt-5">
       <div className="d-flex justify-content-between align-items-center mb-4">
         <h2>Tus Categorías</h2>
-        <Link to="/categories/create" className="btn btn-outline-dark">
+        <Link to="/categories/create" className="btn btn-outline-dark" id='add-info'>
           Crear Categoría
         </Link>
       </div>

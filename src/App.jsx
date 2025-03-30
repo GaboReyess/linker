@@ -2,7 +2,7 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import Dashboard from './pages/Dashboard';
-import Profile from './pages/Profile';
+import Profile from './pages/auth/Profile';
 import Categories from './pages/category/Categories';
 import CreateCategory from './pages/category/CreateCategory';
 import CreateLink from './pages/category/CreateLink';

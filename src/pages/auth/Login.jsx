@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { supabase } from "../../services/supabaseClient";
 
 export default function Login({ onLogin }) {
@@ -6,6 +6,10 @@ export default function Login({ onLogin }) {
   const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    document.title = "Linker | Iniciar sesión";
+  }, []);
 
   const handleLogin = async (e) => {
     e.preventDefault();

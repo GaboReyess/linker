@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useEffect } from "react";
 import { supabase } from "../../services/supabaseClient";
 import { useNavigate } from "react-router-dom";
 
@@ -10,6 +11,9 @@ export default function Register() {
     lastname: "",
     phone_number: "",
   });
+  useEffect(() => {
+    document.title = "Linker | Registro";
+  }, []);
 
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
@@ -38,13 +42,16 @@ export default function Register() {
       return;
     }
 
-    const { data: loginData, error: loginError } = await supabase.auth.signInWithPassword({
-      email: form.email,
-      password: form.password,
-    });
+    const { data: loginData, error: loginError } =
+      await supabase.auth.signInWithPassword({
+        email: form.email,
+        password: form.password,
+      });
 
     if (loginError || !loginData.session?.user) {
-      setError("Usuario creado, pero no se pudo iniciar sesión automáticamente.");
+      setError(
+        "Usuario creado, pero no se pudo iniciar sesión automáticamente."
+      );
       setLoading(false);
       return;
     }
@@ -58,7 +65,9 @@ export default function Register() {
     });
 
     if (profileError) {
-      setError(`Usuario autenticado, pero error al crear perfil: ${profileError.message}`);
+      setError(
+        `Usuario autenticado, pero error al crear perfil: ${profileError.message}`
+      );
       setLoading(false);
       return;
     }
@@ -70,14 +79,23 @@ export default function Register() {
 
   return (
     <div className="d-flex justify-content-center align-items-center vh-100 bg-light-subtle">
-      <div className="card shadow-lg p-4" style={{ maxWidth: "500px", width: "100%" }}>
+      <div
+        className="card shadow-lg p-4"
+        style={{ maxWidth: "500px", width: "100%" }}
+      >
         <div className="text-center mb-3">
-          <img src="icons/Linker-icon-light.png" alt="Linker Logo" style={{ width: "100px" }} />
+          <img
+            src="icons/Linker-icon-light.png"
+            alt="Linker Logo"
+            style={{ width: "100px" }}
+          />
         </div>
         <h2 className="mb-3 text-center">Linker - Registro</h2>
         <form onSubmit={handleRegister}>
           <div className="mb-3">
-            <label htmlFor="email" className="form-label">Correo electrónico</label>
+            <label htmlFor="email" className="form-label">
+              Correo electrónico
+            </label>
             <input
               type="email"
               name="email"
@@ -90,7 +108,9 @@ export default function Register() {
             />
           </div>
           <div className="mb-3">
-            <label htmlFor="password" className="form-label">Contraseña</label>
+            <label htmlFor="password" className="form-label">
+              Contraseña
+            </label>
             <input
               type="password"
               name="password"
@@ -104,7 +124,9 @@ export default function Register() {
           </div>
           <hr className="my-4" />
           <div className="mb-3">
-            <label htmlFor="name" className="form-label">Nombre</label>
+            <label htmlFor="name" className="form-label">
+              Nombre
+            </label>
             <input
               type="text"
               name="name"
@@ -116,7 +138,9 @@ export default function Register() {
             />
           </div>
           <div className="mb-3">
-            <label htmlFor="lastname" className="form-label">Apellido</label>
+            <label htmlFor="lastname" className="form-label">
+              Apellido
+            </label>
             <input
               type="text"
               name="lastname"
@@ -128,7 +152,9 @@ export default function Register() {
             />
           </div>
           <div className="mb-3">
-            <label htmlFor="phone_number" className="form-label">Teléfono</label>
+            <label htmlFor="phone_number" className="form-label">
+              Teléfono
+            </label>
             <input
               type="text"
               name="phone_number"
@@ -151,7 +177,10 @@ export default function Register() {
           </button>
         </form>
         <p className="mt-3 text-center">
-          ¿Ya tienes cuenta? <a href="/login" className="text-primary fw-bold">Inicia sesión</a>
+          ¿Ya tienes cuenta?{" "}
+          <a href="/login" className="text-primary fw-bold">
+            Inicia sesión
+          </a>
         </p>
       </div>
     </div>

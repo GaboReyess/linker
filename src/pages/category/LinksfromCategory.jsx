@@ -46,6 +46,13 @@ export default function LinksfromCategory() {
     fetchLinksAndCategory();
   }, [id]);
 
+  // Actualizar el título después de obtener la categoría
+  useEffect(() => {
+    if (category) {
+      document.title = `${category.name} | Links`;
+    }
+  }, [category]);
+
   return (
     <div className="container mt-4">
       {loading ? (
@@ -60,7 +67,7 @@ export default function LinksfromCategory() {
               <Link to="/categories" className="btn btn-outline-secondary me-2">
                 Volver
               </Link>
-              <Link to={`/categories/${id}/create-link`} className="btn btn-outline-dark rounded-pill">
+              <Link to={`/categories/${id}/create-link`} className="btn btn-outline-dark" id="add-info">
                 Agregar Enlace
               </Link>
             </div>
