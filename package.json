@@ -18,6 +18,7 @@
     "@mui/styled-engine-sc": "^7.0.0",
     "@supabase/supabase-js": "^2.49.3",
     "bootstrap": "^5.3.3",
+    "lucide-react": "^0.487.0",
     "react": "^17.0.0 || ^18.0.0 || ^19.0.0",
     "react-color": "^2.19.3",
     "react-dom": "^17.0.0 || ^18.0.0 || ^19.0.0",

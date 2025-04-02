@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
-import { SketchPicker } from "react-color"; 
+import { SketchPicker } from "react-color";
 import { supabase } from "../../services/supabaseClient";
 import { useNavigate } from "react-router-dom";
+import { getTextColor } from "../../utils/colorUtils";
 
 export default function CreateCategory() {
   const [form, setForm] = useState({
@@ -9,6 +10,8 @@ export default function CreateCategory() {
     description: "",
     color: "#4F46E5",
   });
+
+  const [previewColor, setPreviewColor] = useState(form.color); // Estado temporal para la preview
   const [userId, setUserId] = useState(null);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
@@ -16,7 +19,9 @@ export default function CreateCategory() {
 
   useEffect(() => {
     const getUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (user) setUserId(user.id);
     };
     getUser();
@@ -28,7 +33,7 @@ export default function CreateCategory() {
   };
 
   const handleColorChange = (color) => {
-    setForm({ ...form, color: color.hex });
+    setPreviewColor(color.hex); // Solo afecta la preview, no el form real
   };
 
   const handleSubmit = async (e) => {
@@ -46,8 +51,10 @@ export default function CreateCategory() {
       return;
     }
 
+    // Se guarda el color seleccionado en el formulario
     const { error } = await supabase.from("categories").insert({
       ...form,
+      color: previewColor, // Guardamos el color de la preview
       user: userId,
     });
 
@@ -70,7 +77,9 @@ export default function CreateCategory() {
             {/* Columna izquierda (Nombre y Descripción) */}
             <div className="col-md-7">
               <div className="mb-3">
-                <label htmlFor="name" className="form-label">Nombre</label>
+                <label htmlFor="name" className="form-label">
+                  Nombre
+                </label>
                 <input
                   type="text"
                   name="name"
@@ -83,38 +92,52 @@ export default function CreateCategory() {
               </div>
 
               <div className="mb-3">
-                <label htmlFor="description" className="form-label">Descripción</label>
+                <label htmlFor="description" className="form-label">
+                  Descripción
+                </label>
                 <textarea
                   name="description"
                   className="form-control"
                   value={form.description}
                   onChange={handleChange}
-                  rows={5} // Aumenta el tamaño
+                  rows={5}
                 />
               </div>
             </div>
 
             {/* Columna derecha (Selector de Color) */}
             <div className="col-md-5 d-flex flex-column align-items-center">
-              <label htmlFor="color" className="form-label">Color</label>
+              <label htmlFor="color" className="form-label">
+                Color
+              </label>
               <SketchPicker
-                color={form.color}
+                color={previewColor} // Usamos el estado temporal
                 onChange={handleColorChange}
                 disableAlpha
               />
             </div>
           </div>
 
-          {/* Vista previa de la categoría */}
-          <div className="preview-container mt-4">
+           {/* Vista previa de la categoría */}
+           <div className="preview-container mt-4">
             <h5 className="text-center">Vista previa</h5>
-            <div 
-              className="card text-white shadow category-preview"
-              style={{ backgroundColor: form.color }}
+            <div
+              className="white shadow category-preview"
+              style={{ 
+                backgroundColor: previewColor,
+                  color: getTextColor(previewColor), // 
+                  fontWeight: "bold",
+                  border: "1px solid #ccc",
+                  borderRadius: "5px",
+              }}
             >
               <div className="card-body text-center">
-                <h5 className="card-title">{form.name || "Nombre de categoría"}</h5>
-                {form.description && <p className="card-text">{form.description}</p>}
+                <h5 className="card-title">
+                  {form.name || "Nombre de categoría"}
+                </h5>
+                {form.description && (
+                  <p className="card-text">{form.description}</p>
+                )}
               </div>
             </div>
           </div>
@@ -125,8 +148,14 @@ export default function CreateCategory() {
 
           {/* Botones */}
           <div className="d-flex justify-content-center mt-4">
-            <button type="submit" className="btn btn-primary me-3 px-4">Crear</button>
-            <button type="button" className="btn btn-outline-secondary px-4" onClick={() => navigate("/categories")}>
+            <button type="submit" className="btn btn-primary me-3 px-4">
+              Crear
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline-secondary px-4"
+              onClick={() => navigate("/categories")}
+            >
               Volver
             </button>
           </div>

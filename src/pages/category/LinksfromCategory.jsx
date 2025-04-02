@@ -12,7 +12,6 @@ export default function LinksfromCategory() {
     console.log(`📡 Fetching data for category ID: ${id}`);
 
     const fetchLinksAndCategory = async () => {
-      // Obtener la categoría
       const { data: categoryData, error: categoryError } = await supabase
         .from("categories")
         .select("*")
@@ -28,7 +27,6 @@ export default function LinksfromCategory() {
       console.log("✅ Categoría obtenida:", categoryData);
       setCategory(categoryData);
 
-      // Obtener los enlaces de la categoría
       const { data: linksData, error: linksError } = await supabase
         .from("links")
         .select("*")
@@ -46,7 +44,6 @@ export default function LinksfromCategory() {
     fetchLinksAndCategory();
   }, [id]);
 
-  // Actualizar el título después de obtener la categoría
   useEffect(() => {
     if (category) {
       document.title = `${category.name} | Links`;
@@ -55,36 +52,49 @@ export default function LinksfromCategory() {
 
   return (
     <div className="container mt-4">
+      <div className="d-flex justify-content-between align-items-center mb-3">
+        {loading ? (
+          <div className="skeleton skeleton-title"></div>
+        ) : (
+          <h2 style={{ color: category?.color }}>
+            {category?.name || "Categoría no encontrada"}
+          </h2>
+        )}
+        <div>
+          <Link to="/categories" className="btn btn-outline-secondary me-2">
+            Volver
+          </Link>
+          <Link to={`/categories/${id}/create-link`} className="btn btn-outline-dark">
+            Agregar Enlace
+          </Link>
+        </div>
+      </div>
+
       {loading ? (
-        <p>⏳ Cargando...</p>
-      ) : (
-        <>
-          <div className="d-flex justify-content-between align-items-center mb-3">
-            <h2 style={{ color: category?.color }}>
-              {category?.name || "Categoría no encontrada"}
-            </h2>
-            <div>
-              <Link to="/categories" className="btn btn-outline-secondary me-2">
-                Volver
-              </Link>
-              <Link to={`/categories/${id}/create-link`} className="btn btn-outline-dark" id="add-info">
-                Agregar Enlace
-              </Link>
+        <div className="row row-cols-1 row-cols-md-3 g-3">
+          {[1, 2, 3].map((index) => (
+            <div key={index} className="col">
+              <div className="skeleton skeleton-card"></div>
             </div>
-          </div>
-          <div className="list-group">
-            {links.length > 0 ? (
-              links.map((link) => (
-                <a key={link.id} href={link.link} className="list-group-item list-group-item-action">
-                  <h5 className="mb-1">{link.name}</h5>
-                  <p className="mb-1">{link.description}</p>
+          ))}
+        </div>
+      ) : (
+        <div className="row row-cols-1 row-cols-md-3 g-3">
+          {links.length > 0 ? (
+            links.map((link) => (
+              <div key={link.id} className="col">
+                <a href={link.link} className="card link-card text-decoration-none">
+                  <div className="card-body">
+                    <h5 className="card-title">{link.name}</h5>
+                    <p className="card-text">{link.description}</p>
+                  </div>
                 </a>
-              ))
-            ) : (
-              <p>⚠️ No hay enlaces en esta categoría.</p>
-            )}
-          </div>
-        </>
+              </div>
+            ))
+          ) : (
+            <p className="text-center w-100">⚠️ No hay enlaces en esta categoría.</p>
+          )}
+        </div>
       )}
     </div>
   );

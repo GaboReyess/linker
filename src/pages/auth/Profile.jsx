@@ -11,6 +11,7 @@ export default function Profile() {
   const [message, setMessage] = useState(null)
 
   useEffect(() => {
+    document.title = 'Linker | Perfil'
     const fetchData = async () => {
       const { data: { user }, error: userError } = await supabase.auth.getUser()
       if (userError) {
