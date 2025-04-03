@@ -16,17 +16,10 @@ export default function ResetPassword() {
   const { theme, toggleTheme } = useTheme();
 
   useEffect(() => {
-    const { data: authListener } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        if (session) {
-          await supabase.auth.signOut();
-        }
-      }
-    );
-  
-    return () => {
-      authListener.subscription.unsubscribe();
+    const logout = async () => {
+      await supabase.auth.signOut();
     };
+    logout();
   }, []);
 
   
