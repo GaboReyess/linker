@@ -53,7 +53,7 @@ export default function App() {
       <Box sx={{ marginLeft: session ? 10 : 0, padding: 2 }}>
         <Routes>
           {/* Rutas de autenticacion */}
-          <Route path="/login" element={!session ? <Login onLogin={() => window.location.href = '/'} /> : <Navigate to="/" />} />
+          <Route path="/login" element={!session ? <Login onLogin={() => window.location.href = '/categories'} /> : <Navigate to="/categories" />} />
           <Route path="/register" element={<Register />} />
           <Route path="/profile" element={session ? <Profile /> : <Navigate to="/login" />} />
 
