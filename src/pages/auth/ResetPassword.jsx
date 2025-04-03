@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { useSearchParams, useNavigate } from "react-router-dom";
+import { useState, useEffect} from "react";
+import { useNavigate } from "react-router-dom";
 import { Tooltip } from "@mui/material";
 import LightModeIcon from "@mui/icons-material/LightMode";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
@@ -7,7 +7,6 @@ import { supabase } from "../../services/supabaseClient";
 import { useTheme } from "../../context/ThemeProvider";
 
 export default function ResetPassword() {
-  const [searchParams] = useSearchParams();
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -16,6 +15,21 @@ export default function ResetPassword() {
   const [loading, setLoading] = useState(false);
   const { theme, toggleTheme } = useTheme();
 
+  useEffect(() => {
+    const { data: authListener } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        if (session) {
+          await supabase.auth.signOut();
+        }
+      }
+    );
+  
+    return () => {
+      authListener.subscription.unsubscribe();
+    };
+  }, []);
+
+  
   const handleResetPassword = async (e) => {
     e.preventDefault();
     setLoading(true);
