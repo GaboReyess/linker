@@ -28,23 +28,35 @@ export default function ResetPassword() {
     setLoading(true);
     setMessage(null);
     setError(null);
-
+  
     if (password !== confirmPassword) {
       setError("Las contraseñas no coinciden.");
       setLoading(false);
       return;
     }
-
+  
+    // Obtener la sesión actual
+    const { data: session, error: sessionError } = await supabase.auth.getSession();
+  
+    if (sessionError || !session || !session.user) {
+      setError("No hay sesión activa. Intenta de nuevo.");
+      setLoading(false);
+      return;
+    }
+  
+    // Actualizar la contraseña
     const { error } = await supabase.auth.updateUser({ password });
-
+  
     if (error) {
       setError(error.message);
     } else {
       setMessage("Contraseña actualizada. Iniciando sesión...");
       setTimeout(() => navigate("/login"), 2000);
     }
-
+  
     setLoading(false);
+  };
+  
   };
   const buttonStyle = {
     position: "absolute",
