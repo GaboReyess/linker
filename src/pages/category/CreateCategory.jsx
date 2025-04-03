@@ -88,6 +88,7 @@ export default function CreateCategory() {
                   value={form.name}
                   onChange={handleChange}
                   required
+                  maxLength={25}
                 />
               </div>
 
@@ -101,8 +102,12 @@ export default function CreateCategory() {
                   value={form.description}
                   onChange={handleChange}
                   rows={5}
+                  maxLength={100}
                 />
               </div>
+              <small className="form-label">
+              {100 - form.description.length} caracteres restantes
+            </small>
             </div>
 
             {/* Columna derecha (Selector de Color) */}

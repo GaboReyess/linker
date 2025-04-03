@@ -65,6 +65,7 @@ export default function CreateLink() {
               className="form-control"
               value={form.name}
               onChange={handleChange}
+              maxLength={25}
               required
             />
           </div>
@@ -89,7 +90,11 @@ export default function CreateLink() {
               value={form.description}
               onChange={handleChange}
               rows={3}
+              maxLength={50}
             />
+            <small className="form-label">
+              {50 - form.description.length} caracteres restantes
+            </small>
           </div>
 
           {/* Mensajes de error o éxito */}

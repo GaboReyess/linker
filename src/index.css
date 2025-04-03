@@ -222,6 +222,7 @@ body.dark .skeleton {
 /* Modo oscuro para link-card */
 body.dark .link-card {
   background-color: var(--dark-card);
+  border: 1px solid #444;
 }
 
 body.dark .link-card:hover {
@@ -234,4 +235,61 @@ body.dark .link-card .card-title {
 
 body.dark .link-card .card-text {
   color: #bbb;
+}
+
+/* Foto de perfil */
+.profile-picture {
+  width: 140px;
+  height: 140px;
+  position: relative;
+  display: inline-block;
+}
+
+.profile-picture img {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  object-fit: cover;
+  transition: 0.3s ease;
+}
+
+.profile-picture .overlay {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 50%;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  flex-direction: column;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.profile-picture:hover .overlay {
+  opacity: 1;
+}
+
+.profile-picture .overlay button,
+.profile-picture .overlay label {
+  margin: 5px;
+  cursor: pointer;
+}
+
+
+/* Modo oscuro de botones de accion*/
+body.dark #btn-edit {
+  color: #fff;
+}
+body.dark #btn-edit:hover {
+  color: #007bff
+}
+body.dark #btn-delete {
+  color: #fff;
+}
+body.dark #btn-delete:hover {
+  color: #dc3545
 }

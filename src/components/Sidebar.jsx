@@ -1,30 +1,41 @@
 import { useNavigate } from "react-router-dom";
-import React from "react";
-import { useTheme } from "../context/ThemeProvider"; // Importa el contexto
+import React, { useEffect, useState } from "react";
+import { useTheme } from "../context/ThemeProvider"; // Contexto de tema
 import { supabase } from "../services/supabaseClient";
 import { Box, Drawer, List, Divider, Tooltip } from "@mui/material";
 
 import DashboardIcon from "@mui/icons-material/Dashboard";
-import CategoryIcon from "@mui/icons-material/Category";
 import LogoutIcon from "@mui/icons-material/Logout";
-import AccountBoxIcon from "@mui/icons-material/AccountBox";
 import LightModeIcon from "@mui/icons-material/LightMode";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
 
-
 export default function Sidebar() {
-  const { theme, toggleTheme } = useTheme(); // Obtiene el tema global
+  const { theme, toggleTheme } = useTheme(); // Tema global
   const navigate = useNavigate();
+  const [photoUrl, setPhotoUrl] = useState(null);
+
+  useEffect(() => {
+    const fetchProfile = async () => {
+      const { data: { user } } = await supabase.auth.getUser();
+      if (user) {
+        const { data, error } = await supabase
+          .from("profiles")
+          .select("photo_url")
+          .eq("id", user.id)
+          .single();
+        if (!error && data) {
+          setPhotoUrl(data.photo_url);
+        }
+      }
+    };
+
+    fetchProfile();
+  }, []);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
     navigate("/login");
   };
-
-  const menuItems = [
-    { icon: <DashboardIcon />, path: "/", tooltip: "Dashboard" },
-    { icon: <CategoryIcon />, path: "/categories", tooltip: "Categorías" },
-  ];
 
   const buttonStyle = {
     width: "50px",
@@ -65,11 +76,11 @@ export default function Sidebar() {
         },
       }}
     >
-      {/* Logo */}
+      {/* Icono del sistema */}
       <Box>
-        <Tooltip title="Inicio">
+        <Tooltip title="Categorías">
           <div
-            onClick={() => navigate("/")}
+            onClick={() => navigate("/categories")}
             style={{ display: "flex", justifyContent: "center", cursor: "pointer" }}
           >
             <img
@@ -83,61 +94,62 @@ export default function Sidebar() {
 
       <Divider sx={{ my: 2, backgroundColor: theme === "dark" ? "#555" : "#ccc" }} />
 
-      {/* Lista de botones */}
+      {/* Botón de Categorías */}
       <List>
-        {menuItems.map((item) => (
-          <Tooltip key={item.path} title={item.tooltip} placement="right">
-            <div
-              onClick={() => navigate(item.path)}
-              style={{ ...buttonStyle }}
-              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = hoverStyle.backgroundColor)}
-              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
-            >
-              {React.cloneElement(item.icon, { style: iconStyle })}
-            </div>
-          </Tooltip>
-        ))}
+        <Tooltip title="Categorías" placement="right">
+          <div
+            onClick={() => navigate("/categories")}
+            style={{ ...buttonStyle }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = hoverStyle.backgroundColor)}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+          >
+            <DashboardIcon style={iconStyle} />
+          </div>
+        </Tooltip>
       </List>
 
-      {/* Parte inferior */}
-      <Box sx={{ mt: "auto", mb: 2 }}>
-        <List>
-          <Tooltip title="Perfil" placement="right">
-            <div
-              onClick={() => navigate("/profile")}
-              style={{ ...buttonStyle }}
-              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = hoverStyle.backgroundColor)}
-              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
-            >
-              <AccountBoxIcon style={iconStyle} />
-            </div>
-          </Tooltip>
+      {/* Espacio vacío */}
+      <Box sx={{ flexGrow: 1 }} />
 
-          <Tooltip title="Cerrar sesión" placement="right">
-            <div
-              onClick={handleLogout}
-              style={{ ...buttonStyle }}
-              onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = hoverStyle.backgroundColor)}
-              onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
-            >
-              <LogoutIcon style={iconStyle} />
-            </div>
-          </Tooltip>
-        </List>
-      </Box>
+      {/* Botón para cambiar el tema */}
+      <Tooltip title={theme === "dark" ? "Modo claro" : "Modo oscuro"} placement="right">
+        <div
+          onClick={toggleTheme}
+          style={{ ...buttonStyle, marginBottom: "16px" }}
+          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = hoverStyle.backgroundColor)}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+        >
+          {theme === "dark" ? <LightModeIcon style={iconStyle} /> : <DarkModeIcon style={iconStyle} />}
+        </div>
+      </Tooltip>
 
-      {/* Botón para cambiar el modo */}
-<Tooltip title={theme === "dark" ? "Modo claro" : "Modo oscuro"} placement="right">
-  <div
-    onClick={toggleTheme}
-    style={{ ...buttonStyle, marginBottom: "16px" }}
-    onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = hoverStyle.backgroundColor)}
-    onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
-  >
-    {theme === "dark" ? <LightModeIcon style={iconStyle} /> : <DarkModeIcon style={iconStyle} />}
-  </div>
-</Tooltip>
+      {/* Foto de perfil */}
+      <Tooltip title="Perfil" placement="right">
+        <div
+          onClick={() => navigate("/profile")}
+          style={{ ...buttonStyle, borderRadius: "50%", overflow: "hidden", marginBottom: "16px" }}
+          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = hoverStyle.backgroundColor)}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+        >
+          <img
+            src={photoUrl || "/default-avatar.png"}
+            alt="Foto de perfil"
+            style={{ width: "40px", height: "40px", borderRadius: "50%", objectFit: "cover" }}
+          />
+        </div>
+      </Tooltip>
 
+      {/* Botón de Logout */}
+      <Tooltip title="Cerrar sesión" placement="right">
+        <div
+          onClick={handleLogout}
+          style={{ ...buttonStyle }}
+          onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = hoverStyle.backgroundColor)}
+          onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+        >
+          <LogoutIcon style={iconStyle} />
+        </div>
+      </Tooltip>
     </Drawer>
   );
 }
