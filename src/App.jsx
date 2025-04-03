@@ -1,14 +1,24 @@
 import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom';
+// Autenticacion
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
-import Dashboard from './pages/Dashboard';
 import Profile from './pages/auth/Profile';
+
+import Dashboard from './pages/Dashboard';
+//Categorias
 import Categories from './pages/category/Categories';
 import CreateCategory from './pages/category/CreateCategory';
 import EditCategory from './pages/category/EditCategory';
+
+//Links
 import EditLink from './pages/category/EditLink';
 import CreateLink from './pages/category/CreateLink';
 import LinksfromCategory from './pages/category/LinksfromCategory';
+
+//Linkers
+import Linkers from './pages/linkers/Linkers';
+
+//Navegacion
 import Sidebar from './components/Sidebar';
 import { useEffect, useState } from 'react';
 import { supabase } from './services/supabaseClient';
@@ -55,11 +65,15 @@ export default function App() {
           <Route path="/categories/create" element={session ? <CreateCategory /> : <Navigate to="/login" />} />
           <Route path="/categories/:id/edit" element={session ? <EditCategory /> : <Navigate to="/login" />} />
 
-          {/* Enlaces */}
+          {/* Links */}
           <Route path="/categories/:id" element={session ? <LinksfromCategory /> : <Navigate to="/login" />} />
           <Route path="/categories/:id/create-link" element={session ? <CreateLink /> : <Navigate to="/login" />} />
           <Route path="/categories/:id/edit-link/:linkId" element={<EditLink />} />
           
+          {/* Linkers */}
+          <Route path="/linkers" element={session ? <Linkers /> : <Navigate to="/login" />} />
+
+
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </Box>

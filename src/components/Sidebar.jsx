@@ -8,6 +8,7 @@ import DashboardIcon from "@mui/icons-material/Dashboard";
 import LogoutIcon from "@mui/icons-material/Logout";
 import LightModeIcon from "@mui/icons-material/LightMode";
 import DarkModeIcon from "@mui/icons-material/DarkMode";
+import DatasetLinkedIcon from '@mui/icons-material/DatasetLinked';
 
 export default function Sidebar() {
   const { theme, toggleTheme } = useTheme(); // Tema global
@@ -90,6 +91,8 @@ export default function Sidebar() {
             />
           </div>
         </Tooltip>
+
+        
       </Box>
 
       <Divider sx={{ my: 2, backgroundColor: theme === "dark" ? "#555" : "#ccc" }} />
@@ -104,6 +107,16 @@ export default function Sidebar() {
             onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
           >
             <DashboardIcon style={iconStyle} />
+          </div>
+        </Tooltip>
+        <Tooltip title="Linkers" placement="right">
+          <div
+            onClick={() => navigate("/linkers")}
+            style={{ ...buttonStyle }}
+            onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = hoverStyle.backgroundColor)}
+            onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+          >
+            <DatasetLinkedIcon style={iconStyle} />
           </div>
         </Tooltip>
       </List>
