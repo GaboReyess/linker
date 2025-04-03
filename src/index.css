@@ -29,6 +29,12 @@ body.dark {
   transition: background-color 0.3s ease, color 0.3s ease;
 }
 
+.logo {
+  width: 100px;
+  display: block;
+  margin: 0 auto;
+}
+
 /* Estilos base para el botón con ID 'add-info' */
 #add-info {
   color: #212529; /* Color de texto oscuro */
