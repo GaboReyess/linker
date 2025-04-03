@@ -6,7 +6,7 @@ import DarkModeIcon from "@mui/icons-material/DarkMode";
 import { supabase } from "../../services/supabaseClient";
 import { useTheme } from "../../context/ThemeProvider";
 
-export default function ResetPassword() {
+export default function ResetPassword({ setShowNavbar }) {
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -15,19 +15,14 @@ export default function ResetPassword() {
   const [loading, setLoading] = useState(false);
   const { theme, toggleTheme } = useTheme();
 
-  // Verificar la sesión del usuario
+  // Ocultar la navbar al entrar en esta página
   useEffect(() => {
-    const checkSession = async () => {
-      const { data: session, error: sessionError } = await supabase.auth.getSession();
-      
-      if (sessionError || !session || !session.user) {
-        setError("No hay sesión activa. Intenta de nuevo.");
-        setTimeout(() => navigate("/login"), 3000);
-      }
+    setShowNavbar(false);
+
+    return () => {
+      setShowNavbar(true); // Mostrar la navbar cuando el usuario salga de esta vista
     };
-    
-    checkSession();
-  }, [navigate]);
+  }, [setShowNavbar]);
 
   const handleResetPassword = async (e) => {
     e.preventDefault();
@@ -44,8 +39,14 @@ export default function ResetPassword() {
     // Obtener la sesión actual
     const { data: session, error: sessionError } = await supabase.auth.getSession();
 
-    if (sessionError || !session || !session.user) {
-      setError("No hay sesión activa. Intenta de nuevo.");
+    if (sessionError) {
+      setError("Error al obtener la sesión. Intenta de nuevo.");
+      setLoading(false);
+      return;
+    }
+
+    if (!session || !session.session) {
+      setError("No hay sesión activa.");
       setLoading(false);
       return;
     }
@@ -56,8 +57,10 @@ export default function ResetPassword() {
     if (error) {
       setError(error.message);
     } else {
-      setMessage("Contraseña actualizada. Redirigiendo...");
-      setTimeout(() => navigate("/login"), 2000);
+      setMessage("Contraseña actualizada correctamente. Redirigiendo...");
+      setTimeout(() => {
+        navigate("/categorias"); // Redirigir a categorías después del cambio
+      }, 2000);
     }
 
     setLoading(false);
