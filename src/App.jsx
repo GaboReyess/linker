@@ -3,6 +3,8 @@ import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-d
 import Login from './pages/auth/Login';
 import Register from './pages/auth/Register';
 import Profile from './pages/auth/Profile';
+import ForgotPassword from './pages/auth/ForgotPassword';
+import ResetPassword from './pages/auth/ResetPassword'; 
 
 import Dashboard from './pages/Dashboard';
 //Categorias
@@ -56,6 +58,8 @@ export default function App() {
           <Route path="/login" element={!session ? <Login onLogin={() => window.location.href = '/categories'} /> : <Navigate to="/categories" />} />
           <Route path="/register" element={<Register />} />
           <Route path="/profile" element={session ? <Profile /> : <Navigate to="/login" />} />
+          <Route path="/forgotpassword" element={<ForgotPassword />} />
+          <Route path="/resetpassword" element={<ResetPassword />} />
 
           {/* Rutas de la aplicación */}
           <Route path="/" element={session ? <Dashboard /> : <Navigate to="/login" />} />

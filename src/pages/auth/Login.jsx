@@ -125,10 +125,11 @@ export default function Login({ onLogin }) {
               required
             />
           </div>
+
           {error && <div className="alert alert-danger">{error}</div>}
           <button
             type="submit"
-            className="btn btn-primary w-100 fw-bold py-2"
+            className="btn btn-primary w-100 fw-bold py-2 mt-3"
             disabled={loading}
           >
             {loading ? "Ingresando..." : "Iniciar sesión"}
@@ -139,6 +140,11 @@ export default function Login({ onLogin }) {
           ¿No tienes cuenta?{" "}
           <a href="/register" className="text-primary fw-bold">
             Regístrate aquí
+          </a>
+        </p>
+        <p className=" text-center">
+          <a href="/forgotpassword" className="text-primary fw-bold">
+            ¿Olvidaste tu contraseña?
           </a>
         </p>
       </div>
