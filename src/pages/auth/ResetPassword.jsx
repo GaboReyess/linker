@@ -56,8 +56,6 @@ export default function ResetPassword() {
   
     setLoading(false);
   };
-  
-  };
   const buttonStyle = {
     position: "absolute",
     justifyContent: "center",
@@ -160,4 +158,4 @@ export default function ResetPassword() {
       </div>
     </div>
   );
-
+}
