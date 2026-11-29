@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "../../services/supabaseClient";
 import "../../utils/linkers.css";
+import PageContainer from "../../components/ui/PageContainer";
+import PageHeader from "../../components/ui/PageHeader";
 
 function getFaviconUrl(url) {
   try {
@@ -155,21 +157,8 @@ export default function EditLinker() {
   }
 
   return (
-    <div className="container mt-4">
-      <div
-        className="d-flex justify-content-between align-items-center mb-4 py-3"
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 100,
-          backgroundColor: "var(--bg-page)",
-          borderBottom: "1px solid var(--border-subtle)",
-          transition: "background-color var(--duration-normal) var(--ease-smooth)",
-        }}
-      >
-        <h2 className="mb-0">Editar Linker</h2>
-        <button className="btn btn-outline-secondary" onClick={() => navigate("/linkers")}>Volver</button>
-      </div>
+    <PageContainer>
+      <PageHeader title="Editar Linker" sticky action={<button className="btn btn-outline-secondary" onClick={() => navigate("/linkers")}>Volver</button>} />
 
       <div className="row g-4 align-items-start">
         <div className="col-md-6">
@@ -291,6 +280,6 @@ export default function EditLinker() {
           </button>
         </div>
       </div>
-    </div>
+    </PageContainer>
   );
 }

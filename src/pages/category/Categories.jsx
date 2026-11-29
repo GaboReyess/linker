@@ -2,6 +2,8 @@ import { useEffect, useState } from "react";
 import { supabase } from "../../services/supabaseClient";
 import CategoryCard from "../../components/CategoryCard";
 import CreateCategoryModal from "../../components/category/CreateCategoryModal";
+import PageContainer from "../../components/ui/PageContainer";
+import PageHeader from "../../components/ui/PageHeader";
 
 export default function Categories({ initialCreateOpen = false }) {
   const [categories, setCategories] = useState([]);
@@ -10,7 +12,7 @@ export default function Categories({ initialCreateOpen = false }) {
   const [showCreateModal, setShowCreateModal] = useState(initialCreateOpen);
 
   useEffect(() => {
-    document.title = "Linker | Categorías";
+    document.title = "Linker | Mis Categorías";
     const fetchUserAndCategories = async () => {
       const {
         data: { user },
@@ -42,18 +44,20 @@ export default function Categories({ initialCreateOpen = false }) {
   };
 
   return (
-    <div className="container mt-4 app-fade-in">
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2 className="mb-0">Mis Categorías</h2>
-        <button
-          type="button"
-          className="btn btn-outline-dark"
-          id="add-info"
-          onClick={() => setShowCreateModal(true)}
-        >
-          Crear Categoría
-        </button>
-      </div>
+    <PageContainer>
+      <PageHeader
+        title="Mis Categorías"
+        action={
+          <button
+            type="button"
+            className="btn btn-outline-dark"
+            id="add-info"
+            onClick={() => setShowCreateModal(true)}
+          >
+            Crear Categoría
+          </button>
+        }
+      />
 
       <div className="row row-cols-1 row-cols-md-4 g-4">
         {loading ? (
@@ -88,6 +92,6 @@ export default function Categories({ initialCreateOpen = false }) {
         userId={userId}
         onCreated={handleCategoryCreated}
       />
-    </div>
+    </PageContainer>
   );
 }

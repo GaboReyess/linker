@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../../services/supabaseClient";
 import "../../utils/linkers.css";
+import PageContainer from "../../components/ui/PageContainer";
+import PageHeader from "../../components/ui/PageHeader";
 
 function generateSlug(title) {
   return title
@@ -195,23 +197,8 @@ export default function CreateLinker() {
   const allSaved = newLinksToSave.every((l) => l.saved);
 
   return (
-    <div className="container mt-4">
-      <div
-        className="d-flex justify-content-between align-items-center mb-4 py-3"
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 100,
-          backgroundColor: "var(--bg-page)",
-          borderBottom: "1px solid var(--border-subtle)",
-          transition: "background-color var(--duration-normal) var(--ease-smooth)",
-        }}
-      >
-        <h2 className="mb-0">Crear Linker</h2>
-        <button className="btn btn-outline-secondary" onClick={() => navigate("/linkers")}>
-          Volver
-        </button>
-      </div>
+    <PageContainer>
+      <PageHeader title="Crear Linker" sticky action={<button className="btn btn-outline-secondary" onClick={() => navigate("/linkers")}>Volver</button>} />
 
       <div className="row g-4 align-items-start">
         <div className="col-md-6">
@@ -378,6 +365,6 @@ export default function CreateLinker() {
           </div>
         </div>
       )}
-    </div>
+    </PageContainer>
   );
 }
