@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "../../services/supabaseClient";
+import { useAppData } from "../../context/dataContext";
 import "../../utils/linkers.css";
 import PageContainer from "../../components/ui/PageContainer";
 import PageHeader from "../../components/ui/PageHeader";
@@ -17,6 +18,7 @@ function getFaviconUrl(url) {
 export default function EditLinker() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { invalidateLinkers } = useAppData();
 
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
@@ -129,7 +131,8 @@ export default function EditLinker() {
     if (linkerError) {
       if (linkerError.code === "23505") setError("Ya existe un Linker con ese slug. Elige otro.");
       else setError("Error al actualizar: " + linkerError.message);
-      setSaving(false);
+      invalidateLinkers();
+    setSaving(false);
       return;
     }
 
