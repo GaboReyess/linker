@@ -413,39 +413,45 @@ body.dark .linker-card-actions {
   left: 0;
   right: 0;
   bottom: 0;
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(10, 12, 18, 0.55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
   display: flex;
   justify-content: center;
   align-items: center;
-  z-index: 9999;
-  animation: fadeIn 0.2s ease;
+  z-index: 1300;
+  animation: fadeIn 0.2s var(--ease-smooth, ease);
   padding: 16px;
 }
 
 .save-links-modal {
-  background: #fff;
+  background: var(--bg-surface, #fff);
+  color: var(--text-primary, #18181b);
+  border: 1px solid var(--border-subtle, rgba(0, 0, 0, 0.08));
   border-radius: 16px;
   max-width: 520px;
   width: 100%;
   max-height: 80vh;
   display: flex;
   flex-direction: column;
-  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
-  animation: fadeInUp 0.3s ease;
+  box-shadow: var(--shadow-lg, 0 20px 60px rgba(0, 0, 0, 0.3));
+  animation: fadeInUp 0.26s var(--ease-smooth, ease);
+  transition: background-color var(--duration-normal, 260ms) var(--ease-smooth, ease),
+    color var(--duration-normal, 260ms) var(--ease-smooth, ease);
 }
 
 body.dark .save-links-modal {
-  background: #2a2a2a;
-  color: #ddd;
+  background: var(--bg-surface);
+  color: var(--text-primary);
 }
 
 .save-links-modal-header {
   padding: 24px 24px 16px;
-  border-bottom: 1px solid #eee;
+  border-bottom: 1px solid var(--border-subtle, #eee);
 }
 
 body.dark .save-links-modal-header {
-  border-bottom-color: #444;
+  border-bottom-color: var(--border-subtle);
 }
 
 .save-links-modal-header h4 {
@@ -456,7 +462,7 @@ body.dark .save-links-modal-header {
 .save-links-modal-header p {
   margin: 0;
   font-size: 0.9rem;
-  opacity: 0.7;
+  color: var(--text-secondary, #52525b);
 }
 
 .save-links-modal-body {
@@ -467,13 +473,13 @@ body.dark .save-links-modal-header {
 
 .save-links-modal-item {
   padding: 14px;
-  border: 1px solid #eee;
+  border: 1px solid var(--border-subtle, #eee);
   border-radius: 10px;
   margin-bottom: 12px;
 }
 
 body.dark .save-links-modal-item {
-  border-color: #444;
+  border-color: var(--border-subtle);
 }
 
 .save-links-modal-item.saved {
@@ -483,14 +489,14 @@ body.dark .save-links-modal-item {
 
 .save-links-modal-footer {
   padding: 16px 24px;
-  border-top: 1px solid #eee;
+  border-top: 1px solid var(--border-subtle, #eee);
   display: flex;
   justify-content: flex-end;
   gap: 8px;
 }
 
 body.dark .save-links-modal-footer {
-  border-top-color: #444;
+  border-top-color: var(--border-subtle);
 }
 
 /* ===== ANIMATIONS ===== */
