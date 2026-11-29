@@ -1,17 +1,35 @@
 import { useState, useEffect } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { Tooltip } from "@mui/material";
 import { supabase } from "../../services/supabaseClient";
 import { useTheme } from "../../context/ThemeProvider";
 import AppCard from "../../components/ui/AppCard";
 import ThemeToggle from "../../components/ui/ThemeToggle";
 
-export default function Login({ onLogin }) {
+function mapLoginError(message = "") {
+  const normalized = message.toLowerCase();
+  if (normalized.includes("invalid login credentials")) {
+    return "Correo electrónico o contraseña incorrectos.";
+  }
+  if (normalized.includes("email not confirmed")) {
+    return "Debes confirmar tu correo electrónico antes de iniciar sesión.";
+  }
+  if (normalized.includes("too many requests") || normalized.includes("rate limit")) {
+    return "Demasiados intentos. Espera unos minutos e intenta nuevamente.";
+  }
+  if (normalized.includes("network") || normalized.includes("fetch")) {
+    return "Error de conexión. Verifica tu internet e intenta de nuevo.";
+  }
+  return "No se pudo iniciar sesión. Verifica tus datos e intenta nuevamente.";
+}
+
+export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const { theme } = useTheme();
+  const navigate = useNavigate();
 
   useEffect(() => {
     document.title = "Linker | Iniciar sesión";
@@ -19,20 +37,23 @@ export default function Login({ onLogin }) {
 
   const handleLogin = async (e) => {
     e.preventDefault();
+    if (loading) return;
+
     setLoading(true);
     setError(null);
 
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
+    const { error: authError } = await supabase.auth.signInWithPassword({
+      email: email.trim(),
       password,
     });
 
-    if (error) {
-      setError(error.message);
-    } else {
-      onLogin(data);
+    if (authError) {
+      setError(mapLoginError(authError.message));
+      setLoading(false);
+      return;
     }
 
+    navigate("/categories", { replace: true });
     setLoading(false);
   };
 
@@ -72,7 +93,7 @@ export default function Login({ onLogin }) {
           className="text-center mb-4"
           style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}
         >
-          Accede a tus categorías y Linkers
+          Accede a mis categorías y Linkers
         </p>
 
         <form onSubmit={handleLogin}>
@@ -87,6 +108,7 @@ export default function Login({ onLogin }) {
               placeholder="tu@correo.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              disabled={loading}
               required
             />
           </div>
@@ -102,6 +124,7 @@ export default function Login({ onLogin }) {
               placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
+              disabled={loading}
               required
             />
           </div>

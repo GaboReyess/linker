@@ -2,11 +2,13 @@ import { useNavigate } from "react-router-dom";
 import { useState } from "react";
 import { getTextColor } from "../utils/colorUtils";
 import { supabase } from "../services/supabaseClient";
+import { useAppData } from "../context/dataContext";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEdit, faTrash } from "@fortawesome/free-solid-svg-icons";
 
 export default function CategoryCard({ category }) {
   const navigate = useNavigate();
+  const { removeCategory } = useAppData();
   const textColor = getTextColor(category.color);
   const [hovered, setHovered] = useState(false);
 
@@ -25,7 +27,7 @@ export default function CategoryCard({ category }) {
         console.error(error);
       } else {
         alert("Categoría eliminada con éxito.");
-        window.location.reload(); // Recargar la página para actualizar la lista
+        removeCategory(category.id);
       }
     }
   };

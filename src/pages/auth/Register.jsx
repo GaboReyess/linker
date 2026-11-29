@@ -5,6 +5,23 @@ import { useTheme } from "../../context/ThemeProvider";
 import AppCard from "../../components/ui/AppCard";
 import ThemeToggle from "../../components/ui/ThemeToggle";
 
+function mapRegisterError(message = "") {
+  const normalized = message.toLowerCase();
+  if (normalized.includes("user already registered")) {
+    return "Ya existe una cuenta registrada con este correo electrónico.";
+  }
+  if (normalized.includes("password should be at least")) {
+    return "La contraseña debe tener al menos 6 caracteres.";
+  }
+  if (normalized.includes("invalid email")) {
+    return "Ingresa un correo electrónico válido.";
+  }
+  if (normalized.includes("rate limit") || normalized.includes("too many requests")) {
+    return "Demasiados intentos. Espera unos minutos e intenta nuevamente.";
+  }
+  return "No se pudo completar el registro. Intenta nuevamente.";
+}
+
 export default function Register() {
   const [form, setForm] = useState({
     email: "",
@@ -16,6 +33,7 @@ export default function Register() {
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [completed, setCompleted] = useState(false);
   const { theme } = useTheme();
   const navigate = useNavigate();
 
@@ -30,30 +48,32 @@ export default function Register() {
 
   const handleRegister = async (e) => {
     e.preventDefault();
+    if (loading || completed) return;
+
     setLoading(true);
     setError(null);
     setSuccess(null);
 
     const { error: signUpError } = await supabase.auth.signUp({
-      email: form.email,
+      email: form.email.trim(),
       password: form.password,
     });
 
     if (signUpError) {
-      setError(signUpError.message);
+      setError(mapRegisterError(signUpError.message));
       setLoading(false);
       return;
     }
 
     const { data: loginData, error: loginError } =
       await supabase.auth.signInWithPassword({
-        email: form.email,
+        email: form.email.trim(),
         password: form.password,
       });
 
     if (loginError || !loginData.session?.user) {
       setError(
-        "Usuario creado, pero no se pudo iniciar sesión automáticamente."
+        "Cuenta creada. Si tu correo requiere verificación, confírmalo e inicia sesión."
       );
       setLoading(false);
       return;
@@ -62,23 +82,26 @@ export default function Register() {
     const userId = loginData.session.user.id;
     const { error: profileError } = await supabase.from("profiles").insert({
       id: userId,
-      name: form.name,
-      lastname: form.lastname,
-      phone_number: form.phone_number,
+      name: form.name.trim(),
+      lastname: form.lastname.trim(),
+      phone_number: form.phone_number.trim(),
     });
 
     if (profileError) {
       setError(
-        `Usuario autenticado, pero error al crear perfil: ${profileError.message}`
+        `Cuenta creada, pero hubo un error al guardar tu perfil: ${profileError.message}`
       );
       setLoading(false);
       return;
     }
 
-    setSuccess("¡Registro y perfil completado! Redirigiendo...");
-    setTimeout(() => navigate("/categories"), 1200);
+    setCompleted(true);
     setLoading(false);
+    setSuccess("Registro confirmado. Redirigiendo a Mis Categorías...");
+    setTimeout(() => navigate("/categories", { replace: true }), 1400);
   };
+
+  const isBusy = loading || completed;
 
   return (
     <div
@@ -116,7 +139,7 @@ export default function Register() {
           className="text-center mb-4"
           style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}
         >
-          Empieza a organizar y compartir tus enlaces
+          Empieza a organizar y compartir mis enlaces
         </p>
 
         <form onSubmit={handleRegister}>
@@ -132,6 +155,7 @@ export default function Register() {
               placeholder="tu@correo.com"
               value={form.email}
               onChange={handleChange}
+              disabled={isBusy}
               required
             />
           </div>
@@ -148,6 +172,7 @@ export default function Register() {
               placeholder="Mínimo 6 caracteres"
               value={form.password}
               onChange={handleChange}
+              disabled={isBusy}
               required
             />
           </div>
@@ -166,6 +191,7 @@ export default function Register() {
                 className="form-control"
                 value={form.name}
                 onChange={handleChange}
+                disabled={isBusy}
               />
             </div>
             <div className="col-sm-6">
@@ -179,6 +205,7 @@ export default function Register() {
                 className="form-control"
                 value={form.lastname}
                 onChange={handleChange}
+                disabled={isBusy}
               />
             </div>
           </div>
@@ -194,6 +221,7 @@ export default function Register() {
               className="form-control"
               value={form.phone_number}
               onChange={handleChange}
+              disabled={isBusy}
             />
           </div>
 
@@ -211,9 +239,9 @@ export default function Register() {
           <button
             type="submit"
             className="btn btn-primary w-100 fw-bold py-2 mt-2"
-            disabled={loading}
+            disabled={isBusy}
           >
-            {loading ? "Registrando..." : "Registrarse"}
+            {loading ? "Registrando..." : completed ? "Registro confirmado" : "Registrarse"}
           </button>
         </form>
 

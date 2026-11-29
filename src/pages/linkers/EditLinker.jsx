@@ -1,7 +1,10 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "../../services/supabaseClient";
+import { useAppData } from "../../context/dataContext";
 import "../../utils/linkers.css";
+import PageContainer from "../../components/ui/PageContainer";
+import PageHeader from "../../components/ui/PageHeader";
 
 function getFaviconUrl(url) {
   try {
@@ -15,6 +18,7 @@ function getFaviconUrl(url) {
 export default function EditLinker() {
   const { id } = useParams();
   const navigate = useNavigate();
+  const { invalidateLinkers } = useAppData();
 
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
@@ -127,7 +131,8 @@ export default function EditLinker() {
     if (linkerError) {
       if (linkerError.code === "23505") setError("Ya existe un Linker con ese slug. Elige otro.");
       else setError("Error al actualizar: " + linkerError.message);
-      setSaving(false);
+      invalidateLinkers();
+    setSaving(false);
       return;
     }
 
@@ -155,25 +160,12 @@ export default function EditLinker() {
   }
 
   return (
-    <div className="container mt-4">
-      <div
-        className="d-flex justify-content-between align-items-center mb-4 py-3"
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 100,
-          backgroundColor: "var(--bg-page)",
-          borderBottom: "1px solid var(--border-subtle)",
-          transition: "background-color var(--duration-normal) var(--ease-smooth)",
-        }}
-      >
-        <h2 className="mb-0">Editar Linker</h2>
-        <button className="btn btn-outline-secondary" onClick={() => navigate("/linkers")}>Volver</button>
-      </div>
+    <PageContainer>
+      <PageHeader title="Editar Linker" sticky action={<button className="btn btn-outline-secondary" onClick={() => navigate("/linkers")}>Volver</button>} />
 
-      <div className="row">
+      <div className="row g-4 align-items-start">
         <div className="col-md-6">
-          <div className="card p-4 mb-4" id="custom-card">
+          <div className="app-card p-4 mb-4 w-100">
             <h5 className="mb-3">Información del Linker</h5>
             <div className="mb-3">
               <label className="form-label">Título *</label>
@@ -200,9 +192,9 @@ export default function EditLinker() {
             </div>
           </div>
 
-          <div className="card p-4 mb-4" id="custom-card">
+          <div className="app-card p-4 mb-4 w-100">
             <h5 className="mb-3">Agregar más links</h5>
-            <small className="form-text text-muted d-block mb-3">Selecciona links de tus categorías.</small>
+            <small className="form-text text-muted d-block mb-3">Selecciona links de mis categorías.</small>
             {categories.length === 0 ? (
               <p className="text-muted">No tienes categorías con links aún.</p>
             ) : (
@@ -235,7 +227,7 @@ export default function EditLinker() {
             )}
           </div>
 
-          <div className="card p-4 mb-4" id="custom-card">
+          <div className="app-card p-4 mb-4 w-100">
             <h5 className="mb-3">Agregar link nuevo</h5>
             <small className="form-text text-muted d-block mb-3">Este link solo se guardará en el Linker.</small>
             <div className="mb-2">
@@ -254,13 +246,13 @@ export default function EditLinker() {
         </div>
 
         <div className="col-md-6">
-          <div className="card p-4 mb-4" id="custom-card">
+          <div className="app-card p-4 mb-4 w-100">
             <h5 className="mb-3">
               Links del Linker
               <span className="badge bg-primary ms-2">{selectedItems.length}</span>
             </h5>
             {selectedItems.length === 0 ? (
-              <p className="text-muted">No hay links. Agrega algunos de tus categorías o crea nuevos.</p>
+              <p className="text-muted">No hay links. Agrega algunos de mis categorías o crea nuevos.</p>
             ) : (
               <div className="linker-selected-list">
                 {selectedItems.map((item, index) => (
@@ -291,6 +283,6 @@ export default function EditLinker() {
           </button>
         </div>
       </div>
-    </div>
+    </PageContainer>
   );
 }

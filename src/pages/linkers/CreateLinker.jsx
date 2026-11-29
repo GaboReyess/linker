@@ -1,7 +1,10 @@
 import { useState, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { supabase } from "../../services/supabaseClient";
+import { useAppData } from "../../context/dataContext";
 import "../../utils/linkers.css";
+import PageContainer from "../../components/ui/PageContainer";
+import PageHeader from "../../components/ui/PageHeader";
 
 function generateSlug(title) {
   return title
@@ -25,6 +28,7 @@ function getFaviconUrl(url) {
 
 export default function CreateLinker() {
   const navigate = useNavigate();
+  const { invalidateLinkers } = useAppData();
 
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
@@ -140,7 +144,8 @@ export default function CreateLinker() {
     if (linkerError) {
       if (linkerError.code === "23505") setError("Ya existe un Linker con ese slug. Elige otro.");
       else setError("Error al crear el Linker: " + linkerError.message);
-      setSaving(false);
+      invalidateLinkers();
+    setSaving(false);
       return;
     }
 
@@ -153,10 +158,12 @@ export default function CreateLinker() {
     if (itemsError) {
       setError("Error al guardar los links: " + itemsError.message);
       await supabase.from("linkers").delete().eq("id", linker.id);
-      setSaving(false);
+      invalidateLinkers();
+    setSaving(false);
       return;
     }
 
+    invalidateLinkers();
     setSaving(false);
 
     const newItems = selectedItems.filter((item) => item.isNew);
@@ -195,27 +202,12 @@ export default function CreateLinker() {
   const allSaved = newLinksToSave.every((l) => l.saved);
 
   return (
-    <div className="container mt-4">
-      <div
-        className="d-flex justify-content-between align-items-center mb-4 py-3"
-        style={{
-          position: "sticky",
-          top: 0,
-          zIndex: 100,
-          backgroundColor: "var(--bg-page)",
-          borderBottom: "1px solid var(--border-subtle)",
-          transition: "background-color var(--duration-normal) var(--ease-smooth)",
-        }}
-      >
-        <h2 className="mb-0">Crear Linker</h2>
-        <button className="btn btn-outline-secondary" onClick={() => navigate("/linkers")}>
-          Volver
-        </button>
-      </div>
+    <PageContainer>
+      <PageHeader title="Crear Linker" sticky action={<button className="btn btn-outline-secondary" onClick={() => navigate("/linkers")}>Volver</button>} />
 
-      <div className="row">
+      <div className="row g-4 align-items-start">
         <div className="col-md-6">
-          <div className="card p-4 mb-4" id="custom-card">
+          <div className="app-card p-4 mb-4 w-100">
             <h5 className="mb-3">Información del Linker</h5>
             <div className="mb-3">
               <label className="form-label">Título *</label>
@@ -242,9 +234,9 @@ export default function CreateLinker() {
             </div>
           </div>
 
-          <div className="card p-4 mb-4" id="custom-card">
-            <h5 className="mb-3">Tus Links</h5>
-            <small className="form-text text-muted d-block mb-3">Selecciona links de tus categorías para agregarlos al Linker.</small>
+          <div className="app-card p-4 mb-4 w-100">
+            <h5 className="mb-3">Mis Links</h5>
+            <small className="form-text text-muted d-block mb-3">Selecciona links de mis categorías para agregarlos al Linker.</small>
             {categories.length === 0 ? (
               <p className="text-muted">No tienes categorías con links aún.</p>
             ) : (
@@ -277,9 +269,9 @@ export default function CreateLinker() {
             )}
           </div>
 
-          <div className="card p-4 mb-4" id="custom-card">
+          <div className="app-card p-4 mb-4 w-100">
             <h5 className="mb-3">Agregar link nuevo</h5>
-            <small className="form-text text-muted d-block mb-3">Este link solo se guardará en el Linker, no en tus categorías.</small>
+            <small className="form-text text-muted d-block mb-3">Este link solo se guardará en el Linker, no en mis categorías.</small>
             <div className="mb-2">
               <input type="text" className="form-control form-control-sm" placeholder="Nombre del link" value={newLink.name} onChange={(e) => setNewLink({ ...newLink, name: e.target.value })} />
             </div>
@@ -296,13 +288,13 @@ export default function CreateLinker() {
         </div>
 
         <div className="col-md-6">
-          <div className="card p-4 mb-4" id="custom-card">
+          <div className="app-card p-4 mb-4 w-100">
             <h5 className="mb-3">
               Links seleccionados
               <span className="badge bg-primary ms-2">{selectedItems.length}</span>
             </h5>
             {selectedItems.length === 0 ? (
-              <p className="text-muted">Selecciona links de tus categorías o agrega nuevos.</p>
+              <p className="text-muted">Selecciona links de mis categorías o agrega nuevos.</p>
             ) : (
               <div className="linker-selected-list">
                 {selectedItems.map((item, index) => (
@@ -339,8 +331,8 @@ export default function CreateLinker() {
         <div className="save-links-overlay">
           <div className="save-links-modal">
             <div className="save-links-modal-header">
-              <h4>🔗 ¡Linker creado!</h4>
-              <p>Agregaste links nuevos. ¿Quieres guardarlos también en tus categorías?</p>
+              <h4>Linker creado</h4>
+              <p>Se agregaron links nuevos. ¿Guardar también en mis categorías?</p>
             </div>
             <div className="save-links-modal-body">
               {newLinksToSave.map((link, index) => (
@@ -378,6 +370,6 @@ export default function CreateLinker() {
           </div>
         </div>
       )}
-    </div>
+    </PageContainer>
   );
 }

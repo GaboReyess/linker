@@ -398,7 +398,7 @@ const renderActionsCompact = (linkId) => (
         })()
       ) : (
         <p className={`text-center w-100 ${theme === 'dark' ? 'text-light' : ''}`}>
-          ⚠️ No hay enlaces en esta categoría.
+          No hay enlaces en esta categoría.
         </p>
       )}
     </div>
