@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { supabase } from "../../services/supabaseClient";
 import { getTextColor } from "../../utils/colorUtils";
+import UserAvatar from "../../components/ui/UserAvatar";
 import "../../utils/linkers.css";
 
 function getFaviconUrl(url) {
@@ -99,9 +100,10 @@ export default function ViewLinker() {
               <span className="view-linker-owner-label">creado por</span>
               <span className="view-linker-owner-name">{ownerName}</span>
             </div>
-            <img
-              src={owner.photo_url || "/default-avatar.png"}
+            <UserAvatar
+              src={owner.photo_url}
               alt={ownerName}
+              size={40}
               className="view-linker-owner-photo"
             />
           </div>
