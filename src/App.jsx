@@ -54,7 +54,7 @@ function AppContent({ session }) {
           <Route path="/l/:slug" element={<ViewLinker />} />
 
           {/* Rutas de autenticacion */}
-          <Route path="/login" element={!session ? <Login onLogin={() => window.location.href = '/categories'} /> : <Navigate to="/categories" />} />
+          <Route path="/login" element={!session ? <Login /> : <Navigate to="/categories" replace />} />
           <Route path="/register" element={<Register />} />
           <Route path="/profile" element={session ? <Profile /> : <Navigate to="/login" />} />
           <Route path="/forgotpassword" element={<ForgotPassword />} />
