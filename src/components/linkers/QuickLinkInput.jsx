@@ -78,12 +78,12 @@ export default function QuickLinkInput({ onAdd, subtitle }) {
             className="btn btn-outline-secondary"
             disabled={fetching || !isValidHttpUrl(url)}
             onClick={() => loadMetadata(url, true)}
-            title="Extraer metadatos Open Graph"
+            title="Autocompletar datos del enlace"
           >
-            {fetching ? "..." : "OG"}
+            {fetching ? "..." : "Autocompletar"}
           </button>
         </div>
-        {fetching && <small className="text-muted">Obteniendo metadatos...</small>}
+        {fetching && <small className="text-muted">Detectando información...</small>}
       </div>
 
       <div className="mb-2">

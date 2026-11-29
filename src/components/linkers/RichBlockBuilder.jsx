@@ -5,7 +5,7 @@ const BLOCK_TYPES = [
   { value: "section_header", label: "Encabezado de sección" },
   { value: "text_block", label: "Bloque de texto / bio" },
   { value: "action_button", label: "Botón de contacto" },
-  { value: "featured_card", label: "Tarjeta destacada (OG)" },
+  { value: "featured_card", label: "Tarjeta destacada" },
 ];
 
 const ACTION_PREFIXES = [
@@ -168,7 +168,7 @@ export default function RichBlockBuilder({ onAdd }) {
               disabled={fetchingOg || !isValidHttpUrl(url)}
               onClick={handleFetchOg}
             >
-              {fetchingOg ? "..." : "OG"}
+              {fetchingOg ? "..." : "Autocompletar"}
             </button>
           </div>
         </div>
@@ -218,7 +218,7 @@ export default function RichBlockBuilder({ onAdd }) {
         <div className="mb-2">
           <img
             src={ogImageUrl}
-            alt="Vista previa OG"
+            alt="Vista previa del enlace"
             style={{ width: "100%", maxHeight: 110, objectFit: "cover", borderRadius: 6 }}
           />
         </div>
