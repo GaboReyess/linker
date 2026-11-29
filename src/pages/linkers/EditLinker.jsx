@@ -202,7 +202,7 @@ export default function EditLinker() {
 
           <div className="card p-4 mb-4" id="custom-card">
             <h5 className="mb-3">Agregar más links</h5>
-            <small className="form-text text-muted d-block mb-3">Selecciona links de tus categorías.</small>
+            <small className="form-text text-muted d-block mb-3">Selecciona links de mis categorías.</small>
             {categories.length === 0 ? (
               <p className="text-muted">No tienes categorías con links aún.</p>
             ) : (
@@ -260,7 +260,7 @@ export default function EditLinker() {
               <span className="badge bg-primary ms-2">{selectedItems.length}</span>
             </h5>
             {selectedItems.length === 0 ? (
-              <p className="text-muted">No hay links. Agrega algunos de tus categorías o crea nuevos.</p>
+              <p className="text-muted">No hay links. Agrega algunos de mis categorías o crea nuevos.</p>
             ) : (
               <div className="linker-selected-list">
                 {selectedItems.map((item, index) => (

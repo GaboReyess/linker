@@ -76,8 +76,8 @@ export default function Linkers() {
         </div>
       ) : linkers.length === 0 ? (
         <div className="linker-empty-state">
-          <h3>🎨 Aún no tienes Linkers</h3>
-          <p>Crea tu primer Linker y compártelo con quien quieras.</p>
+          <h3>Aún no hay Linkers</h3>
+          <p>Crea mi primer Linker para compartirlo fácilmente.</p>
           <Link to="/linkers/create" className="btn btn-primary px-4 py-2">
             Crear mi primer Linker
           </Link>

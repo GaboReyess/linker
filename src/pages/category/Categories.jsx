@@ -44,7 +44,7 @@ export default function Categories({ initialCreateOpen = false }) {
   return (
     <div className="container mt-4 app-fade-in">
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2 className="mb-0">Tus Categorías</h2>
+        <h2 className="mb-0">Mis Categorías</h2>
         <button
           type="button"
           className="btn btn-outline-dark"
@@ -68,13 +68,13 @@ export default function Categories({ initialCreateOpen = false }) {
           ))
         ) : categories.length === 0 ? (
           <div className="col-12 text-center py-5">
-            <p className="text-muted mb-3">Aún no tienes categorías creadas.</p>
+            <p className="text-muted mb-3">Aún no hay categorías creadas.</p>
             <button
               type="button"
               className="btn btn-primary"
               onClick={() => setShowCreateModal(true)}
             >
-              Crear tu primera categoría
+              Crear mi primera categoría
             </button>
           </div>
         ) : (

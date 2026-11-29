@@ -125,7 +125,7 @@ export default function Profile() {
   return (
     <div className="d-flex justify-content-center">
       <div style={{ width: "100%", maxWidth: 900 }} className="mt-5 mb-5">
-        <h2 className="mb-4 text-center">Perfil del usuario</h2>
+        <h2 className="mb-4 text-center">Mi Perfil</h2>
 
         {loading ? (
           <div className="text-center py-5">
