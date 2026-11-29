@@ -6,6 +6,8 @@ import { getTextColor } from "../../utils/colorUtils";
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
 import { faEdit, faTrash, faCopy, faExternalLinkAlt } from "@fortawesome/free-solid-svg-icons";
 import "../../utils/linkers.css";
+import PageContainer from "../../components/ui/PageContainer";
+import PageHeader from "../../components/ui/PageHeader";
 
 export default function Linkers() {
   const navigate = useNavigate();
@@ -58,13 +60,8 @@ export default function Linkers() {
   };
 
   return (
-    <div className="container mt-5">
-      <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2>Mis Linkers</h2>
-        <Link to="/linkers/create" className="btn btn-outline-dark" id="add-info">
-          Crear Linker
-        </Link>
-      </div>
+    <PageContainer>
+      <PageHeader title="Mis Linkers" action={<Link to="/linkers/create" className="btn btn-outline-dark" id="add-info">Crear Linker</Link>} />
 
       {loading ? (
         <div className="row row-cols-1 row-cols-md-3 g-4">
@@ -123,6 +120,6 @@ export default function Linkers() {
           ))}
         </div>
       )}
-    </div>
+    </PageContainer>
   );
 }

@@ -7,6 +7,8 @@ import {
 import { useTheme } from "../../context/ThemeProvider";
 import { useProfile } from "../../context/profileContext";
 import UserAvatar from "../../components/ui/UserAvatar";
+import PageContainer from "../../components/ui/PageContainer";
+import PageHeader from "../../components/ui/PageHeader";
 
 export default function Profile() {
   const { theme } = useTheme();
@@ -123,9 +125,8 @@ export default function Profile() {
 
 
   return (
-    <div className="d-flex justify-content-center">
-      <div style={{ width: "100%", maxWidth: 900 }} className="mt-5 mb-5">
-        <h2 className="mb-4 text-center">Mi Perfil</h2>
+    <PageContainer>
+        <PageHeader title="Mi Perfil" />
 
         {loading ? (
           <div className="text-center py-5">
@@ -241,7 +242,6 @@ export default function Profile() {
             display: block;
           }
         `}</style>
-      </div>
-    </div>
+    </PageContainer>
   );
 }
