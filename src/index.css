@@ -621,3 +621,44 @@ body.dark .text-muted {
 .dark.list-group-item:hover {
   background-color: var(--bg-surface-hover) !important;
 }
+
+/* Plantilla estándar de encabezados y contenedores de página */
+.app-page-container {
+  padding-top: 24px;
+  padding-bottom: 32px;
+}
+
+.app-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 16px;
+  min-height: 52px;
+  padding-bottom: 16px;
+  margin-bottom: 24px;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.app-page-header.is-sticky {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  padding-top: 12px;
+  background-color: var(--bg-page);
+  transition: background-color var(--duration-normal) var(--ease-smooth);
+}
+
+.app-page-title {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text-primary);
+}
+
+.app-page-subtitle {
+  margin: 4px 0 0;
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+}

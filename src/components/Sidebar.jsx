@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useLocation, useNavigate } from "react-router-dom";
 import { Box, Divider, Drawer, IconButton, Tooltip, useMediaQuery } from "@mui/material";
 import DashboardIcon from "@mui/icons-material/Dashboard";
@@ -6,36 +6,18 @@ import LogoutIcon from "@mui/icons-material/Logout";
 import DatasetLinkedIcon from "@mui/icons-material/DatasetLinked";
 import MenuIcon from "@mui/icons-material/Menu";
 import { useTheme } from "../context/ThemeProvider";
+import { useProfile } from "../context/profileContext";
 import { supabase } from "../services/supabaseClient";
 import ThemeToggle from "./ui/ThemeToggle";
+import UserAvatar from "./ui/UserAvatar";
 
 export default function Sidebar() {
   const { theme } = useTheme();
+  const { profile } = useProfile();
   const navigate = useNavigate();
   const location = useLocation();
   const isMobile = useMediaQuery("(max-width: 899px)");
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [photoUrl, setPhotoUrl] = useState(null);
-
-  useEffect(() => {
-    const fetchProfile = async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (user) {
-        const { data, error } = await supabase
-          .from("profiles")
-          .select("photo_url")
-          .eq("id", user.id)
-          .single();
-        if (!error && data) {
-          setPhotoUrl(data.photo_url);
-        }
-      }
-    };
-
-    fetchProfile();
-  }, []);
 
   const handleNavigate = (path) => {
     navigate(path);
@@ -66,7 +48,7 @@ export default function Sidebar() {
         gap: 1,
       }}
     >
-      <Tooltip title="Categorías" placement="right">
+      <Tooltip title="Mis Categorías" placement="right">
         <button
           type="button"
           onClick={() => handleNavigate("/categories")}
@@ -80,22 +62,22 @@ export default function Sidebar() {
       <Divider sx={{ width: "60%", my: 1, borderColor: "var(--border-subtle)" }} />
 
       <Box sx={{ display: "flex", flexDirection: "column", gap: 1 }}>
-        <Tooltip title="Categorías" placement="right">
+        <Tooltip title="Mis Categorías" placement="right">
           <button
             type="button"
             onClick={() => handleNavigate("/categories")}
-            aria-label="Categorías"
+            aria-label="Mis Categorías"
             className={`app-sidebar-item ${isActive("/categories") ? "is-active" : ""}`}
           >
             <DashboardIcon fontSize="small" />
           </button>
         </Tooltip>
 
-        <Tooltip title="Linkers" placement="right">
+        <Tooltip title="Mis Linkers" placement="right">
           <button
             type="button"
             onClick={() => handleNavigate("/linkers")}
-            aria-label="Linkers"
+            aria-label="Mis Linkers"
             className={`app-sidebar-item ${isActive("/linkers") ? "is-active" : ""}`}
           >
             <DatasetLinkedIcon fontSize="small" />
@@ -107,19 +89,15 @@ export default function Sidebar() {
 
       <ThemeToggle placement="right" />
 
-      <Tooltip title="Perfil" placement="right">
+      <Tooltip title="Mi Perfil" placement="right">
         <button
           type="button"
           onClick={() => handleNavigate("/profile")}
-          aria-label="Perfil"
+          aria-label="Mi Perfil"
           className={`app-sidebar-item ${isActive("/profile") ? "is-active" : ""}`}
           style={{ borderRadius: "50%", padding: 4 }}
         >
-          <img
-            src={photoUrl || "/default-avatar.png"}
-            alt="Foto de perfil"
-            style={{ width: 36, height: 36, borderRadius: "50%", objectFit: "cover" }}
-          />
+          <UserAvatar src={profile?.photo_url} alt="Foto de perfil" size={36} />
         </button>
       </Tooltip>
 

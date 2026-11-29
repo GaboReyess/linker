@@ -28,20 +28,24 @@ import Sidebar from './components/Sidebar';
 import { useEffect, useState } from 'react';
 import { supabase } from './services/supabaseClient';
 import { Box } from '@mui/material';
+import { ProfileProvider } from './context/ProfileProvider';
+import { DataProvider } from './context/DataProvider';
 
 function AppContent({ session }) {
   const location = useLocation();
   const isPublicView = location.pathname.startsWith('/l/');
+  const isAuthPage = ['/login', '/register', '/forgotpassword', '/resetpassword'].includes(location.pathname);
+  const showSidebar = Boolean(session && !isPublicView && !isAuthPage);
 
   return (
     <>
-      {session && !isPublicView && <Sidebar />}
+      {showSidebar && <Sidebar />}
 
       <Box
         sx={{
-          marginLeft: { xs: 0, md: session && !isPublicView ? "80px" : 0 },
+          marginLeft: { xs: 0, md: showSidebar ? "80px" : 0 },
           paddingTop: {
-            xs: isPublicView ? 0 : session ? "74px" : 2,
+            xs: isPublicView ? 0 : showSidebar ? "74px" : 2,
             md: isPublicView ? 0 : 2,
           },
           paddingX: isPublicView ? 0 : { xs: 1.5, sm: 2, md: 3 },
@@ -54,7 +58,7 @@ function AppContent({ session }) {
           <Route path="/l/:slug" element={<ViewLinker />} />
 
           {/* Rutas de autenticacion */}
-          <Route path="/login" element={!session ? <Login onLogin={() => window.location.href = '/categories'} /> : <Navigate to="/categories" />} />
+          <Route path="/login" element={!session ? <Login /> : <Navigate to="/categories" replace />} />
           <Route path="/register" element={<Register />} />
           <Route path="/profile" element={session ? <Profile /> : <Navigate to="/login" />} />
           <Route path="/forgotpassword" element={<ForgotPassword />} />
@@ -107,8 +111,12 @@ export default function App() {
   }
 
   return (
-    <Router>
+    <ProfileProvider session={session}>
+      <DataProvider session={session}>
+      <Router>
       <AppContent session={session} />
     </Router>
+      </DataProvider>
+    </ProfileProvider>
   );
 }
