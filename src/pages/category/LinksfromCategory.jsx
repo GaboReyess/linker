@@ -16,7 +16,7 @@ function getFaviconUrl(link) {
   try {
     const url = new URL(link);
     return `https://www.google.com/s2/favicons?domain=${url.hostname}&sz=64`;
-  } catch (e) {
+  } catch {
     return "https://www.google.com/s2/favicons?domain=example.com&sz=64";
   }
 }
