@@ -1,20 +1,22 @@
 import { useState, useEffect } from "react";
+import { Link } from "react-router-dom";
 import { Tooltip } from "@mui/material";
-import LightModeIcon from "@mui/icons-material/LightMode";
-import DarkModeIcon from "@mui/icons-material/DarkMode";
 import { supabase } from "../../services/supabaseClient";
-import { useTheme } from "../../context/ThemeProvider"; // Importa el contexto
+import { useTheme } from "../../context/ThemeProvider";
+import AppCard from "../../components/ui/AppCard";
+import ThemeToggle from "../../components/ui/ThemeToggle";
 
 export default function Login({ onLogin }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
-  const { theme, toggleTheme } = useTheme();
+  const { theme } = useTheme();
 
   useEffect(() => {
     document.title = "Linker | Iniciar sesión";
   }, []);
+
   const handleLogin = async (e) => {
     e.preventDefault();
     setLoading(true);
@@ -33,60 +35,26 @@ export default function Login({ onLogin }) {
 
     setLoading(false);
   };
-  const buttonStyle = {
-    position: "absolute",
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: "8px",
-    cursor: "pointer",
-    transition: "background-color 0.3s",
-  };
-
-  const hoverStyle = {
-    backgroundColor: theme === "dark" ? "#333" : "#e0e0e0",
-  };
-
-  const iconStyle = {
-    color: theme === "dark" ? "#fff" : "#000",
-  };
 
   return (
-    <div className="d-flex justify-content-center align-items-center vh-100">
-      <div
-        className="card p-4 shadow-lg"
-        id="login-card"
-        style={{ maxWidth: "400px", width: "100%", position: "relative" }}
+    <div
+      className="d-flex justify-content-center align-items-center px-3"
+      style={{ minHeight: "calc(100vh - 32px)" }}
+    >
+      <AppCard
+        className="p-4 p-sm-5"
+        style={{ maxWidth: "420px", width: "100%", position: "relative" }}
       >
-        {/* Botón de cambio de tema */}
-        <Tooltip
-          title={theme === "dark" ? "Modo claro" : "Modo oscuro"}
-          placement="right"
-        >
-          <div
-            onClick={toggleTheme}
-            style={{ ...buttonStyle,  }}
-            onMouseEnter={(e) =>
-              (e.currentTarget.style.backgroundColor =
-                hoverStyle.backgroundColor)
-            }
-            onMouseLeave={(e) =>
-              (e.currentTarget.style.backgroundColor = "transparent")
-            }
-          >
-            {theme === "dark" ? (
-              <LightModeIcon style={iconStyle} />
-            ) : (
-              <DarkModeIcon style={iconStyle} />
-            )}
-          </div>
-        </Tooltip>
+        <div style={{ position: "absolute", top: "16px", right: "16px" }}>
+          <ThemeToggle placement="left" />
+        </div>
 
-        <div className="text-center mb-3">
+        <div className="text-center mb-3 mt-1">
           <img
             src={
               theme === "dark"
-                ? "icons/Linker-icon-dark.png"
-                : "icons/Linker-icon-light.png"
+                ? "/icons/Linker-icon-dark.png"
+                : "/icons/Linker-icon-light.png"
             }
             alt="Linker Logo"
             className="logo"
@@ -94,60 +62,83 @@ export default function Login({ onLogin }) {
           />
         </div>
 
-        <h2 className="mb-3 text-center">Linker - Iniciar sesión</h2>
+        <h2
+          className="mb-1 text-center fw-bold"
+          style={{ fontSize: "1.5rem", color: "var(--text-primary)" }}
+        >
+          Iniciar sesión
+        </h2>
+        <p
+          className="text-center mb-4"
+          style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}
+        >
+          Accede a tus categorías y Linkers
+        </p>
 
         <form onSubmit={handleLogin}>
           <div className="mb-3">
-            <label htmlFor="email" className="form-label">
+            <label htmlFor="email" className="form-label fw-medium">
               Correo electrónico
             </label>
             <input
               id="email"
               type="email"
-              className="form-control "
+              className="form-control"
+              placeholder="tu@correo.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               required
             />
           </div>
+
           <div className="mb-3">
-            <label htmlFor="password" className="form-label">
+            <label htmlFor="password" className="form-label fw-medium">
               Contraseña
             </label>
             <input
               id="password"
               type="password"
               className="form-control"
+              placeholder="••••••••"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
           </div>
 
-          {error && <div className="alert alert-danger">{error}</div>}
+          {error && (
+            <div className="alert alert-danger py-2 app-fade-in" role="alert">
+              {error}
+            </div>
+          )}
+
           <button
             type="submit"
-            className="btn btn-primary w-100 fw-bold py-2 mt-3"
+            className="btn btn-primary w-100 fw-bold py-2 mt-2"
             disabled={loading}
           >
             {loading ? "Ingresando..." : "Iniciar sesión"}
           </button>
         </form>
 
-        <p className="mt-3 text-center">
+        <p
+          className="mt-4 mb-2 text-center"
+          style={{ fontSize: "0.92rem", color: "var(--text-secondary)" }}
+        >
           ¿No tienes cuenta?{" "}
-          <a href="/register" className="text-primary fw-bold">
+          <Link to="/register" className="text-primary fw-bold text-decoration-none">
             Regístrate aquí
-          </a>
+          </Link>
         </p>
-        <p className="text-center">
-  <Tooltip title="Esta función llegará en próximas actualizaciones">
-    <span className=" fw-bold" style={{ cursor: "not-allowed", opacity: 0.6 }}>
-      ¿Olvidaste tu contraseña?
-    </span>
-  </Tooltip>
-</p>
-      </div>
+
+        <p className="mb-0 text-center" style={{ fontSize: "0.88rem" }}>
+          <Tooltip title="Esta función llegará en próximas actualizaciones">
+            <span style={{ cursor: "not-allowed", opacity: 0.65, color: "var(--text-muted)" }}>
+              ¿Olvidaste tu contraseña?
+            </span>
+          </Tooltip>
+        </p>
+      </AppCard>
     </div>
   );
 }
