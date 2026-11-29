@@ -1,47 +1,26 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../services/supabaseClient";
+import { useAppData } from "../../context/dataContext";
 import CategoryCard from "../../components/CategoryCard";
 import CreateCategoryModal from "../../components/category/CreateCategoryModal";
 import PageContainer from "../../components/ui/PageContainer";
 import PageHeader from "../../components/ui/PageHeader";
 
 export default function Categories({ initialCreateOpen = false }) {
-  const [categories, setCategories] = useState([]);
+  const { categories, loadingCategories, ensureCategories, addCategory } = useAppData();
   const [userId, setUserId] = useState(null);
-  const [loading, setLoading] = useState(true);
   const [showCreateModal, setShowCreateModal] = useState(initialCreateOpen);
 
   useEffect(() => {
     document.title = "Linker | Mis Categorías";
-    const fetchUserAndCategories = async () => {
-      const {
-        data: { user },
-      } = await supabase.auth.getUser();
-      if (!user) {
-        setLoading(false);
-        return;
-      }
+    ensureCategories();
+    supabase.auth.getUser().then(({ data: { user } }) => {
+      if (user) setUserId(user.id);
+    });
+  }, [ensureCategories]);
 
-      setUserId(user.id);
-
-      const { data, error } = await supabase
-        .from("categories")
-        .select("*")
-        .eq("user_id", user.id);
-
-      if (error) console.error("Error al obtener categorías:", error);
-      else setCategories(data || []);
-
-      setLoading(false);
-    };
-
-    fetchUserAndCategories();
-  }, []);
-
-  const handleCategoryCreated = (newCategory) => {
-    if (!newCategory) return;
-    setCategories((prev) => [...prev, newCategory]);
-  };
+  const isLoading = categories === null && loadingCategories;
+  const list = categories || [];
 
   return (
     <PageContainer>
@@ -60,7 +39,7 @@ export default function Categories({ initialCreateOpen = false }) {
       />
 
       <div className="row row-cols-1 row-cols-md-4 g-4">
-        {loading ? (
+        {isLoading ? (
           [...Array(4)].map((_, index) => (
             <div key={index} className="col">
               <div className="skeleton skeleton-card">
@@ -70,7 +49,7 @@ export default function Categories({ initialCreateOpen = false }) {
               </div>
             </div>
           ))
-        ) : categories.length === 0 ? (
+        ) : list.length === 0 ? (
           <div className="col-12 text-center py-5">
             <p className="text-muted mb-3">Aún no hay categorías creadas.</p>
             <button
@@ -82,7 +61,7 @@ export default function Categories({ initialCreateOpen = false }) {
             </button>
           </div>
         ) : (
-          categories.map((cat) => <CategoryCard key={cat.id} category={cat} />)
+          list.map((cat) => <CategoryCard key={cat.id} category={cat} />)
         )}
       </div>
 
@@ -90,7 +69,7 @@ export default function Categories({ initialCreateOpen = false }) {
         isOpen={showCreateModal}
         onClose={() => setShowCreateModal(false)}
         userId={userId}
-        onCreated={handleCategoryCreated}
+        onCreated={addCategory}
       />
     </PageContainer>
   );

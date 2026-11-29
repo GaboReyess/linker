@@ -1,12 +1,14 @@
 import { useState, useEffect } from "react";
 import { SketchPicker } from "react-color";
 import { supabase } from "../../services/supabaseClient";
+import { useAppData } from "../../context/dataContext";
 import { useNavigate, useParams } from "react-router-dom";
 import { getTextColor } from "../../utils/colorUtils";
 
 export default function EditCategory() {
   const { id } = useParams(); // Obtiene el ID de la categoría desde la URL
   const navigate = useNavigate();
+  const { invalidateCategories } = useAppData();
   const [form, setForm] = useState({
     name: "",
     description: "",
@@ -65,6 +67,7 @@ export default function EditCategory() {
       console.error("❌ Error al actualizar categoría:", error);
       setError("Error al actualizar la categoría.");
     } else {
+      invalidateCategories();
       setSuccess("Categoría actualizada con éxito.");
       setTimeout(() => navigate("/categories"), 1000);
     }

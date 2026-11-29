@@ -29,6 +29,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from './services/supabaseClient';
 import { Box } from '@mui/material';
 import { ProfileProvider } from './context/ProfileProvider';
+import { DataProvider } from './context/DataProvider';
 
 function AppContent({ session }) {
   const location = useLocation();
@@ -111,9 +112,11 @@ export default function App() {
 
   return (
     <ProfileProvider session={session}>
+      <DataProvider session={session}>
       <Router>
       <AppContent session={session} />
     </Router>
+      </DataProvider>
     </ProfileProvider>
   );
 }
