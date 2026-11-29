@@ -213,9 +213,9 @@ export default function CreateLinker() {
         </button>
       </div>
 
-      <div className="row">
+      <div className="row g-4 align-items-start">
         <div className="col-md-6">
-          <div className="card p-4 mb-4" id="custom-card">
+          <div className="app-card p-4 mb-4 w-100">
             <h5 className="mb-3">Información del Linker</h5>
             <div className="mb-3">
               <label className="form-label">Título *</label>
@@ -242,7 +242,7 @@ export default function CreateLinker() {
             </div>
           </div>
 
-          <div className="card p-4 mb-4" id="custom-card">
+          <div className="app-card p-4 mb-4 w-100">
             <h5 className="mb-3">Mis Links</h5>
             <small className="form-text text-muted d-block mb-3">Selecciona links de mis categorías para agregarlos al Linker.</small>
             {categories.length === 0 ? (
@@ -277,7 +277,7 @@ export default function CreateLinker() {
             )}
           </div>
 
-          <div className="card p-4 mb-4" id="custom-card">
+          <div className="app-card p-4 mb-4 w-100">
             <h5 className="mb-3">Agregar link nuevo</h5>
             <small className="form-text text-muted d-block mb-3">Este link solo se guardará en el Linker, no en mis categorías.</small>
             <div className="mb-2">
@@ -296,7 +296,7 @@ export default function CreateLinker() {
         </div>
 
         <div className="col-md-6">
-          <div className="card p-4 mb-4" id="custom-card">
+          <div className="app-card p-4 mb-4 w-100">
             <h5 className="mb-3">
               Links seleccionados
               <span className="badge bg-primary ms-2">{selectedItems.length}</span>
