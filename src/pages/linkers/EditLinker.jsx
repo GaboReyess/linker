@@ -5,6 +5,7 @@ import { useAppData } from "../../context/dataContext";
 import "../../utils/linkers.css";
 import PageContainer from "../../components/ui/PageContainer";
 import PageHeader from "../../components/ui/PageHeader";
+import QuickLinkInput from "../../components/linkers/QuickLinkInput";
 
 function getFaviconUrl(url) {
   try {
@@ -29,7 +30,7 @@ export default function EditLinker() {
   const [expandedCat, setExpandedCat] = useState(null);
   const [selectedItems, setSelectedItems] = useState([]);
 
-  const [newLink, setNewLink] = useState({ name: "", url: "", category_name: "" });
+
 
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -65,7 +66,7 @@ export default function EditLinker() {
       setSelectedItems(itemsData.map((item) => ({
         tempId: `existing-item-${item.id}`, dbId: item.id,
         name: item.name, url: item.url, description: item.description || "",
-        category_name: item.category_name || "", isNew: false,
+        category_name: item.category_name || "", favicon_url: item.favicon_url || "", og_image_url: item.og_image_url || "", isNew: false,
       })));
     }
 
@@ -93,18 +94,17 @@ export default function EditLinker() {
       setSelectedItems((prev) => [...prev, {
         tempId: `add-${Date.now()}-${link.id}`, originalId: link.id,
         name: link.name, url: linkUrl, description: link.description || "",
-        category_name: categoryName, isNew: true,
+        category_name: categoryName, favicon_url: link.favicon_url || "", og_image_url: link.og_image_url || "", isNew: true,
       }]);
     }
   };
 
-  const addNewLink = () => {
-    if (!newLink.name.trim() || !newLink.url.trim()) return;
+  const addQuickLink = (linkData) => {
     setSelectedItems((prev) => [...prev, {
-      tempId: `new-${Date.now()}`, name: newLink.name, url: newLink.url,
-      description: "", category_name: newLink.category_name, isNew: true,
+      tempId: `new-${Date.now()}`, name: linkData.name, url: linkData.url,
+      description: linkData.description || "", category_name: linkData.category_name || "",
+      favicon_url: linkData.favicon_url || "", og_image_url: linkData.og_image_url || "", isNew: true,
     }]);
-    setNewLink({ name: "", url: "", category_name: "" });
   };
 
   const removeItem = (tempId) => setSelectedItems((prev) => prev.filter((item) => item.tempId !== tempId));
@@ -141,6 +141,7 @@ export default function EditLinker() {
     const itemsToInsert = selectedItems.map((item, index) => ({
       linker_id: id, name: item.name, url: item.url,
       description: item.description, position: index, category_name: item.category_name,
+      favicon_url: item.favicon_url || null, og_image_url: item.og_image_url || null,
     }));
 
     const { error: itemsError } = await supabase.from("linker_items").insert(itemsToInsert);
@@ -227,22 +228,10 @@ export default function EditLinker() {
             )}
           </div>
 
-          <div className="app-card p-4 mb-4 w-100">
-            <h5 className="mb-3">Agregar link nuevo</h5>
-            <small className="form-text text-muted d-block mb-3">Este link solo se guardará en el Linker.</small>
-            <div className="mb-2">
-              <input type="text" className="form-control form-control-sm" placeholder="Nombre del link" value={newLink.name} onChange={(e) => setNewLink({ ...newLink, name: e.target.value })} />
-            </div>
-            <div className="mb-2">
-              <input type="url" className="form-control form-control-sm" placeholder="https://..." value={newLink.url} onChange={(e) => setNewLink({ ...newLink, url: e.target.value })} />
-            </div>
-            <div className="mb-2">
-              <input type="text" className="form-control form-control-sm" placeholder="Categoría (opcional)" value={newLink.category_name} onChange={(e) => setNewLink({ ...newLink, category_name: e.target.value })} />
-            </div>
-            <button className="btn btn-sm btn-outline-primary w-100" onClick={addNewLink} disabled={!newLink.name.trim() || !newLink.url.trim()}>
-              + Agregar al Linker
-            </button>
-          </div>
+          <QuickLinkInput
+            onAdd={addQuickLink}
+            subtitle="Este link solo se guardará en el Linker."
+          />
         </div>
 
         <div className="col-md-6">

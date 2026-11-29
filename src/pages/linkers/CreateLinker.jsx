@@ -5,6 +5,7 @@ import { useAppData } from "../../context/dataContext";
 import "../../utils/linkers.css";
 import PageContainer from "../../components/ui/PageContainer";
 import PageHeader from "../../components/ui/PageHeader";
+import QuickLinkInput from "../../components/linkers/QuickLinkInput";
 
 function generateSlug(title) {
   return title
@@ -40,7 +41,7 @@ export default function CreateLinker() {
   const [expandedCat, setExpandedCat] = useState(null);
   const [selectedItems, setSelectedItems] = useState([]);
 
-  const [newLink, setNewLink] = useState({ name: "", url: "", category_name: "" });
+
 
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -90,26 +91,28 @@ export default function CreateLinker() {
           url: link.link,
           description: link.description || "",
           category_name: categoryName,
+          favicon_url: link.favicon_url || "",
+          og_image_url: link.og_image_url || "",
           isNew: false,
         },
       ]);
     }
   };
 
-  const addNewLink = () => {
-    if (!newLink.name.trim() || !newLink.url.trim()) return;
+  const addQuickLink = (linkData) => {
     setSelectedItems((prev) => [
       ...prev,
       {
         tempId: `new-${Date.now()}`,
-        name: newLink.name,
-        url: newLink.url,
-        description: "",
-        category_name: newLink.category_name,
+        name: linkData.name,
+        url: linkData.url,
+        description: linkData.description || "",
+        category_name: linkData.category_name || "",
+        favicon_url: linkData.favicon_url || "",
+        og_image_url: linkData.og_image_url || "",
         isNew: true,
       },
     ]);
-    setNewLink({ name: "", url: "", category_name: "" });
   };
 
   const removeItem = (tempId) => {
@@ -152,6 +155,7 @@ export default function CreateLinker() {
     const itemsToInsert = selectedItems.map((item, index) => ({
       linker_id: linker.id, name: item.name, url: item.url,
       description: item.description, position: index, category_name: item.category_name,
+      favicon_url: item.favicon_url || null, og_image_url: item.og_image_url || null,
     }));
 
     const { error: itemsError } = await supabase.from("linker_items").insert(itemsToInsert);
@@ -269,22 +273,10 @@ export default function CreateLinker() {
             )}
           </div>
 
-          <div className="app-card p-4 mb-4 w-100">
-            <h5 className="mb-3">Agregar link nuevo</h5>
-            <small className="form-text text-muted d-block mb-3">Este link solo se guardará en el Linker, no en mis categorías.</small>
-            <div className="mb-2">
-              <input type="text" className="form-control form-control-sm" placeholder="Nombre del link" value={newLink.name} onChange={(e) => setNewLink({ ...newLink, name: e.target.value })} />
-            </div>
-            <div className="mb-2">
-              <input type="url" className="form-control form-control-sm" placeholder="https://..." value={newLink.url} onChange={(e) => setNewLink({ ...newLink, url: e.target.value })} />
-            </div>
-            <div className="mb-2">
-              <input type="text" className="form-control form-control-sm" placeholder="Categoría (opcional, solo visual)" value={newLink.category_name} onChange={(e) => setNewLink({ ...newLink, category_name: e.target.value })} />
-            </div>
-            <button className="btn btn-sm btn-outline-primary w-100" onClick={addNewLink} disabled={!newLink.name.trim() || !newLink.url.trim()}>
-              + Agregar al Linker
-            </button>
-          </div>
+          <QuickLinkInput
+            onAdd={addQuickLink}
+            subtitle="Este link solo se guardará en el Linker, no en mis categorías."
+          />
         </div>
 
         <div className="col-md-6">

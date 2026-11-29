@@ -138,7 +138,7 @@ export default function ViewLinker() {
               rel="noopener noreferrer"
             >
               <img
-                src={getFaviconUrl(item.url)}
+                src={item.favicon_url || getFaviconUrl(item.url)}
                 alt=""
                 className="view-linker-favicon"
               />
