@@ -109,7 +109,7 @@ export default function LinksfromCategory() {
               style={{ height: "100%" }}
             >
               <img
-                src={getFaviconUrl(link.link)}
+                src={link.favicon_url || getFaviconUrl(link.link)}
                 alt="favicon"
                 style={{
                   width: 32,
@@ -185,7 +185,7 @@ export default function LinksfromCategory() {
           >
             <div className="d-flex align-items-center gap-4 w-100">
               <img
-                src={getFaviconUrl(link.link)}
+                src={link.favicon_url || getFaviconUrl(link.link)}
                 alt="favicon"
                 style={{
                   width: 32,
@@ -262,7 +262,7 @@ const renderCompactView = () => (
   rel="noopener noreferrer"
 >
 <img
-    src={getFaviconUrl(link.link)}
+    src={link.favicon_url || getFaviconUrl(link.link)}
     alt="favicon"
     style={{
       width: 32,
