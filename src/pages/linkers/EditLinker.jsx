@@ -171,9 +171,9 @@ export default function EditLinker() {
         <button className="btn btn-outline-secondary" onClick={() => navigate("/linkers")}>Volver</button>
       </div>
 
-      <div className="row">
+      <div className="row g-4 align-items-start">
         <div className="col-md-6">
-          <div className="card p-4 mb-4" id="custom-card">
+          <div className="app-card p-4 mb-4 w-100">
             <h5 className="mb-3">Información del Linker</h5>
             <div className="mb-3">
               <label className="form-label">Título *</label>
@@ -200,7 +200,7 @@ export default function EditLinker() {
             </div>
           </div>
 
-          <div className="card p-4 mb-4" id="custom-card">
+          <div className="app-card p-4 mb-4 w-100">
             <h5 className="mb-3">Agregar más links</h5>
             <small className="form-text text-muted d-block mb-3">Selecciona links de mis categorías.</small>
             {categories.length === 0 ? (
@@ -235,7 +235,7 @@ export default function EditLinker() {
             )}
           </div>
 
-          <div className="card p-4 mb-4" id="custom-card">
+          <div className="app-card p-4 mb-4 w-100">
             <h5 className="mb-3">Agregar link nuevo</h5>
             <small className="form-text text-muted d-block mb-3">Este link solo se guardará en el Linker.</small>
             <div className="mb-2">
@@ -254,7 +254,7 @@ export default function EditLinker() {
         </div>
 
         <div className="col-md-6">
-          <div className="card p-4 mb-4" id="custom-card">
+          <div className="app-card p-4 mb-4 w-100">
             <h5 className="mb-3">
               Links del Linker
               <span className="badge bg-primary ms-2">{selectedItems.length}</span>
