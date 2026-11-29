@@ -11,6 +11,7 @@ import {
   faGripHorizontal,
 } from "@fortawesome/free-solid-svg-icons";
 import "../../utils/linksfromcategory.css";
+import CreateLinkModal from "../../components/category/CreateLinkModal";
 
 function getFaviconUrl(link) {
   try {
@@ -29,6 +30,7 @@ export default function LinksfromCategory() {
   const [category, setCategory] = useState(null);
   const [loading, setLoading] = useState(true);
   const [hoveredLink, setHoveredLink] = useState(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
  const [view, setView] = useState(
     localStorage.getItem('preferredView') || 'cards'
   );
@@ -340,13 +342,14 @@ const renderActionsCompact = (linkId) => (
               <Link to="/categories" className="btn btn-outline-secondary me-2">
                 Volver
               </Link>
-              <Link
-                to={`/categories/${id}/create-link`}
+              <button
+                type="button"
                 className="btn btn-outline-dark"
                 id="add-info"
+                onClick={() => setShowCreateModal(true)}
               >
                 Agregar Enlace
-              </Link>
+              </button>
             </div>
   
             {/* Grupo de botones de vista */}
@@ -401,6 +404,14 @@ const renderActionsCompact = (linkId) => (
           No hay enlaces en esta categoría.
         </p>
       )}
+
+      <CreateLinkModal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        categoryId={id}
+        categoryName={category?.name}
+        onCreated={(newLink) => setLinks((prev) => [...prev, newLink])}
+      />
     </div>
   );
 }
