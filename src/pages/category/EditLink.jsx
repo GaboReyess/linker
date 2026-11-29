@@ -56,10 +56,10 @@ export default function EditLink() {
 
     setForm((prev) => ({
       ...prev,
-      name: prev.name.trim() ? prev.name : meta.title.slice(0, 25),
+      name: prev.name.trim() ? prev.name : meta.title.slice(0, 60),
       description: prev.description.trim()
         ? prev.description
-        : meta.description.slice(0, 50),
+        : meta.description.slice(0, 160),
       favicon_url: meta.favicon_url || prev.favicon_url,
       og_image_url: meta.og_image_url || prev.og_image_url,
     }));
@@ -112,7 +112,7 @@ export default function EditLink() {
                 className="form-control"
                 value={form.name}
                 onChange={handleChange}
-                maxLength={25}
+                maxLength={60}
                 required
               />
             </div>
@@ -152,10 +152,10 @@ export default function EditLink() {
                 value={form.description}
                 onChange={handleChange}
                 rows={3}
-                maxLength={50}
+                maxLength={160}
               />
               <small className="form-label">
-                {50 - form.description.length} caracteres restantes
+                {160 - form.description.length} caracteres restantes
               </small>
             </div>
 
