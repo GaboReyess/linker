@@ -21,7 +21,7 @@ export async function deleteProfilePicture(userId) {
 
   try {
     // Ruta de la imagen en el bucket
-    const filePath = `${userId}/profile`;
+
 
     // Buscar archivos en el bucket (por si hay distintas extensiones)
     const { data, error: listError } = await supabase.storage
@@ -67,7 +67,7 @@ export async function uploadProfilePicture(file, userId) {
     const filePath = `${userId}/profile.${fileExt}`;
 
     // Subir imagen a Supabase Storage
-    const { data, error } = await supabase.storage
+    const { error } = await supabase.storage
       .from(BUCKET_NAME)
       .upload(filePath, file, { upsert: true });
 

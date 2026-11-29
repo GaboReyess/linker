@@ -1,28 +1,22 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
-import { Tooltip } from "@mui/material";
-import LightModeIcon from "@mui/icons-material/LightMode";
-import DarkModeIcon from "@mui/icons-material/DarkMode";
+import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../../services/supabaseClient";
 import { useTheme } from "../../context/ThemeProvider";
+import AppCard from "../../components/ui/AppCard";
+import ThemeToggle from "../../components/ui/ThemeToggle";
 
-export default function ResetPassword({ setShowNavbar }) {
+export default function ResetPassword() {
   const navigate = useNavigate();
   const [password, setPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
   const [message, setMessage] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
-  const { theme, toggleTheme } = useTheme();
+  const { theme } = useTheme();
 
-  // Ocultar la navbar al entrar en esta página
   useEffect(() => {
-    setShowNavbar(false);
-
-    return () => {
-      setShowNavbar(true); // Mostrar la navbar cuando el usuario salga de esta vista
-    };
-  }, [setShowNavbar]);
+    document.title = "Linker | Restablecer contraseña";
+  }, []);
 
   const handleResetPassword = async (e) => {
     e.preventDefault();
@@ -36,8 +30,8 @@ export default function ResetPassword({ setShowNavbar }) {
       return;
     }
 
-    // Obtener la sesión actual
-    const { data: session, error: sessionError } = await supabase.auth.getSession();
+    const { data: sessionData, error: sessionError } =
+      await supabase.auth.getSession();
 
     if (sessionError) {
       setError("Error al obtener la sesión. Intenta de nuevo.");
@@ -45,95 +39,125 @@ export default function ResetPassword({ setShowNavbar }) {
       return;
     }
 
-    if (!session || !session.session) {
+    if (!sessionData?.session) {
       setError("No hay sesión activa.");
       setLoading(false);
       return;
     }
 
-    // Actualizar la contraseña
-    const { error } = await supabase.auth.updateUser({ password });
+    const { error: updateError } = await supabase.auth.updateUser({ password });
 
-    if (error) {
-      setError(error.message);
+    if (updateError) {
+      setError(updateError.message);
     } else {
       setMessage("Contraseña actualizada correctamente. Redirigiendo...");
       setTimeout(() => {
-        navigate("/categorias"); // Redirigir a categorías después del cambio
-      }, 2000);
+        navigate("/categories");
+      }, 1500);
     }
 
     setLoading(false);
   };
 
   return (
-    <div className="vh-100 d-flex justify-content-center align-items-center" style={{ background: theme === "dark" ? "#121212" : "#f8f9fa" }}>
-      <div className="card p-4 shadow-lg" style={{ maxWidth: "400px", width: "100%", position: "relative" }}>
-        
-        {/* Botón de cambio de tema */}
-        <Tooltip title={theme === "dark" ? "Modo claro" : "Modo oscuro"} placement="right">
-          <div
-            onClick={toggleTheme}
-            style={{
-              position: "absolute",
-              top: "10px",
-              right: "10px",
-              cursor: "pointer",
-              padding: "5px",
-              borderRadius: "50%",
-              background: theme === "dark" ? "#333" : "#e0e0e0"
-            }}
-          >
-            {theme === "dark" ? <LightModeIcon style={{ color: "#fff" }} /> : <DarkModeIcon style={{ color: "#000" }} />}
-          </div>
-        </Tooltip>
+    <div
+      className="d-flex justify-content-center align-items-center px-3"
+      style={{ minHeight: "calc(100vh - 32px)" }}
+    >
+      <AppCard
+        className="p-4 p-sm-5"
+        style={{ maxWidth: "420px", width: "100%", position: "relative" }}
+      >
+        <div style={{ position: "absolute", top: "16px", right: "16px" }}>
+          <ThemeToggle placement="left" />
+        </div>
 
-        <div className="text-center mb-3">
+        <div className="text-center mb-3 mt-1">
           <img
-            src={theme === "dark" ? "icons/Linker-icon-dark.png" : "icons/Linker-icon-light.png"}
+            src={
+              theme === "dark"
+                ? "/icons/Linker-icon-dark.png"
+                : "/icons/Linker-icon-light.png"
+            }
             alt="Linker Logo"
             className="logo"
             onError={(e) => (e.target.style.visibility = "hidden")}
-            style={{ width: "100px" }}
           />
         </div>
-        
-        <h2 className="fw-bold text-center">Restablecer contraseña</h2>
-        <p className="text-center">Ingresa y confirma tu nueva contraseña.</p>
 
-        <form onSubmit={handleResetPassword} className="mt-4">
+        <h2
+          className="mb-1 text-center fw-bold"
+          style={{ fontSize: "1.5rem", color: "var(--text-primary)" }}
+        >
+          Restablecer contraseña
+        </h2>
+        <p
+          className="text-center mb-4"
+          style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}
+        >
+          Ingresa y confirma tu nueva contraseña.
+        </p>
+
+        <form onSubmit={handleResetPassword}>
           <div className="mb-3">
+            <label htmlFor="new-password" className="form-label fw-medium">
+              Nueva contraseña
+            </label>
             <input
+              id="new-password"
               type="password"
               className="form-control"
-              placeholder="Nueva contraseña"
+              placeholder="Mínimo 6 caracteres"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               required
             />
           </div>
+
           <div className="mb-3">
+            <label htmlFor="confirm-password" className="form-label fw-medium">
+              Confirmar nueva contraseña
+            </label>
             <input
+              id="confirm-password"
               type="password"
               className="form-control"
-              placeholder="Confirmar nueva contraseña"
+              placeholder="Repite la contraseña"
               value={confirmPassword}
               onChange={(e) => setConfirmPassword(e.target.value)}
               required
             />
           </div>
-          <button type="submit" className="btn btn-primary w-100" disabled={loading}>
-            {loading ? "Guardando..." : "Restablecer contraseña"}
+
+          {error && (
+            <div className="alert alert-danger py-2 app-fade-in" role="alert">
+              {error}
+            </div>
+          )}
+          {message && (
+            <div className="alert alert-success py-2 app-fade-in" role="status">
+              {message}
+            </div>
+          )}
+
+          <button
+            type="submit"
+            className="btn btn-primary w-100 fw-bold py-2 mt-2"
+            disabled={loading}
+          >
+            {loading ? "Actualizando..." : "Actualizar contraseña"}
           </button>
         </form>
 
-        {message && <div className="alert alert-success mt-3">{message}</div>}
-        {error && <div className="alert alert-danger mt-3">{error}</div>}
-
-        <p className="mt-3 text-center">
-          <a href="/login" className="text-primary fw-bold">Volver al inicio</a>
+        <p
+          className="mt-4 mb-0 text-center"
+          style={{ fontSize: "0.92rem", color: "var(--text-secondary)" }}
+        >
+          <Link to="/login" className="text-primary fw-bold text-decoration-none">
+            Volver a iniciar sesión
+          </Link>
         </p>
-      </div>
+      </AppCard>
     </div>
   );
 }

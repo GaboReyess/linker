@@ -37,7 +37,18 @@ function AppContent({ session }) {
     <>
       {session && !isPublicView && <Sidebar />}
 
-      <Box sx={{ marginLeft: session && !isPublicView ? 10 : 0, padding: isPublicView ? 0 : 2 }}>
+      <Box
+        sx={{
+          marginLeft: { xs: 0, md: session && !isPublicView ? "80px" : 0 },
+          paddingTop: {
+            xs: isPublicView ? 0 : session ? "74px" : 2,
+            md: isPublicView ? 0 : 2,
+          },
+          paddingX: isPublicView ? 0 : { xs: 1.5, sm: 2, md: 3 },
+          paddingBottom: isPublicView ? 0 : 3,
+          transition: "margin-left var(--duration-normal) var(--ease-smooth)",
+        }}
+      >
         <Routes>
           {/* Vista pública de linkers (sin auth, sin sidebar) */}
           <Route path="/l/:slug" element={<ViewLinker />} />
