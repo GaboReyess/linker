@@ -1,17 +1,20 @@
 import { useEffect, useState } from "react";
 import { supabase } from "../../services/supabaseClient";
 import CategoryCard from "../../components/CategoryCard";
-import { Link } from "react-router-dom";
+import CreateCategoryModal from "../../components/category/CreateCategoryModal";
 
-export default function Categories() {
+export default function Categories({ initialCreateOpen = false }) {
   const [categories, setCategories] = useState([]);
   const [userId, setUserId] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [showCreateModal, setShowCreateModal] = useState(initialCreateOpen);
 
   useEffect(() => {
     document.title = "Linker | Categorías";
     const fetchUserAndCategories = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
       if (!user) {
         setLoading(false);
         return;
@@ -25,7 +28,7 @@ export default function Categories() {
         .eq("user_id", user.id);
 
       if (error) console.error("Error al obtener categorías:", error);
-      else setCategories(data);
+      else setCategories(data || []);
 
       setLoading(false);
     };
@@ -33,29 +36,58 @@ export default function Categories() {
     fetchUserAndCategories();
   }, []);
 
+  const handleCategoryCreated = (newCategory) => {
+    if (!newCategory) return;
+    setCategories((prev) => [...prev, newCategory]);
+  };
+
   return (
-    <div className="container mt-5">
+    <div className="container mt-4 app-fade-in">
       <div className="d-flex justify-content-between align-items-center mb-4">
-        <h2>Tus Categorías</h2>
-        <Link to="/categories/create" className="btn btn-outline-dark" id="add-info">
+        <h2 className="mb-0">Tus Categorías</h2>
+        <button
+          type="button"
+          className="btn btn-outline-dark"
+          id="add-info"
+          onClick={() => setShowCreateModal(true)}
+        >
           Crear Categoría
-        </Link>
+        </button>
       </div>
-      <div className="row row-cols-1 row-cols-md-4 g-4 ">
+
+      <div className="row row-cols-1 row-cols-md-4 g-4">
         {loading ? (
           [...Array(4)].map((_, index) => (
             <div key={index} className="col">
-              <div className="skeleton skeleton-card ">
+              <div className="skeleton skeleton-card">
                 <div className="skeleton skeleton-title mb-2"></div>
                 <div className="skeleton skeleton-text"></div>
                 <div className="skeleton skeleton-button mt-3"></div>
               </div>
             </div>
           ))
+        ) : categories.length === 0 ? (
+          <div className="col-12 text-center py-5">
+            <p className="text-muted mb-3">Aún no tienes categorías creadas.</p>
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={() => setShowCreateModal(true)}
+            >
+              Crear tu primera categoría
+            </button>
+          </div>
         ) : (
           categories.map((cat) => <CategoryCard key={cat.id} category={cat} />)
         )}
       </div>
+
+      <CreateCategoryModal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        userId={userId}
+        onCreated={handleCategoryCreated}
+      />
     </div>
   );
 }
