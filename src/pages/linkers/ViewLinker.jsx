@@ -45,7 +45,24 @@ export default function ViewLinker() {
         .eq("linker_id", linkerData.id)
         .order("position", { ascending: true });
 
-      setItems(itemsData || []);
+      const staticItems = itemsData || [];
+      const { data: dynamicData } = await supabase.rpc("get_linker_dynamic_items", {
+        p_linker_id: linkerData.id,
+      });
+      const existingUrls = new Set(staticItems.map((i) => i.url));
+      const dynamicItems = (dynamicData || [])
+        .filter((d) => !existingUrls.has(d.url))
+        .map((d) => ({
+          id: `dyn-${d.id}`,
+          name: d.name,
+          url: d.url,
+          description: d.description,
+          favicon_url: d.favicon_url,
+          og_image_url: d.og_image_url,
+          category_name: d.category_name,
+          block_type: "link_button",
+        }));
+      setItems([...staticItems, ...dynamicItems]);
 
       let profileData = null;
       const { data: publicProfile, error: publicProfileError } = await supabase
