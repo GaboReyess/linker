@@ -92,7 +92,7 @@ export default function CreateLink() {
             <label htmlFor="link" className="form-label d-flex justify-content-between align-items-center">
               <span>Enlace</span>
               {fetchingMeta && (
-                <small className="text-muted">Obteniendo metadatos...</small>
+                <small className="text-muted">Detectando información...</small>
               )}
             </label>
             <div className="input-group">
@@ -111,7 +111,7 @@ export default function CreateLink() {
                 className="btn btn-outline-secondary"
                 disabled={fetchingMeta || !isValidHttpUrl(form.link)}
                 onClick={() => runMetadataFetch(form.link, true)}
-                title="Extraer título, descripción e imagen Open Graph"
+                title="Autocompletar datos del enlace"
               >
                 {fetchingMeta ? "..." : "Autocompletar"}
               </button>

@@ -120,7 +120,7 @@ export default function EditLink() {
             <div className="mb-3">
               <label htmlFor="link" className="form-label d-flex justify-content-between align-items-center">
                 <span>Enlace</span>
-                {fetchingMeta && <small className="text-muted">Obteniendo metadatos...</small>}
+                {fetchingMeta && <small className="text-muted">Detectando información...</small>}
               </label>
               <div className="input-group">
                 <input
@@ -138,7 +138,7 @@ export default function EditLink() {
                   disabled={fetchingMeta || !isValidHttpUrl(form.link)}
                   onClick={handleRefreshMetadata}
                 >
-                  {fetchingMeta ? "..." : "Metadatos"}
+                  {fetchingMeta ? "..." : "Autocompletar"}
                 </button>
               </div>
             </div>
