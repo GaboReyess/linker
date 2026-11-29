@@ -4,15 +4,7 @@ import { supabase } from "../../services/supabaseClient";
 import { getTextColor } from "../../utils/colorUtils";
 import UserAvatar from "../../components/ui/UserAvatar";
 import "../../utils/linkers.css";
-
-function getFaviconUrl(url) {
-  try {
-    const parsed = new URL(url);
-    return `https://www.google.com/s2/favicons?domain=${parsed.hostname}&sz=64`;
-  } catch {
-    return "https://www.google.com/s2/favicons?domain=example.com&sz=64";
-  }
-}
+import LinkerBlockRenderer from "../../components/linkers/LinkerBlockRenderer";
 
 export default function ViewLinker() {
   const { slug } = useParams();
@@ -147,20 +139,7 @@ export default function ViewLinker() {
 
         <div className="view-linker-links">
           {items.map((item) => (
-            <a
-              key={item.id}
-              href={item.url}
-              className="view-linker-link"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <img
-                src={item.favicon_url || getFaviconUrl(item.url)}
-                alt=""
-                className="view-linker-favicon"
-              />
-              <span className="view-linker-link-name">{item.name}</span>
-            </a>
+            <LinkerBlockRenderer key={item.id} item={item} />
           ))}
         </div>
 

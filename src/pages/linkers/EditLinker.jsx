@@ -7,15 +7,8 @@ import PageContainer from "../../components/ui/PageContainer";
 import PageHeader from "../../components/ui/PageHeader";
 import QuickLinkInput from "../../components/linkers/QuickLinkInput";
 import DynamicCategoriesSelector from "../../components/linkers/DynamicCategoriesSelector";
-
-function getFaviconUrl(url) {
-  try {
-    const parsed = new URL(url);
-    return `https://www.google.com/s2/favicons?domain=${parsed.hostname}&sz=64`;
-  } catch {
-    return null;
-  }
-}
+import RichBlockBuilder from "../../components/linkers/RichBlockBuilder";
+import SortableBlocksList from "../../components/linkers/SortableBlocksList";
 
 export default function EditLinker() {
   const { id } = useParams();
@@ -68,7 +61,8 @@ export default function EditLinker() {
       setSelectedItems(itemsData.map((item) => ({
         tempId: `existing-item-${item.id}`, dbId: item.id,
         name: item.name, url: item.url, description: item.description || "",
-        category_name: item.category_name || "", favicon_url: item.favicon_url || "", og_image_url: item.og_image_url || "", isNew: false,
+        category_name: item.category_name || "", favicon_url: item.favicon_url || "", og_image_url: item.og_image_url || "",
+        block_type: item.block_type || "link_button", metadata: item.metadata || {}, isNew: false,
       })));
     }
 
@@ -108,6 +102,20 @@ export default function EditLinker() {
         category_name: categoryName, favicon_url: link.favicon_url || "", og_image_url: link.og_image_url || "", isNew: true,
       }]);
     }
+  };
+
+  const addRichBlock = (blockData) => {
+    setSelectedItems((prev) => [...prev, { tempId: `block-${Date.now()}`, ...blockData, isNew: true }]);
+  };
+
+  const toggleFeaturedBlock = (tempId) => {
+    setSelectedItems((prev) =>
+      prev.map((item) => {
+        if (item.tempId !== tempId) return item;
+        const current = item.block_type || "link_button";
+        return { ...item, block_type: current === "featured_card" ? "link_button" : "featured_card" };
+      })
+    );
   };
 
   const addQuickLink = (linkData) => {
@@ -153,6 +161,7 @@ export default function EditLinker() {
       linker_id: id, name: item.name, url: item.url,
       description: item.description, position: index, category_name: item.category_name,
       favicon_url: item.favicon_url || null, og_image_url: item.og_image_url || null,
+      block_type: item.block_type || "link_button", metadata: item.metadata || {},
     }));
 
     if (itemsToInsert.length > 0) {
@@ -261,6 +270,8 @@ export default function EditLinker() {
             onAdd={addQuickLink}
             subtitle="Este link solo se guardará en el Linker."
           />
+
+          <RichBlockBuilder onAdd={addRichBlock} />
         </div>
 
         <div className="col-md-6">
@@ -272,25 +283,13 @@ export default function EditLinker() {
             {selectedItems.length === 0 ? (
               <p className="text-muted">No hay links. Agrega algunos de mis categorías o crea nuevos.</p>
             ) : (
-              <div className="linker-selected-list">
-                {selectedItems.map((item, index) => (
-                  <div key={item.tempId} className="linker-selected-item">
-                    <div className="d-flex align-items-center gap-2 flex-grow-1 overflow-hidden">
-                      <span className="linker-position-badge">{index + 1}</span>
-                      {getFaviconUrl(item.url) && <img src={getFaviconUrl(item.url)} alt="" width="20" height="20" style={{ borderRadius: 4 }} />}
-                      <div className="overflow-hidden">
-                        <div className="fw-semibold text-truncate">{item.name}</div>
-                        {item.category_name && <small className="text-muted">{item.category_name}</small>}
-                      </div>
-                    </div>
-                    <div className="d-flex gap-1">
-                      <button className="btn btn-sm btn-outline-secondary" onClick={() => moveItem(index, -1)} disabled={index === 0}>↑</button>
-                      <button className="btn btn-sm btn-outline-secondary" onClick={() => moveItem(index, 1)} disabled={index === selectedItems.length - 1}>↓</button>
-                      <button className="btn btn-sm btn-outline-danger" onClick={() => removeItem(item.tempId)}>×</button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <SortableBlocksList
+                items={selectedItems}
+                onReorder={setSelectedItems}
+                onMove={moveItem}
+                onRemove={removeItem}
+                onToggleFeatured={toggleFeaturedBlock}
+              />
             )}
           </div>
 
