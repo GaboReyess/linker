@@ -243,8 +243,8 @@ export default function CreateLinker() {
           </div>
 
           <div className="card p-4 mb-4" id="custom-card">
-            <h5 className="mb-3">Tus Links</h5>
-            <small className="form-text text-muted d-block mb-3">Selecciona links de tus categorías para agregarlos al Linker.</small>
+            <h5 className="mb-3">Mis Links</h5>
+            <small className="form-text text-muted d-block mb-3">Selecciona links de mis categorías para agregarlos al Linker.</small>
             {categories.length === 0 ? (
               <p className="text-muted">No tienes categorías con links aún.</p>
             ) : (
@@ -279,7 +279,7 @@ export default function CreateLinker() {
 
           <div className="card p-4 mb-4" id="custom-card">
             <h5 className="mb-3">Agregar link nuevo</h5>
-            <small className="form-text text-muted d-block mb-3">Este link solo se guardará en el Linker, no en tus categorías.</small>
+            <small className="form-text text-muted d-block mb-3">Este link solo se guardará en el Linker, no en mis categorías.</small>
             <div className="mb-2">
               <input type="text" className="form-control form-control-sm" placeholder="Nombre del link" value={newLink.name} onChange={(e) => setNewLink({ ...newLink, name: e.target.value })} />
             </div>
@@ -302,7 +302,7 @@ export default function CreateLinker() {
               <span className="badge bg-primary ms-2">{selectedItems.length}</span>
             </h5>
             {selectedItems.length === 0 ? (
-              <p className="text-muted">Selecciona links de tus categorías o agrega nuevos.</p>
+              <p className="text-muted">Selecciona links de mis categorías o agrega nuevos.</p>
             ) : (
               <div className="linker-selected-list">
                 {selectedItems.map((item, index) => (
@@ -339,8 +339,8 @@ export default function CreateLinker() {
         <div className="save-links-overlay">
           <div className="save-links-modal">
             <div className="save-links-modal-header">
-              <h4>🔗 ¡Linker creado!</h4>
-              <p>Agregaste links nuevos. ¿Quieres guardarlos también en tus categorías?</p>
+              <h4>Linker creado</h4>
+              <p>Se agregaron links nuevos. ¿Guardar también en mis categorías?</p>
             </div>
             <div className="save-links-modal-body">
               {newLinksToSave.map((link, index) => (
