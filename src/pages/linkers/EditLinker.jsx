@@ -1,7 +1,6 @@
 import { useState, useEffect } from "react";
 import { useNavigate, useParams } from "react-router-dom";
 import { supabase } from "../../services/supabaseClient";
-import { useTheme } from "../../context/ThemeProvider";
 import "../../utils/linkers.css";
 
 function getFaviconUrl(url) {
@@ -16,11 +15,9 @@ function getFaviconUrl(url) {
 export default function EditLinker() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { theme } = useTheme();
 
   const [title, setTitle] = useState("");
   const [slug, setSlug] = useState("");
-  const [originalSlug, setOriginalSlug] = useState("");
   const [description, setDescription] = useState("");
   const [themeColor, setThemeColor] = useState("#4F46E5");
 
@@ -54,7 +51,6 @@ export default function EditLinker() {
 
     setTitle(linkerData.title);
     setSlug(linkerData.slug);
-    setOriginalSlug(linkerData.slug);
     setDescription(linkerData.description || "");
     setThemeColor(linkerData.theme_color || "#4F46E5");
 
@@ -166,8 +162,9 @@ export default function EditLinker() {
           position: "sticky",
           top: 0,
           zIndex: 100,
-          backgroundColor: theme === "dark" ? "#272626" : "#f8f9fa",
-          borderBottom: "1px solid rgba(128,128,128,0.2)",
+          backgroundColor: "var(--bg-page)",
+          borderBottom: "1px solid var(--border-subtle)",
+          transition: "background-color var(--duration-normal) var(--ease-smooth)",
         }}
       >
         <h2 className="mb-0">Editar Linker</h2>
