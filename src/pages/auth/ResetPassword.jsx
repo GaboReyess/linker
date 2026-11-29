@@ -12,35 +12,68 @@ export default function ResetPassword() {
   const [message, setMessage] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [checkingLink, setCheckingLink] = useState(true);
+  const [hasValidSession, setHasValidSession] = useState(false);
   const { theme } = useTheme();
 
   useEffect(() => {
     document.title = "Linker | Restablecer contraseña";
+
+    let active = true;
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (!active) return;
+      if (event === "PASSWORD_RECOVERY" || session) {
+        setHasValidSession(true);
+        setCheckingLink(false);
+      }
+    });
+
+    supabase.auth.getSession().then(({ data }) => {
+      if (!active) return;
+      if (data?.session) {
+        setHasValidSession(true);
+        setCheckingLink(false);
+      }
+    });
+
+    // Give Supabase a short window to exchange PKCE/hash recovery tokens on mount
+    const fallbackTimer = setTimeout(() => {
+      if (active) {
+        setCheckingLink(false);
+      }
+    }, 1200);
+
+    return () => {
+      active = false;
+      clearTimeout(fallbackTimer);
+      listener?.subscription.unsubscribe();
+    };
   }, []);
 
   const handleResetPassword = async (e) => {
     e.preventDefault();
-    setLoading(true);
+    if (loading) return;
+
     setMessage(null);
     setError(null);
 
-    if (password !== confirmPassword) {
-      setError("Las contraseñas no coinciden.");
-      setLoading(false);
+    if (password.length < 6) {
+      setError("La contraseña debe tener al menos 6 caracteres.");
       return;
     }
 
+    if (password !== confirmPassword) {
+      setError("Las contraseñas no coinciden.");
+      return;
+    }
+
+    setLoading(true);
     const { data: sessionData, error: sessionError } =
       await supabase.auth.getSession();
 
-    if (sessionError) {
-      setError("Error al obtener la sesión. Intenta de nuevo.");
-      setLoading(false);
-      return;
-    }
-
-    if (!sessionData?.session) {
-      setError("No hay sesión activa.");
+    if (sessionError || !sessionData?.session) {
+      setError("Tu enlace de recuperación expiró. Solicita uno nuevo.");
+      setHasValidSession(false);
       setLoading(false);
       return;
     }
@@ -48,15 +81,16 @@ export default function ResetPassword() {
     const { error: updateError } = await supabase.auth.updateUser({ password });
 
     if (updateError) {
-      setError(updateError.message);
-    } else {
-      setMessage("Contraseña actualizada correctamente. Redirigiendo...");
-      setTimeout(() => {
-        navigate("/categories");
-      }, 1500);
+      setError("No se pudo actualizar la contraseña. Intenta con una diferente.");
+      setLoading(false);
+      return;
     }
 
+    setMessage("Contraseña actualizada correctamente. Redirigiendo...");
     setLoading(false);
+    setTimeout(() => {
+      navigate("/categories", { replace: true });
+    }, 1400);
   };
 
   return (
@@ -91,63 +125,86 @@ export default function ResetPassword() {
         >
           Restablecer contraseña
         </h2>
-        <p
-          className="text-center mb-4"
-          style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}
-        >
-          Ingresa y confirma tu nueva contraseña.
-        </p>
 
-        <form onSubmit={handleResetPassword}>
-          <div className="mb-3">
-            <label htmlFor="new-password" className="form-label fw-medium">
-              Nueva contraseña
-            </label>
-            <input
-              id="new-password"
-              type="password"
-              className="form-control"
-              placeholder="Mínimo 6 caracteres"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-            />
+        {checkingLink ? (
+          <div className="text-center py-4">
+            <div className="spinner-border spinner-border-sm mb-2" role="status" />
+            <p className="mb-0" style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}>
+              Validando enlace de recuperación...
+            </p>
           </div>
-
-          <div className="mb-3">
-            <label htmlFor="confirm-password" className="form-label fw-medium">
-              Confirmar nueva contraseña
-            </label>
-            <input
-              id="confirm-password"
-              type="password"
-              className="form-control"
-              placeholder="Repite la contraseña"
-              value={confirmPassword}
-              onChange={(e) => setConfirmPassword(e.target.value)}
-              required
-            />
+        ) : !hasValidSession ? (
+          <div className="text-center mt-3 app-fade-in">
+            <div className="alert alert-warning py-2" role="alert">
+              El enlace de recuperación es inválido o ha expirado.
+            </div>
+            <Link to="/forgotpassword" className="btn btn-primary w-100 fw-bold py-2 mt-2">
+              Solicitar nuevo enlace
+            </Link>
           </div>
+        ) : (
+          <>
+            <p
+              className="text-center mb-4"
+              style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}
+            >
+              Ingresa y confirma tu nueva contraseña.
+            </p>
 
-          {error && (
-            <div className="alert alert-danger py-2 app-fade-in" role="alert">
-              {error}
-            </div>
-          )}
-          {message && (
-            <div className="alert alert-success py-2 app-fade-in" role="status">
-              {message}
-            </div>
-          )}
+            <form onSubmit={handleResetPassword}>
+              <div className="mb-3">
+                <label htmlFor="new-password" className="form-label fw-medium">
+                  Nueva contraseña
+                </label>
+                <input
+                  id="new-password"
+                  type="password"
+                  className="form-control"
+                  placeholder="Mínimo 6 caracteres"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  disabled={loading}
+                  required
+                />
+              </div>
 
-          <button
-            type="submit"
-            className="btn btn-primary w-100 fw-bold py-2 mt-2"
-            disabled={loading}
-          >
-            {loading ? "Actualizando..." : "Actualizar contraseña"}
-          </button>
-        </form>
+              <div className="mb-3">
+                <label htmlFor="confirm-password" className="form-label fw-medium">
+                  Confirmar nueva contraseña
+                </label>
+                <input
+                  id="confirm-password"
+                  type="password"
+                  className="form-control"
+                  placeholder="Repite la contraseña"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  disabled={loading}
+                  required
+                />
+              </div>
+
+              {error && (
+                <div className="alert alert-danger py-2 app-fade-in" role="alert">
+                  {error}
+                </div>
+              )}
+              {message && (
+                <div className="alert alert-success py-2 app-fade-in" role="status">
+                  {message}
+                </div>
+              )}
+
+              <button
+                type="submit"
+                className="btn btn-primary w-100 fw-bold py-2 mt-2"
+                disabled={loading}
+              >
+                {loading ? "Actualizando..." : "Actualizar contraseña"}
+              </button>
+            </form>
+          </>
+        )}
 
         <p
           className="mt-4 mb-0 text-center"
