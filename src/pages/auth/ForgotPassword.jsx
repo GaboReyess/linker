@@ -5,6 +5,20 @@ import { useTheme } from "../../context/ThemeProvider";
 import AppCard from "../../components/ui/AppCard";
 import ThemeToggle from "../../components/ui/ThemeToggle";
 
+function mapRecoveryError(message = "") {
+  const normalized = message.toLowerCase();
+  if (normalized.includes("rate limit") || normalized.includes("too many requests") || normalized.includes("seconds")) {
+    return "Por seguridad, espera unos momentos antes de solicitar otro correo.";
+  }
+  if (normalized.includes("invalid email")) {
+    return "Ingresa un correo electrónico válido.";
+  }
+  if (normalized.includes("network") || normalized.includes("fetch")) {
+    return "Error de conexión. Verifica tu internet e intenta nuevamente.";
+  }
+  return "No se pudo enviar el correo de recuperación. Intenta nuevamente.";
+}
+
 export default function ForgotPassword() {
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState(null);
@@ -18,19 +32,30 @@ export default function ForgotPassword() {
 
   const handleForgotPassword = async (e) => {
     e.preventDefault();
+    if (loading) return;
+
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail) {
+      setError("Ingresa tu correo electrónico.");
+      return;
+    }
+
     setLoading(true);
     setMessage(null);
     setError(null);
 
-    const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/resetpassword`,
-    });
+    const { error: resetError } = await supabase.auth.resetPasswordForEmail(
+      trimmedEmail,
+      {
+        redirectTo: `${window.location.origin}/resetpassword`,
+      }
+    );
 
-    if (error) {
-      setError(error.message);
+    if (resetError) {
+      setError(mapRecoveryError(resetError.message));
     } else {
       setMessage(
-        "Se ha enviado un correo con instrucciones para restablecer tu contraseña."
+        "Si el correo está registrado, recibirás un enlace para restablecer tu contraseña."
       );
     }
 
@@ -89,6 +114,7 @@ export default function ForgotPassword() {
               placeholder="tu@correo.com"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
+              disabled={loading}
               required
             />
           </div>
