@@ -47,11 +47,23 @@ export default function ViewLinker() {
 
       setItems(itemsData || []);
 
-      const { data: profileData } = await supabase
-        .from("profiles")
+      let profileData = null;
+      const { data: publicProfile, error: publicProfileError } = await supabase
+        .from("public_profiles")
         .select("name, lastname, photo_url")
         .eq("id", linkerData.user_id)
         .single();
+
+      if (!publicProfileError && publicProfile) {
+        profileData = publicProfile;
+      } else {
+        const { data: fallbackProfile } = await supabase
+          .from("profiles")
+          .select("name, lastname, photo_url")
+          .eq("id", linkerData.user_id)
+          .single();
+        profileData = fallbackProfile;
+      }
 
       if (profileData) {
         setOwner(profileData);
