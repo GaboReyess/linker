@@ -6,6 +6,7 @@ import "../../utils/linkers.css";
 import PageContainer from "../../components/ui/PageContainer";
 import PageHeader from "../../components/ui/PageHeader";
 import QuickLinkInput from "../../components/linkers/QuickLinkInput";
+import DynamicCategoriesSelector from "../../components/linkers/DynamicCategoriesSelector";
 
 function generateSlug(title) {
   return title
@@ -40,6 +41,7 @@ export default function CreateLinker() {
   const [categories, setCategories] = useState([]);
   const [expandedCat, setExpandedCat] = useState(null);
   const [selectedItems, setSelectedItems] = useState([]);
+  const [dynamicCategoryIds, setDynamicCategoryIds] = useState([]);
 
 
 
@@ -130,7 +132,7 @@ export default function CreateLinker() {
   const handleSave = async () => {
     if (!title.trim()) { setError("El título es obligatorio."); return; }
     if (!slug.trim()) { setError("El slug es obligatorio."); return; }
-    if (selectedItems.length === 0) { setError("Agrega al menos un link al Linker."); return; }
+    if (selectedItems.length === 0 && dynamicCategoryIds.length === 0) { setError("Agrega al menos un link o vincula una categoría dinámica."); return; }
 
     setSaving(true);
     setError(null);
@@ -158,13 +160,27 @@ export default function CreateLinker() {
       favicon_url: item.favicon_url || null, og_image_url: item.og_image_url || null,
     }));
 
-    const { error: itemsError } = await supabase.from("linker_items").insert(itemsToInsert);
-    if (itemsError) {
-      setError("Error al guardar los links: " + itemsError.message);
-      await supabase.from("linkers").delete().eq("id", linker.id);
-      invalidateLinkers();
-    setSaving(false);
-      return;
+    if (itemsToInsert.length > 0) {
+      const { error: itemsError } = await supabase.from("linker_items").insert(itemsToInsert);
+      if (itemsError) {
+        setError("Error al guardar los links: " + itemsError.message);
+        await supabase.from("linkers").delete().eq("id", linker.id);
+        invalidateLinkers();
+        setSaving(false);
+        return;
+      }
+    }
+
+    if (dynamicCategoryIds.length > 0) {
+      const dynamicRows = dynamicCategoryIds.map((catId, idx) => ({
+        linker_id: linker.id, category_id: catId, sync_mode: "dynamic", sort_order: idx,
+      }));
+      const { error: dynError } = await supabase.from("linker_category_links").insert(dynamicRows);
+      if (dynError) {
+        setError("Error al vincular categorías dinámicas: " + dynError.message);
+        setSaving(false);
+        return;
+      }
     }
 
     invalidateLinkers();
@@ -272,6 +288,12 @@ export default function CreateLinker() {
               ))
             )}
           </div>
+
+          <DynamicCategoriesSelector
+            categories={categories}
+            linkedCategoryIds={dynamicCategoryIds}
+            onChange={setDynamicCategoryIds}
+          />
 
           <QuickLinkInput
             onAdd={addQuickLink}
