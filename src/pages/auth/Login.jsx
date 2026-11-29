@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
-import { Tooltip } from "@mui/material";
+
 import { supabase } from "../../services/supabaseClient";
 import { useTheme } from "../../context/ThemeProvider";
 import AppCard from "../../components/ui/AppCard";
@@ -155,11 +155,13 @@ export default function Login() {
         </p>
 
         <p className="mb-0 text-center" style={{ fontSize: "0.88rem" }}>
-          <Tooltip title="Esta función llegará en próximas actualizaciones">
-            <span style={{ cursor: "not-allowed", opacity: 0.65, color: "var(--text-muted)" }}>
-              ¿Olvidaste tu contraseña?
-            </span>
-          </Tooltip>
+          <Link to="/forgotpassword" className="text-decoration-none fw-medium" style={{ color: "var(--accent-primary)" }}>
+            ¿Olvidaste tu contraseña?
+          </Link>
+
+
+
+
         </p>
       </AppCard>
     </div>
