@@ -1,10 +1,9 @@
 import { useState, useEffect } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../../services/supabaseClient";
-import { useNavigate } from "react-router-dom";
-import { Tooltip } from "@mui/material";
-import LightModeIcon from "@mui/icons-material/LightMode";
-import DarkModeIcon from "@mui/icons-material/DarkMode";
 import { useTheme } from "../../context/ThemeProvider";
+import AppCard from "../../components/ui/AppCard";
+import ThemeToggle from "../../components/ui/ThemeToggle";
 
 export default function Register() {
   const [form, setForm] = useState({
@@ -14,21 +13,19 @@ export default function Register() {
     lastname: "",
     phone_number: "",
   });
-  //Titulo de la pagina
+  const [error, setError] = useState(null);
+  const [success, setSuccess] = useState(null);
+  const [loading, setLoading] = useState(false);
+  const { theme } = useTheme();
+  const navigate = useNavigate();
+
   useEffect(() => {
     document.title = "Linker | Registro";
   }, []);
 
-  const [error, setError] = useState(null);
-  const [success, setSuccess] = useState(null);
-  const [loading, setLoading] = useState(false);
-  //Soporte de cambio de tema
-  const { theme, toggleTheme } = useTheme();
-  const navigate = useNavigate();
-
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
+    setForm((prev) => ({ ...prev, [name]: value }));
   };
 
   const handleRegister = async (e) => {
@@ -79,220 +76,157 @@ export default function Register() {
     }
 
     setSuccess("¡Registro y perfil completado! Redirigiendo...");
-    setTimeout(() => navigate("/"), 1500);
+    setTimeout(() => navigate("/categories"), 1200);
     setLoading(false);
   };
 
-  const buttonStyle = {
-    width: "50px",
-    height: "50px",
-    display: "flex",
-    justifyContent: "center",
-    alignItems: "center",
-    borderRadius: "8px",
-    cursor: "pointer",
-    transition: "background-color 0.3s",
-  };
-
-  const hoverStyle = {
-    backgroundColor: theme === "dark" ? "#333" : "#e0e0e0",
-  };
-
-  const iconStyle = {
-    color: theme === "dark" ? "#fff" : "#000",
-  };
-
   return (
-    <div className="d-flex justify-content-center align-items-center vh-100 ">
-      <div
-        className="card shadow-lg p-4"
-        id="login-card"
-        style={{ maxWidth: "500px", width: "100%" }}
+    <div
+      className="d-flex justify-content-center align-items-center px-3 py-4"
+      style={{ minHeight: "calc(100vh - 32px)" }}
+    >
+      <AppCard
+        className="p-4 p-sm-5"
+        style={{ maxWidth: "480px", width: "100%", position: "relative" }}
       >
-        {/* Botón de cambio de tema */}
-        <Tooltip
-          title={theme === "dark" ? "Modo claro" : "Modo oscuro"}
-          placement="right"
-        >
-          <div
-            onClick={toggleTheme}
-            style={{ ...buttonStyle, marginBottom: "16px" }}
-            onMouseEnter={(e) =>
-              (e.currentTarget.style.backgroundColor =
-                hoverStyle.backgroundColor)
-            }
-            onMouseLeave={(e) =>
-              (e.currentTarget.style.backgroundColor = "transparent")
-            }
-          >
-            {theme === "dark" ? (
-              <LightModeIcon style={iconStyle} />
-            ) : (
-              <DarkModeIcon style={iconStyle} />
-            )}
-          </div>
-        </Tooltip>
-        <div className="text-center mb-3">
+        <div style={{ position: "absolute", top: "16px", right: "16px" }}>
+          <ThemeToggle placement="left" />
+        </div>
+
+        <div className="text-center mb-3 mt-1">
           <img
             src={
               theme === "dark"
-                ? "icons/Linker-icon-dark.png"
-                : "icons/Linker-icon-light.png"
+                ? "/icons/Linker-icon-dark.png"
+                : "/icons/Linker-icon-light.png"
             }
             alt="Linker Logo"
             className="logo"
             onError={(e) => (e.target.style.visibility = "hidden")}
           />
         </div>
-        <h2 className="mb-3 text-center">Linker - Registro</h2>
+
+        <h2
+          className="mb-1 text-center fw-bold"
+          style={{ fontSize: "1.5rem", color: "var(--text-primary)" }}
+        >
+          Crear cuenta
+        </h2>
+        <p
+          className="text-center mb-4"
+          style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}
+        >
+          Empieza a organizar y compartir tus enlaces
+        </p>
+
         <form onSubmit={handleRegister}>
           <div className="mb-3">
-            <label htmlFor="email" className="form-label">
-              Correo electrónico
+            <label htmlFor="email" className="form-label fw-medium">
+              Correo electrónico *
             </label>
             <input
+              id="email"
               type="email"
               name="email"
               className="form-control"
+              placeholder="tu@correo.com"
               value={form.email}
               onChange={handleChange}
               required
-              onFocus={(e) => e.target.classList.add("shadow")}
-              onBlur={(e) => e.target.classList.remove("shadow")}
             />
           </div>
+
           <div className="mb-3">
-            <label htmlFor="password" className="form-label">
-              Contraseña
+            <label htmlFor="password" className="form-label fw-medium">
+              Contraseña *
             </label>
             <input
+              id="password"
               type="password"
               name="password"
               className="form-control"
+              placeholder="Mínimo 6 caracteres"
               value={form.password}
               onChange={handleChange}
               required
-              onFocus={(e) => e.target.classList.add("shadow")}
-              onBlur={(e) => e.target.classList.remove("shadow")}
             />
           </div>
-          <hr className="my-4" />
-          <div className="mb-3">
-            <label htmlFor="name" className="form-label">
-              Nombre
-            </label>
-            <input
-              type="text"
-              name="name"
-              className="form-control"
-              value={form.name}
-              onChange={handleChange}
-              onFocus={(e) => e.target.classList.add("shadow")}
-              onBlur={(e) => e.target.classList.remove("shadow")}
-            />
+
+          <hr className="my-3" style={{ borderColor: "var(--border-subtle)" }} />
+
+          <div className="row g-2 mb-3">
+            <div className="col-sm-6">
+              <label htmlFor="name" className="form-label fw-medium">
+                Nombre
+              </label>
+              <input
+                id="name"
+                type="text"
+                name="name"
+                className="form-control"
+                value={form.name}
+                onChange={handleChange}
+              />
+            </div>
+            <div className="col-sm-6">
+              <label htmlFor="lastname" className="form-label fw-medium">
+                Apellido
+              </label>
+              <input
+                id="lastname"
+                type="text"
+                name="lastname"
+                className="form-control"
+                value={form.lastname}
+                onChange={handleChange}
+              />
+            </div>
           </div>
+
           <div className="mb-3">
-            <label htmlFor="lastname" className="form-label">
-              Apellido
-            </label>
-            <input
-              type="text"
-              name="lastname"
-              className="form-control"
-              value={form.lastname}
-              onChange={handleChange}
-              onFocus={(e) => e.target.classList.add("shadow")}
-              onBlur={(e) => e.target.classList.remove("shadow")}
-            />
-          </div>
-          <div className="mb-3">
-            <label htmlFor="phone_number" className="form-label">
+            <label htmlFor="phone_number" className="form-label fw-medium">
               Teléfono
             </label>
             <input
+              id="phone_number"
               type="text"
               name="phone_number"
               className="form-control"
               value={form.phone_number}
               onChange={handleChange}
-              onFocus={(e) => e.target.classList.add("shadow")}
-              onBlur={(e) => e.target.classList.remove("shadow")}
             />
           </div>
-          {error && <div className="alert alert-danger">{error}</div>}
-          {success && <div className="alert alert-success">{success}</div>}
+
+          {error && (
+            <div className="alert alert-danger py-2 app-fade-in" role="alert">
+              {error}
+            </div>
+          )}
+          {success && (
+            <div className="alert alert-success py-2 app-fade-in" role="status">
+              {success}
+            </div>
+          )}
+
           <button
             type="submit"
-            className="btn btn-primary w-100 fw-bold py-2"
+            className="btn btn-primary w-100 fw-bold py-2 mt-2"
             disabled={loading}
-            style={{ transition: "0.3s", fontSize: "1.1rem" }}
           >
             {loading ? "Registrando..." : "Registrarse"}
           </button>
         </form>
-        <p className="mt-3 text-center">
-          ¿Ya tienes cuenta?{" "}
-          <a href="/login" className="text-primary fw-bold">
-            Inicia sesión
-          </a>
-        </p>
-      </div>
-      {/* Estilos personalizados */}
-      <style>
-        {`
-          /* Estilos generales */
-          .login-card {
-            background-color: var(--card-bg);
-            color: var(--text-color);
-            transition: background 0.3s, color 0.3s;
-          }
-          .logo {
-            width: 100px;
-            display: block;
-            margin: 0 auto;
-          }
-          .form-control {
-            transition: box-shadow 0.3s;
-          }
-          .form-control:focus {
-            box-shadow: 0 0 5px rgba(0, 123, 255, 0.5);
-          }
-          
-          /* Botón de cambio de tema */
-          .theme-toggle {
-            position: absolute;
-            top: 10px;
-            right: 10px;
-            background: transparent;
-            border: none;
-            font-size: 1.5rem;
-            cursor: pointer;
-            transition: transform 0.3s ease;
-          }
-          .theme-toggle:hover {
-            transform: scale(1.2);
-          }
 
-          /* Modo oscuro */
-          .dark-mode {
-            --card-bg: #333;
-            --text-color: #fff;
-            --bg-light-subtle: #222;
-          }
-          .dark-mode .form-control {
-            background-color: #444;
-            color: white;
-            border-color: #555;
-          }
-          .dark-mode .btn-primary {
-            background-color: #007bff;
-            border-color: #007bff;
-          }
-          .dark-bg {
-            background-color: var(--bg-light-subtle);
-          }
-        `}
-      </style>
+        <p
+          className="mt-4 mb-0 text-center"
+          style={{ fontSize: "0.92rem", color: "var(--text-secondary)" }}
+        >
+          ¿Ya tienes cuenta?{" "}
+          <Link to="/login" className="text-primary fw-bold text-decoration-none">
+            Inicia sesión
+          </Link>
+        </p>
+      </AppCard>
     </div>
   );
 }
