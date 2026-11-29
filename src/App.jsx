@@ -28,6 +28,7 @@ import Sidebar from './components/Sidebar';
 import { useEffect, useState } from 'react';
 import { supabase } from './services/supabaseClient';
 import { Box } from '@mui/material';
+import { ProfileProvider } from './context/ProfileProvider';
 
 function AppContent({ session }) {
   const location = useLocation();
@@ -109,8 +110,10 @@ export default function App() {
   }
 
   return (
-    <Router>
+    <ProfileProvider session={session}>
+      <Router>
       <AppContent session={session} />
     </Router>
+    </ProfileProvider>
   );
 }

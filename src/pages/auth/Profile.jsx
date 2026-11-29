@@ -5,9 +5,12 @@ import {
   deleteProfilePicture,
 } from "../../services/supabaseStorage";
 import { useTheme } from "../../context/ThemeProvider";
+import { useProfile } from "../../context/profileContext";
+import UserAvatar from "../../components/ui/UserAvatar";
 
 export default function Profile() {
   const { theme } = useTheme();
+  const { updateLocalProfile } = useProfile();
   const [user, setUser] = useState(null);
   const [profile, setProfile] = useState({
     phone_number: "",
@@ -71,7 +74,9 @@ export default function Profile() {
     if (error) {
       setMessage(`Error: ${error.message}`);
     } else {
+      const updatedProfile = { ...profile, photo_url: photoUrl };
       setProfile((prev) => ({ ...prev, photo_url: photoUrl }));
+      updateLocalProfile(updatedProfile);
       setSelectedImage(null);
       setFileToUpload(null);
       setMessage("Perfil actualizado con éxito.");
@@ -92,6 +97,7 @@ export default function Profile() {
     const success = await deleteProfilePicture(user.id);
     if (success) {
       setProfile((prev) => ({ ...prev, photo_url: "" }));
+      updateLocalProfile((prev) => ({ ...(prev || {}), photo_url: null }));
       setSelectedImage(null);
       await supabase.from("profiles").update({ photo_url: null }).eq("id", user.id);
       setMessage("Imagen eliminada con éxito.");
@@ -114,7 +120,7 @@ export default function Profile() {
     setUpdatingPassword(false);
   };
 
-  const currentPhoto = selectedImage || profile.photo_url || "/default-avatar.png";
+
 
   return (
     <div className="d-flex justify-content-center">
@@ -188,7 +194,11 @@ export default function Profile() {
                 <h5 className="mb-4 fw-bold text-center">Foto de perfil</h5>
                 <div className="d-flex flex-column align-items-center">
                   <div className="profile-photo-container mb-3">
-                    <img src={currentPhoto} alt="Foto de perfil" className="profile-photo-large" />
+                    <UserAvatar
+                      src={selectedImage || profile.photo_url}
+                      alt="Foto de perfil"
+                      size={172}
+                    />
                   </div>
                   <div className="d-flex gap-2 flex-wrap justify-content-center">
                     <label className="btn btn-outline-primary btn-sm">
