@@ -7,6 +7,8 @@ import PageContainer from "../../components/ui/PageContainer";
 import PageHeader from "../../components/ui/PageHeader";
 import QuickLinkInput from "../../components/linkers/QuickLinkInput";
 import DynamicCategoriesSelector from "../../components/linkers/DynamicCategoriesSelector";
+import RichBlockBuilder from "../../components/linkers/RichBlockBuilder";
+import SortableBlocksList from "../../components/linkers/SortableBlocksList";
 
 function generateSlug(title) {
   return title
@@ -101,6 +103,27 @@ export default function CreateLinker() {
     }
   };
 
+  const addRichBlock = (blockData) => {
+    setSelectedItems((prev) => [
+      ...prev,
+      {
+        tempId: `block-${Date.now()}`,
+        ...blockData,
+        isNew: blockData.block_type === "link_button" || blockData.block_type === "featured_card",
+      },
+    ]);
+  };
+
+  const toggleFeaturedBlock = (tempId) => {
+    setSelectedItems((prev) =>
+      prev.map((item) => {
+        if (item.tempId !== tempId) return item;
+        const current = item.block_type || "link_button";
+        return { ...item, block_type: current === "featured_card" ? "link_button" : "featured_card" };
+      })
+    );
+  };
+
   const addQuickLink = (linkData) => {
     setSelectedItems((prev) => [
       ...prev,
@@ -158,6 +181,7 @@ export default function CreateLinker() {
       linker_id: linker.id, name: item.name, url: item.url,
       description: item.description, position: index, category_name: item.category_name,
       favicon_url: item.favicon_url || null, og_image_url: item.og_image_url || null,
+      block_type: item.block_type || "link_button", metadata: item.metadata || {},
     }));
 
     if (itemsToInsert.length > 0) {
@@ -186,7 +210,7 @@ export default function CreateLinker() {
     invalidateLinkers();
     setSaving(false);
 
-    const newItems = selectedItems.filter((item) => item.isNew);
+    const newItems = selectedItems.filter((item) => item.isNew && item.url);
     if (newItems.length > 0) {
       setNewLinksToSave(newItems.map((item) => ({
         name: item.name, url: item.url, description: "",
@@ -299,6 +323,8 @@ export default function CreateLinker() {
             onAdd={addQuickLink}
             subtitle="Este link solo se guardará en el Linker, no en mis categorías."
           />
+
+          <RichBlockBuilder onAdd={addRichBlock} />
         </div>
 
         <div className="col-md-6">
@@ -310,26 +336,13 @@ export default function CreateLinker() {
             {selectedItems.length === 0 ? (
               <p className="text-muted">Selecciona links de mis categorías o agrega nuevos.</p>
             ) : (
-              <div className="linker-selected-list">
-                {selectedItems.map((item, index) => (
-                  <div key={item.tempId} className="linker-selected-item">
-                    <div className="d-flex align-items-center gap-2 flex-grow-1 overflow-hidden">
-                      <span className="linker-position-badge">{index + 1}</span>
-                      {getFaviconUrl(item.url) && <img src={getFaviconUrl(item.url)} alt="" width="20" height="20" style={{ borderRadius: 4 }} />}
-                      <div className="overflow-hidden">
-                        <div className="fw-semibold text-truncate">{item.name}</div>
-                        {item.category_name && <small className="text-muted">{item.category_name}</small>}
-                        {item.isNew && <span className="badge bg-info ms-1" style={{ fontSize: "0.65rem" }}>nuevo</span>}
-                      </div>
-                    </div>
-                    <div className="d-flex gap-1">
-                      <button className="btn btn-sm btn-outline-secondary" onClick={() => moveItem(index, -1)} disabled={index === 0}>↑</button>
-                      <button className="btn btn-sm btn-outline-secondary" onClick={() => moveItem(index, 1)} disabled={index === selectedItems.length - 1}>↓</button>
-                      <button className="btn btn-sm btn-outline-danger" onClick={() => removeItem(item.tempId)}>×</button>
-                    </div>
-                  </div>
-                ))}
-              </div>
+              <SortableBlocksList
+                items={selectedItems}
+                onReorder={setSelectedItems}
+                onMove={moveItem}
+                onRemove={removeItem}
+                onToggleFeatured={toggleFeaturedBlock}
+              />
             )}
           </div>
 
