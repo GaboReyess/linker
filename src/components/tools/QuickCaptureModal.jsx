@@ -1,12 +1,19 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Bookmark, Check, Copy, Puzzle } from "lucide-react";
 import AppModal from "../ui/AppModal";
 import { buildBookmarkletHref } from "../../utils/quickCapture";
 
 export default function QuickCaptureModal({ isOpen, onClose }) {
   const [copied, setCopied] = useState(false);
+  const bookmarkletRef = useRef(null);
   const origin = typeof window !== "undefined" ? window.location.origin : "";
   const bookmarkletHref = buildBookmarkletHref(origin);
+
+  useEffect(() => {
+    if (isOpen && bookmarkletRef.current) {
+      bookmarkletRef.current.setAttribute("href", bookmarkletHref);
+    }
+  }, [isOpen, bookmarkletHref]);
 
   const handleCopy = () => {
     navigator.clipboard.writeText(bookmarkletHref).then(() => {
@@ -33,7 +40,8 @@ export default function QuickCaptureModal({ isOpen, onClose }) {
           </p>
           <div className="d-flex flex-wrap align-items-center gap-2">
             <a
-              href={bookmarkletHref}
+              ref={bookmarkletRef}
+              href="#bookmarklet"
               onClick={(e) => e.preventDefault()}
               className="btn btn-sm btn-primary"
               title="Arrastra este enlace a tu barra de marcadores"
