@@ -7,6 +7,7 @@ import PageContainer from "../../components/ui/PageContainer";
 import PageHeader from "../../components/ui/PageHeader";
 import QuickLinkInput from "../../components/linkers/QuickLinkInput";
 import DynamicCategoriesSelector from "../../components/linkers/DynamicCategoriesSelector";
+import CategoryLinksSelector from "../../components/linkers/CategoryLinksSelector";
 import RichBlockBuilder from "../../components/linkers/RichBlockBuilder";
 import LinkerRightPanel from "../../components/linkers/LinkerRightPanel";
 import LinkerAccessSettings, {
@@ -50,6 +51,7 @@ export default function CreateLinker() {
   const [expiresAt, setExpiresAt] = useState("");
 
   const [categories, setCategories] = useState([]);
+  const [loadingCategories, setLoadingCategories] = useState(true);
   const [expandedCat, setExpandedCat] = useState(null);
   const [selectedItems, setSelectedItems] = useState([]);
   const [dynamicCategoryIds, setDynamicCategoryIds] = useState([]);
@@ -72,11 +74,12 @@ export default function CreateLinker() {
   }, [title, slugEdited]);
 
   const fetchCategories = async () => {
+    setLoadingCategories(true);
     const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
+    if (!user) { setLoadingCategories(false); return; }
 
     const { data: cats } = await supabase.from("categories").select("*").eq("user_id", user.id);
-    if (!cats) return;
+    if (!cats) { setLoadingCategories(false); return; }
 
     const catsWithLinks = await Promise.all(
       cats.map(async (cat) => {
@@ -85,6 +88,7 @@ export default function CreateLinker() {
       })
     );
     setCategories(catsWithLinks);
+    setLoadingCategories(false);
   };
 
   const isSelected = (linkId) => selectedItems.some((item) => item.originalId === linkId);
@@ -335,44 +339,22 @@ export default function CreateLinker() {
             onChangeExpiresAt={setExpiresAt}
           />
 
-          <div className="app-card p-4 mb-4 w-100">
-            <h5 className="mb-3">Mis Links</h5>
-            <small className="form-text text-muted d-block mb-3">Selecciona links de tus categorías para agregarlos al Linker.</small>
-            {categories.length === 0 ? (
-              <p className="text-muted">No tienes categorías con links aún.</p>
-            ) : (
-              categories.map((cat) => (
-                <div key={cat.id} className="mb-2">
-                  <button
-                    className={`btn btn-sm w-100 text-start d-flex justify-content-between align-items-center ${expandedCat === cat.id ? "btn-primary" : "btn-outline-secondary"}`}
-                    onClick={() => setExpandedCat(expandedCat === cat.id ? null : cat.id)}
-                    style={expandedCat !== cat.id ? { borderLeftColor: cat.color, borderLeftWidth: 4 } : {}}
-                  >
-                    <span>{cat.name}</span>
-                    <span className="badge bg-secondary">{cat.links.length}</span>
-                  </button>
-                  {expandedCat === cat.id && (
-                    <div className="linker-links-dropdown">
-                      {cat.links.length === 0 ? (
-                        <p className="text-muted small p-2 mb-0">Sin links</p>
-                      ) : (
-                        cat.links.map((link) => (
-                          <div key={link.id} className={`linker-link-option ${isSelected(link.id) ? "selected" : ""}`} onClick={() => toggleLink(link, cat.name)}>
-                            <input type="checkbox" checked={isSelected(link.id)} onChange={() => {}} className="form-check-input me-2" />
-                            <span className="text-truncate">{link.name}</span>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  )}
-                </div>
-              ))
-            )}
-          </div>
+          <CategoryLinksSelector
+            title="Mis Links"
+            subtitle="Selecciona links de tus categorías para agregarlos al Linker."
+            categories={categories}
+            loading={loadingCategories}
+            expandedCat={expandedCat}
+            onToggleExpand={setExpandedCat}
+            dynamicCategoryIds={dynamicCategoryIds}
+            isLinkSelected={(link) => isSelected(link.id)}
+            onToggleLink={toggleLink}
+          />
 
           <DynamicCategoriesSelector
             categories={categories}
             linkedCategoryIds={dynamicCategoryIds}
+            loading={loadingCategories}
             onChange={setDynamicCategoryIds}
           />
 

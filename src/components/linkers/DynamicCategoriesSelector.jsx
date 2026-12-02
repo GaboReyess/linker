@@ -5,6 +5,7 @@
 export default function DynamicCategoriesSelector({
   categories = [],
   linkedCategoryIds = [],
+  loading = false,
   onChange,
 }) {
   const toggleCategory = (catId) => {
@@ -39,7 +40,16 @@ export default function DynamicCategoriesSelector({
         Vincula categorías completas. Si agregas, editas o eliminas links en ellas, el Linker se actualizará automáticamente.
       </small>
 
-      {categories.length === 0 ? (
+      {loading ? (
+        <div className="d-flex align-items-center gap-2 text-muted small py-2">
+          <span
+            className="spinner-border spinner-border-sm"
+            role="status"
+            aria-hidden="true"
+          />
+          <span>Cargando categorías...</span>
+        </div>
+      ) : categories.length === 0 ? (
         <p className="text-muted small mb-0">No tienes categorías creadas aún.</p>
       ) : (
         <div className="d-flex flex-column gap-2">
