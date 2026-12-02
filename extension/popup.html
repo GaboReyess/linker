@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Linker — Captura Rápida</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <main class="popup-card">
+      <header class="popup-header">
+        <h1>Linker</h1>
+        <span>Captura rápida</span>
+      </header>
+
+      <label class="field-label" for="page-title">Título</label>
+      <input id="page-title" type="text" placeholder="Título de la página" />
+
+      <label class="field-label" for="page-url">URL</label>
+      <input id="page-url" type="url" placeholder="https://..." />
+
+      <label class="field-label" for="instance-url">Instancia de Linker</label>
+      <input
+        id="instance-url"
+        type="url"
+        value="https://linker-smoky.vercel.app"
+        placeholder="https://linker-smoky.vercel.app"
+      />
+
+      <button id="save-btn" type="button">Guardar en Linker</button>
+      <p id="status-msg" class="status-msg"></p>
+    </main>
+    <script src="popup.js"></script>
+  </body>
+</html>

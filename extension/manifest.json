@@ -1,0 +1,11 @@
+{
+  "manifest_version": 3,
+  "name": "Linker — Captura Rápida",
+  "version": "1.0.0",
+  "description": "Guarda la pestaña activa en tus categorías o Linkers con un clic.",
+  "permissions": ["activeTab"],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Guardar en Linker"
+  }
+}
