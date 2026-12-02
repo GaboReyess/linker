@@ -71,7 +71,11 @@ describe("CategoryLinksSelector", () => {
       id: idx + 1,
       name: `Categoría ${idx + 1}`,
       color: "#4F46E5",
-      links: [],
+      links: Array.from({ length: 10 }, (__, lIdx) => ({
+        id: (idx + 1) * 100 + lIdx,
+        name: `Tool ${idx + 1}-${lIdx + 1}`,
+        link: `https://example.com/${idx + 1}/${lIdx + 1}`,
+      })),
     }));
 
     render(
@@ -95,10 +99,22 @@ describe("CategoryLinksSelector", () => {
     expect(screen.getByText("Categoría 7")).toBeInTheDocument();
     expect(screen.getByText("Categoría 8")).toBeInTheDocument();
 
+    // Searching by category name keeps it collapsed
     fireEvent.change(screen.getByLabelText("Buscar en Mis Links"), {
       target: { value: "Categoría 8" },
     });
     expect(screen.getByText("Categoría 8")).toBeInTheDocument();
-    expect(screen.queryByText("Categoría 1")).not.toBeInTheDocument();
+    expect(screen.queryByText("Tool 8-1")).not.toBeInTheDocument();
+
+    // Searching by link name auto-expands respecting the 8-link pagination limit
+    fireEvent.change(screen.getByLabelText("Buscar en Mis Links"), {
+      target: { value: "Tool 8-" },
+    });
+    expect(screen.getByText("Tool 8-1")).toBeInTheDocument();
+    expect(screen.getByText("Tool 8-8")).toBeInTheDocument();
+    expect(screen.queryByText("Tool 8-9")).not.toBeInTheDocument();
+    expect(
+      screen.getByRole("button", { name: /Ver más \(2 restantes\)/i })
+    ).toBeInTheDocument();
   });
 });
