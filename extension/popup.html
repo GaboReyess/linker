@@ -13,26 +13,83 @@
           <img src="icons/icon-dark.png" alt="Linker" class="popup-logo" />
           <h1>Linker</h1>
         </div>
-        <span>Captura rápida</span>
+        <button id="logout-btn" type="button" class="link-btn hidden">Salir</button>
       </header>
 
-      <label class="field-label" for="page-title">Título</label>
-      <input id="page-title" type="text" placeholder="Título de la página" />
+      <!-- Vista Login -->
+      <section id="login-view" class="hidden">
+        <p class="subtitle">Inicia sesión para guardar esta pestaña en tu cuenta.</p>
+        <form id="login-form" class="stack">
+          <div>
+            <label class="field-label" for="login-email">Correo</label>
+            <input id="login-email" type="email" placeholder="tu@correo.com" required />
+          </div>
+          <div>
+            <label class="field-label" for="login-password">Contraseña</label>
+            <input id="login-password" type="password" placeholder="••••••••" required />
+          </div>
+          <p id="login-error" class="error-msg hidden"></p>
+          <button id="login-btn" type="submit" class="primary-btn">Iniciar sesión</button>
+        </form>
+        <a
+          id="open-app-link"
+          href="https://linker-smoky.vercel.app"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="footer-link"
+        >
+          Abrir Linker en el navegador
+        </a>
+      </section>
 
-      <label class="field-label" for="page-url">URL</label>
-      <input id="page-url" type="url" placeholder="https://..." />
+      <!-- Vista Guardar -->
+      <section id="save-view" class="hidden">
+        <div class="segmented" role="group" aria-label="Destino">
+          <button id="tab-category" type="button" class="seg-btn active">En Categoría</button>
+          <button id="tab-linker" type="button" class="seg-btn">En Linker</button>
+        </div>
 
-      <label class="field-label" for="instance-url">Instancia de Linker</label>
-      <input
-        id="instance-url"
-        type="url"
-        value="https://linker-smoky.vercel.app"
-        placeholder="https://linker-smoky.vercel.app"
-      />
+        <form id="save-form" class="stack">
+          <div id="category-group">
+            <label class="field-label" for="select-category">Categoría</label>
+            <select id="select-category"></select>
+          </div>
 
-      <button id="save-btn" type="button">Guardar en Linker</button>
-      <p id="status-msg" class="status-msg"></p>
+          <div id="linker-group" class="hidden">
+            <label class="field-label" for="select-linker">Linker</label>
+            <select id="select-linker"></select>
+          </div>
+
+          <div>
+            <label class="field-label" for="page-url">URL</label>
+            <input id="page-url" type="url" placeholder="https://..." required />
+          </div>
+
+          <div>
+            <label class="field-label" for="page-title">Título</label>
+            <input id="page-title" type="text" placeholder="Título del enlace" required />
+          </div>
+
+          <div>
+            <label class="field-label" for="page-desc">Descripción (opcional)</label>
+            <textarea id="page-desc" rows="2" placeholder="Breve nota..."></textarea>
+          </div>
+
+          <p id="save-error" class="error-msg hidden"></p>
+          <button id="save-btn" type="submit" class="primary-btn">Guardar enlace</button>
+        </form>
+      </section>
+
+      <!-- Vista Éxito -->
+      <section id="success-view" class="hidden success-box">
+        <div class="success-badge">✓</div>
+        <h2>¡Enlace guardado!</h2>
+        <p class="subtitle">Ya está disponible en tu cuenta de Linker.</p>
+        <button id="close-btn" type="button" class="primary-btn">Cerrar</button>
+      </section>
     </main>
+
+    <script src="config.js"></script>
     <script src="popup.js"></script>
   </body>
 </html>
