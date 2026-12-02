@@ -7,6 +7,7 @@ import PageContainer from "../../components/ui/PageContainer";
 import PageHeader from "../../components/ui/PageHeader";
 import QuickLinkInput from "../../components/linkers/QuickLinkInput";
 import DynamicCategoriesSelector from "../../components/linkers/DynamicCategoriesSelector";
+import CategoryLinksSelector from "../../components/linkers/CategoryLinksSelector";
 import RichBlockBuilder from "../../components/linkers/RichBlockBuilder";
 import LinkerRightPanel from "../../components/linkers/LinkerRightPanel";
 import LinkerAccessSettings, {
@@ -287,44 +288,22 @@ export default function EditLinker() {
             onChangeExpiresAt={setExpiresAt}
           />
 
-          <div className="app-card p-4 mb-4 w-100">
-            <h5 className="mb-3">Agregar más links</h5>
-            <small className="form-text text-muted d-block mb-3">Selecciona links de tus categorías.</small>
-            {categories.length === 0 ? (
-              <p className="text-muted">No tienes categorías con links aún.</p>
-            ) : (
-              categories.map((cat) => (
-                <div key={cat.id} className="mb-2">
-                  <button
-                    className={`btn btn-sm w-100 text-start d-flex justify-content-between align-items-center ${expandedCat === cat.id ? "btn-primary" : "btn-outline-secondary"}`}
-                    onClick={() => setExpandedCat(expandedCat === cat.id ? null : cat.id)}
-                    style={expandedCat !== cat.id ? { borderLeftColor: cat.color, borderLeftWidth: 4 } : {}}
-                  >
-                    <span>{cat.name}</span>
-                    <span className="badge bg-secondary">{cat.links.length}</span>
-                  </button>
-                  {expandedCat === cat.id && (
-                    <div className="linker-links-dropdown">
-                      {cat.links.length === 0 ? (
-                        <p className="text-muted small p-2 mb-0">Sin links</p>
-                      ) : (
-                        cat.links.map((link) => (
-                          <div key={link.id} className={`linker-link-option ${isLinkInSelected(link.link, link.name) ? "selected" : ""}`} onClick={() => toggleLink(link, cat.name)}>
-                            <input type="checkbox" checked={isLinkInSelected(link.link, link.name)} onChange={() => {}} className="form-check-input me-2" />
-                            <span className="text-truncate">{link.name}</span>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  )}
-                </div>
-              ))
-            )}
-          </div>
+          <CategoryLinksSelector
+            title="Agregar más links"
+            subtitle="Selecciona links de tus categorías."
+            categories={categories}
+            loading={loading}
+            expandedCat={expandedCat}
+            onToggleExpand={setExpandedCat}
+            dynamicCategoryIds={dynamicCategoryIds}
+            isLinkSelected={(link) => isLinkInSelected(link.link, link.name)}
+            onToggleLink={toggleLink}
+          />
 
           <DynamicCategoriesSelector
             categories={categories}
             linkedCategoryIds={dynamicCategoryIds}
+            loading={loading}
             onChange={setDynamicCategoryIds}
           />
 
