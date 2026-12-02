@@ -4,6 +4,7 @@ import { Box, Divider, Drawer, IconButton, Tooltip, useMediaQuery } from "@mui/m
 import DashboardIcon from "@mui/icons-material/Dashboard";
 import LogoutIcon from "@mui/icons-material/Logout";
 import DatasetLinkedIcon from "@mui/icons-material/DatasetLinked";
+import ShareIcon from "@mui/icons-material/Share";
 import MenuIcon from "@mui/icons-material/Menu";
 import { useTheme } from "../context/ThemeProvider";
 import { useProfile } from "../context/profileContext";
@@ -81,6 +82,17 @@ export default function Sidebar() {
             className={`app-sidebar-item ${isActive("/linkers") ? "is-active" : ""}`}
           >
             <DatasetLinkedIcon fontSize="small" />
+          </button>
+        </Tooltip>
+
+        <Tooltip title="Linkers Compartidos" placement="right">
+          <button
+            type="button"
+            onClick={() => handleNavigate("/shared-linkers")}
+            aria-label="Linkers Compartidos"
+            className={`app-sidebar-item ${isActive("/shared-linkers") ? "is-active" : ""}`}
+          >
+            <ShareIcon fontSize="small" />
           </button>
         </Tooltip>
       </Box>

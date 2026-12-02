@@ -3,10 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../../services/supabaseClient";
 import { useTheme } from "../../context/ThemeProvider";
 import { useAppData } from "../../context/dataContext";
-import { getTextColor } from "../../utils/colorUtils";
-import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
-import { faEdit, faTrash, faCopy, faExternalLinkAlt } from "@fortawesome/free-solid-svg-icons";
 import "../../utils/linkers.css";
+import LinkerCard from "../../components/linkers/LinkerCard";
 import PageContainer from "../../components/ui/PageContainer";
 import PageHeader from "../../components/ui/PageHeader";
 
@@ -64,39 +62,14 @@ export default function Linkers() {
         <div className="row row-cols-1 row-cols-md-3 g-4">
           {list.map((linker) => (
             <div key={linker.id} className="col">
-              <div className={`card linker-card h-100 ${theme === "dark" ? "bg-dark text-light" : ""}`}>
-                <div
-                  className="linker-card-header"
-                  style={{
-                    background: linker.theme_color || "#4F46E5",
-                    color: getTextColor(linker.theme_color || "#4F46E5"),
-                  }}
-                >
-                  <h5 className="mb-1 fw-bold">{linker.title}</h5>
-                  <span className="linker-card-slug">/l/{linker.slug}</span>
-                </div>
-                <div className="linker-card-body">
-                  {linker.description && <p className="small mb-2" style={{ opacity: 0.7 }}>{linker.description}</p>}
-                  <span className="badge bg-secondary">
-                    {linker.itemCount} {linker.itemCount === 1 ? "link" : "links"}
-                  </span>
-                </div>
-                <div className="linker-card-actions">
-                  <button className="btn btn-sm btn-outline-primary copy-link-btn" onClick={() => copyLink(linker.slug, linker.id)} title="Copiar link">
-                    <FontAwesomeIcon icon={faCopy} />
-                    {copiedId === linker.id && <span className="copy-link-tooltip">¡Copiado!</span>}
-                  </button>
-                  <a href={`/l/${linker.slug}`} target="_blank" rel="noopener noreferrer" className="btn btn-sm btn-outline-secondary" title="Ver Linker">
-                    <FontAwesomeIcon icon={faExternalLinkAlt} />
-                  </a>
-                  <button className="btn btn-sm btn-outline-warning" onClick={() => navigate(`/linkers/${linker.id}/edit`)} title="Editar">
-                    <FontAwesomeIcon icon={faEdit} />
-                  </button>
-                  <button className="btn btn-sm btn-outline-danger" onClick={() => handleDelete(linker.id, linker.title)} title="Eliminar">
-                    <FontAwesomeIcon icon={faTrash} />
-                  </button>
-                </div>
-              </div>
+              <LinkerCard
+                linker={linker}
+                theme={theme}
+                copiedId={copiedId}
+                onCopy={copyLink}
+                onEdit={(id) => navigate(`/linkers/${id}/edit`)}
+                onDelete={handleDelete}
+              />
             </div>
           ))}
         </div>
