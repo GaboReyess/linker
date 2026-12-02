@@ -1,5 +1,7 @@
 import { useMemo, useState } from "react";
-import { Eye, ListOrdered, Lock, RefreshCw } from "lucide-react";
+import { Activity, Eye, ListOrdered, Lock, RefreshCw } from "lucide-react";
+import LinkHealthBadge from "../ui/LinkHealthBadge";
+import { checkLinksHealth } from "../../services/healthCheckService";
 import SortableBlocksList from "./SortableBlocksList";
 import LinkerLivePreview from "./LinkerLivePreview";
 
@@ -25,6 +27,8 @@ export default function LinkerRightPanel({
   expiresAt,
 }) {
   const [activeTab, setActiveTab] = useState("order");
+  const [healthResults, setHealthResults] = useState(null);
+  const [checkingHealth, setCheckingHealth] = useState(false);
 
   const dynamicCategories = useMemo(
     () =>
@@ -43,6 +47,20 @@ export default function LinkerRightPanel({
     [dynamicCategories]
   );
 
+  const handleCheckHealth = async () => {
+    const urls = selectedItems.map((i) => i.url).filter(Boolean);
+    if (urls.length === 0 || checkingHealth) return;
+    setCheckingHealth(true);
+    try {
+      const results = await checkLinksHealth(urls);
+      setHealthResults(results);
+    } catch {
+      setHealthResults({});
+    } finally {
+      setCheckingHealth(false);
+    }
+  };
+
   const totalCount = selectedItems.length + dynamicLinksCount;
 
   return (
@@ -54,11 +72,24 @@ export default function LinkerRightPanel({
             <span className="badge bg-primary ms-2">{totalCount}</span>
           </h5>
 
-          <div
-            className="btn-group btn-group-sm"
-            role="tablist"
-            aria-label="Modo de panel derecho"
-          >
+          <div className="d-flex align-items-center gap-2">
+            {selectedItems.some((i) => i.url) && (
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                onClick={handleCheckHealth}
+                disabled={checkingHealth}
+                title="Verificar salud de los enlaces"
+              >
+                <Activity size={13} />
+                <span>{checkingHealth ? "..." : "Salud"}</span>
+              </button>
+            )}
+            <div
+              className="btn-group btn-group-sm"
+              role="tablist"
+              aria-label="Modo de panel derecho"
+            >
             <button
               type="button"
               role="tab"
@@ -83,6 +114,7 @@ export default function LinkerRightPanel({
               <Eye size={14} className="me-1" aria-hidden="true" />
               Vista previa
             </button>
+            </div>
           </div>
         </div>
 
@@ -91,6 +123,20 @@ export default function LinkerRightPanel({
             <p className="text-muted mb-0">{emptyText}</p>
           ) : (
             <div className="d-flex flex-column gap-3">
+              {healthResults && Object.keys(healthResults).length > 0 && (
+                <div className="d-flex flex-column gap-1 p-2 rounded border small">
+                  <div className="fw-semibold">Resultado de salud de enlaces:</div>
+                  {selectedItems
+                    .filter((i) => i.url && healthResults[i.url])
+                    .map((i) => (
+                      <div key={i.tempId} className="d-flex justify-content-between align-items-center gap-2">
+                        <span className="text-truncate">{i.name}</span>
+                        <LinkHealthBadge result={healthResults[i.url]} />
+                      </div>
+                    ))}
+                </div>
+              )}
+
               {selectedItems.length > 0 && (
                 <SortableBlocksList
                   items={selectedItems}
