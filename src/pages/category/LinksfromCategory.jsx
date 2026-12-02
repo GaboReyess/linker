@@ -11,6 +11,9 @@ import {
   faGripHorizontal,
 } from "@fortawesome/free-solid-svg-icons";
 import "../../utils/linksfromcategory.css";
+import CreateLinkModal from "../../components/category/CreateLinkModal";
+import QrShareModal from "../../components/ui/QrShareModal";
+import { QrCode } from "lucide-react";
 
 function getFaviconUrl(link) {
   try {
@@ -29,6 +32,8 @@ export default function LinksfromCategory() {
   const [category, setCategory] = useState(null);
   const [loading, setLoading] = useState(true);
   const [hoveredLink, setHoveredLink] = useState(null);
+  const [showCreateModal, setShowCreateModal] = useState(false);
+  const [qrLink, setQrLink] = useState(null);
  const [view, setView] = useState(
     localStorage.getItem('preferredView') || 'cards'
   );
@@ -109,7 +114,7 @@ export default function LinksfromCategory() {
               style={{ height: "100%" }}
             >
               <img
-                src={getFaviconUrl(link.link)}
+                src={link.favicon_url || getFaviconUrl(link.link)}
                 alt="favicon"
                 style={{
                   width: 32,
@@ -141,6 +146,19 @@ export default function LinksfromCategory() {
   //Acciones de edición y eliminación en vista de card
   const renderActionsCard = (linkId) => (
     <div className="action-buttons">
+      <button
+        className="icon-btn"
+        title="Código QR"
+        aria-label="Código QR"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const found = links.find((l) => l.id === linkId);
+          if (found) setQrLink(found);
+        }}
+      >
+        <QrCode size={14} />
+      </button>
       <button
         className="icon-btn edit-btn"
         id="btn-edit"
@@ -185,7 +203,7 @@ export default function LinksfromCategory() {
           >
             <div className="d-flex align-items-center gap-4 w-100">
               <img
-                src={getFaviconUrl(link.link)}
+                src={link.favicon_url || getFaviconUrl(link.link)}
                 alt="favicon"
                 style={{
                   width: 32,
@@ -217,6 +235,19 @@ export default function LinksfromCategory() {
   //Acciones de edición y eliminación en vista de lista
   const renderActionsList = (linkId) => (
     <div className="d-flex gap-2">
+      <button
+        className="btn btn-sm btn-outline-info d-flex align-items-center gap-1"
+        title="Código QR"
+        aria-label="Código QR"
+        onClick={(e) => {
+          e.stopPropagation();
+          const found = links.find((l) => l.id === linkId);
+          if (found) setQrLink(found);
+        }}
+      >
+        <QrCode size={14} />
+        <span>QR</span>
+      </button>
       <button
         className="btn btn-sm btn-outline-primary d-flex align-items-center gap-1"
         onClick={(e) => {
@@ -262,7 +293,7 @@ const renderCompactView = () => (
   rel="noopener noreferrer"
 >
 <img
-    src={getFaviconUrl(link.link)}
+    src={link.favicon_url || getFaviconUrl(link.link)}
     alt="favicon"
     style={{
       width: 32,
@@ -340,13 +371,14 @@ const renderActionsCompact = (linkId) => (
               <Link to="/categories" className="btn btn-outline-secondary me-2">
                 Volver
               </Link>
-              <Link
-                to={`/categories/${id}/create-link`}
+              <button
+                type="button"
                 className="btn btn-outline-dark"
                 id="add-info"
+                onClick={() => setShowCreateModal(true)}
               >
                 Agregar Enlace
-              </Link>
+              </button>
             </div>
   
             {/* Grupo de botones de vista */}
@@ -401,6 +433,22 @@ const renderActionsCompact = (linkId) => (
           No hay enlaces en esta categoría.
         </p>
       )}
+
+      <QrShareModal
+        isOpen={Boolean(qrLink)}
+        onClose={() => setQrLink(null)}
+        url={qrLink?.link || ""}
+        title={qrLink?.name || ""}
+        initialColor={category?.color || "#4F46E5"}
+      />
+
+      <CreateLinkModal
+        isOpen={showCreateModal}
+        onClose={() => setShowCreateModal(false)}
+        categoryId={id}
+        categoryName={category?.name}
+        onCreated={(newLink) => setLinks((prev) => [...prev, newLink])}
+      />
     </div>
   );
 }

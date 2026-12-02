@@ -1,33 +1,41 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../../services/supabaseClient";
 import { useNavigate, useParams } from "react-router-dom";
+import { fetchLinkMetadata, isValidHttpUrl } from "../../services/metadataService";
 
 export default function EditLink() {
-  const { id, linkId } = useParams(); // ID de la categoría y del enlace
+  const { id, linkId } = useParams();
   const navigate = useNavigate();
   const [form, setForm] = useState({
     name: "",
     link: "",
     description: "",
+    favicon_url: "",
+    og_image_url: "",
   });
+  const [fetchingMeta, setFetchingMeta] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
   const [loading, setLoading] = useState(true);
 
-  // Cargar datos del enlace
   useEffect(() => {
     const fetchLink = async () => {
-      const { data, error } = await supabase
+      const { data, error: fetchError } = await supabase
         .from("links")
         .select("*")
         .eq("id", linkId)
         .single();
 
-      if (error) {
-        console.error("❌ Error al obtener el enlace:", error);
+      if (fetchError) {
         setError("No se pudo cargar el enlace.");
       } else {
-        setForm(data);
+        setForm({
+          name: data.name || "",
+          link: data.link || "",
+          description: data.description || "",
+          favicon_url: data.favicon_url || "",
+          og_image_url: data.og_image_url || "",
+        });
       }
       setLoading(false);
     };
@@ -37,7 +45,24 @@ export default function EditLink() {
 
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setForm({ ...form, [name]: value });
+    setForm((prev) => ({ ...prev, [name]: value }));
+  };
+
+  const handleRefreshMetadata = async () => {
+    if (!isValidHttpUrl(form.link)) return;
+    setFetchingMeta(true);
+    const meta = await fetchLinkMetadata(form.link);
+    setFetchingMeta(false);
+
+    setForm((prev) => ({
+      ...prev,
+      name: prev.name.trim() ? prev.name : meta.title.slice(0, 60),
+      description: prev.description.trim()
+        ? prev.description
+        : meta.description.slice(0, 160),
+      favicon_url: meta.favicon_url || prev.favicon_url,
+      og_image_url: meta.og_image_url || prev.og_image_url,
+    }));
   };
 
   const handleSubmit = async (e) => {
@@ -50,17 +75,18 @@ export default function EditLink() {
       return;
     }
 
-    const { error } = await supabase
+    const { error: updateError } = await supabase
       .from("links")
       .update({
-        name: form.name,
-        link: form.link,
+        name: form.name.trim(),
+        link: form.link.trim(),
         description: form.description,
+        favicon_url: form.favicon_url || null,
+        og_image_url: form.og_image_url || null,
       })
       .eq("id", linkId);
 
-    if (error) {
-      console.error("❌ Error al actualizar el enlace:", error);
+    if (updateError) {
       setError("Error al actualizar el enlace.");
     } else {
       setSuccess("Enlace actualizado con éxito.");
@@ -86,46 +112,63 @@ export default function EditLink() {
                 className="form-control"
                 value={form.name}
                 onChange={handleChange}
-                maxLength={25}
+                maxLength={60}
                 required
               />
             </div>
 
             <div className="mb-3">
-              <label htmlFor="link" className="form-label">Enlace</label>
-              <input
-                type="url"
-                name="link"
-                className="form-control"
-                value={form.link}
-                onChange={handleChange}
-                required
-              />
+              <label htmlFor="link" className="form-label d-flex justify-content-between align-items-center">
+                <span>Enlace</span>
+                {fetchingMeta && <small className="text-muted">Detectando información...</small>}
+              </label>
+              <div className="input-group">
+                <input
+                  type="url"
+                  name="link"
+                  id="link"
+                  className="form-control"
+                  value={form.link}
+                  onChange={handleChange}
+                  required
+                />
+                <button
+                  type="button"
+                  className="btn btn-outline-secondary"
+                  disabled={fetchingMeta || !isValidHttpUrl(form.link)}
+                  onClick={handleRefreshMetadata}
+                >
+                  {fetchingMeta ? "..." : "Autocompletar"}
+                </button>
+              </div>
             </div>
 
             <div className="mb-3">
               <label htmlFor="description" className="form-label">Descripción</label>
               <textarea
                 name="description"
+                id="description"
                 className="form-control"
                 value={form.description}
                 onChange={handleChange}
                 rows={3}
-                maxLength={50}
+                maxLength={160}
               />
               <small className="form-label">
-              {50 - form.description.length} caracteres restantes
-            </small>
+                {160 - form.description.length} caracteres restantes
+              </small>
             </div>
 
-            {/* Mensajes de error o éxito */}
             {error && <div className="alert alert-danger">{error}</div>}
             {success && <div className="alert alert-success">{success}</div>}
 
-            {/* Botones */}
             <div className="d-flex justify-content-center mt-4">
               <button type="submit" className="btn btn-primary me-3 px-4">Guardar</button>
-              <button type="button" className="btn btn-outline-secondary px-4" onClick={() => navigate(`/categories/${id}`)}>
+              <button
+                type="button"
+                className="btn btn-outline-secondary px-4"
+                onClick={() => navigate(`/categories/${id}`)}
+              >
                 Volver
               </button>
             </div>
