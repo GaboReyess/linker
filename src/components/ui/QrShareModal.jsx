@@ -35,7 +35,7 @@ export default function QrShareModal({
     let active = true;
     generateQrSvg(url, {
       fgColor,
-      size: 240,
+      size: 300,
       label,
       showFrame,
     })
@@ -106,7 +106,7 @@ export default function QrShareModal({
       isOpen={isOpen}
       onClose={onClose}
       title="Compartir y código QR"
-      maxWidth={480}
+      maxWidth={520}
     >
       <div className="d-flex flex-column gap-3">
         <div>
@@ -116,8 +116,10 @@ export default function QrShareModal({
               type="text"
               className="form-control"
               value={url || ""}
+              disabled
               readOnly
               aria-label="Enlace para compartir"
+              style={{ cursor: "default" }}
             />
             <button
               type="button"
@@ -135,7 +137,7 @@ export default function QrShareModal({
             <img
               src={`data:image/svg+xml;utf8,${encodeURIComponent(svgMarkup)}`}
               alt={`Código QR de ${title}`}
-              style={{ maxWidth: "100%", height: "auto", maxHeight: 280 }}
+              style={{ width: 320, maxWidth: "100%", height: "auto" }}
             />
           ) : (
             <div className="spinner-border spinner-border-sm" role="status" />
@@ -193,7 +195,7 @@ export default function QrShareModal({
                 onChange={(e) => setShowFrame(e.target.checked)}
               />
               <label className="form-check-label small" htmlFor="qr-frame-toggle">
-                Marco y etiqueta
+                Marco, etiqueta e icono Linker
               </label>
             </div>
           </div>
