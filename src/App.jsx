@@ -26,6 +26,7 @@ import QuickSave from './pages/tools/QuickSave';
 
 //Navegacion
 import Sidebar from './components/Sidebar';
+import CommandPalette from './components/tools/CommandPalette';
 import { useEffect, useState } from 'react';
 import { supabase } from './services/supabaseClient';
 import { Box } from '@mui/material';
@@ -41,6 +42,7 @@ function AppContent({ session }) {
   return (
     <>
       {showSidebar && <Sidebar />}
+      {showSidebar && <CommandPalette />}
 
       <Box
         sx={{
