@@ -764,3 +764,15 @@ body.dark .save-links-modal-footer {
   color: rgba(255, 255, 255, 0.78);
   margin-bottom: 16px;
 }
+
+
+/* ===== COLUMNA DERECHA FIJA (STICKY) EN CREAR / EDITAR LINKER ===== */
+
+@media (min-width: 768px) {
+  .linker-editor-sticky-col {
+    position: sticky;
+    top: 88px;
+    max-height: calc(100vh - 104px);
+    overflow-y: auto;
+  }
+}

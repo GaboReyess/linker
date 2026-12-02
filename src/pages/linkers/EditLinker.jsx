@@ -336,7 +336,7 @@ export default function EditLinker() {
           <RichBlockBuilder onAdd={addRichBlock} />
         </div>
 
-        <div className="col-md-6">
+        <div className="col-md-6 linker-editor-sticky-col">
           <div className="app-card p-4 mb-4 w-100">
             <h5 className="mb-3">
               Links del Linker
