@@ -12,6 +12,8 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 import "../../utils/linksfromcategory.css";
 import CreateLinkModal from "../../components/category/CreateLinkModal";
+import QrShareModal from "../../components/ui/QrShareModal";
+import { QrCode } from "lucide-react";
 
 function getFaviconUrl(link) {
   try {
@@ -31,6 +33,7 @@ export default function LinksfromCategory() {
   const [loading, setLoading] = useState(true);
   const [hoveredLink, setHoveredLink] = useState(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
+  const [qrLink, setQrLink] = useState(null);
  const [view, setView] = useState(
     localStorage.getItem('preferredView') || 'cards'
   );
@@ -144,6 +147,19 @@ export default function LinksfromCategory() {
   const renderActionsCard = (linkId) => (
     <div className="action-buttons">
       <button
+        className="icon-btn"
+        title="Código QR"
+        aria-label="Código QR"
+        onClick={(e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          const found = links.find((l) => l.id === linkId);
+          if (found) setQrLink(found);
+        }}
+      >
+        <QrCode size={14} />
+      </button>
+      <button
         className="icon-btn edit-btn"
         id="btn-edit"
         onClick={(e) => {
@@ -219,6 +235,19 @@ export default function LinksfromCategory() {
   //Acciones de edición y eliminación en vista de lista
   const renderActionsList = (linkId) => (
     <div className="d-flex gap-2">
+      <button
+        className="btn btn-sm btn-outline-info d-flex align-items-center gap-1"
+        title="Código QR"
+        aria-label="Código QR"
+        onClick={(e) => {
+          e.stopPropagation();
+          const found = links.find((l) => l.id === linkId);
+          if (found) setQrLink(found);
+        }}
+      >
+        <QrCode size={14} />
+        <span>QR</span>
+      </button>
       <button
         className="btn btn-sm btn-outline-primary d-flex align-items-center gap-1"
         onClick={(e) => {
@@ -404,6 +433,14 @@ const renderActionsCompact = (linkId) => (
           No hay enlaces en esta categoría.
         </p>
       )}
+
+      <QrShareModal
+        isOpen={Boolean(qrLink)}
+        onClose={() => setQrLink(null)}
+        url={qrLink?.link || ""}
+        title={qrLink?.name || ""}
+        initialColor={category?.color || "#4F46E5"}
+      />
 
       <CreateLinkModal
         isOpen={showCreateModal}

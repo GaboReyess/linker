@@ -5,6 +5,7 @@ import { useTheme } from "../../context/ThemeProvider";
 import { useAppData } from "../../context/dataContext";
 import "../../utils/linkers.css";
 import LinkerCard from "../../components/linkers/LinkerCard";
+import QrShareModal from "../../components/ui/QrShareModal";
 import PageContainer from "../../components/ui/PageContainer";
 import PageHeader from "../../components/ui/PageHeader";
 
@@ -13,6 +14,7 @@ export default function Linkers() {
   const { theme } = useTheme();
   const { linkers, loadingLinkers, ensureLinkers, removeLinker } = useAppData();
   const [copiedId, setCopiedId] = useState(null);
+  const [qrLinker, setQrLinker] = useState(null);
 
   useEffect(() => {
     document.title = "Linker | Mis Linkers";
@@ -67,6 +69,7 @@ export default function Linkers() {
                 theme={theme}
                 copiedId={copiedId}
                 onCopy={copyLink}
+                onQr={(item) => setQrLinker(item)}
                 onEdit={(id) => navigate(`/linkers/${id}/edit`)}
                 onDelete={handleDelete}
               />
@@ -74,6 +77,13 @@ export default function Linkers() {
           ))}
         </div>
       )}
+      <QrShareModal
+        isOpen={Boolean(qrLinker)}
+        onClose={() => setQrLinker(null)}
+        url={qrLinker ? window.location.origin + "/l/" + qrLinker.slug : ""}
+        title={qrLinker?.title || ""}
+        initialColor={qrLinker?.theme_color || "#4F46E5"}
+      />
     </PageContainer>
   );
 }
