@@ -5,6 +5,7 @@ import {
   faExternalLinkAlt,
   faTrash,
 } from "@fortawesome/free-solid-svg-icons";
+import { QrCode } from "lucide-react";
 import { getTextColor } from "../../utils/colorUtils";
 import LinkerStatusBadges from "./LinkerStatusBadges";
 
@@ -13,6 +14,7 @@ export default function LinkerCard({
   theme,
   copiedId,
   onCopy,
+  onQr,
   onEdit,
   onDelete,
   canEdit = true,
@@ -64,6 +66,18 @@ export default function LinkerCard({
             <span className="copy-link-tooltip">¡Copiado!</span>
           )}
         </button>
+
+        {onQr && (
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-info"
+            onClick={() => onQr(linker)}
+            title="Compartir y código QR"
+            aria-label="Compartir y código QR"
+          >
+            <QrCode size={14} />
+          </button>
+        )}
 
         <a
           href={`/l/${linker.slug}`}

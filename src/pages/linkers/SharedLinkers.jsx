@@ -5,6 +5,7 @@ import { useAppData } from "../../context/dataContext";
 import { supabase } from "../../services/supabaseClient";
 import { hasSpecialAccess } from "../../utils/linkerStatus";
 import LinkerCard from "../../components/linkers/LinkerCard";
+import QrShareModal from "../../components/ui/QrShareModal";
 import PageContainer from "../../components/ui/PageContainer";
 import PageHeader from "../../components/ui/PageHeader";
 import "../../utils/linkers.css";
@@ -21,6 +22,7 @@ export default function SharedLinkers() {
   const { linkers, loadingLinkers, ensureLinkers, removeLinker } = useAppData();
   const [activeFilter, setActiveFilter] = useState("all");
   const [copiedId, setCopiedId] = useState(null);
+  const [qrLinker, setQrLinker] = useState(null);
 
   useEffect(() => {
     document.title = "Linker | Linkers Compartidos";
@@ -147,6 +149,7 @@ export default function SharedLinkers() {
                 theme={theme}
                 copiedId={copiedId}
                 onCopy={handleCopy}
+                onQr={(item) => setQrLinker(item)}
                 onEdit={(id) => navigate(`/linkers/${id}/edit`)}
                 onDelete={handleDelete}
               />
@@ -154,6 +157,13 @@ export default function SharedLinkers() {
           ))}
         </div>
       )}
+      <QrShareModal
+        isOpen={Boolean(qrLinker)}
+        onClose={() => setQrLinker(null)}
+        url={qrLinker ? window.location.origin + "/l/" + qrLinker.slug : ""}
+        title={qrLinker?.title || ""}
+        initialColor={qrLinker?.theme_color || "#4F46E5"}
+      />
     </PageContainer>
   );
 }
