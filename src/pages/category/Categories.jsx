@@ -4,14 +4,16 @@ import { useAppData } from "../../context/dataContext";
 import CategoryCard from "../../components/CategoryCard";
 import CreateCategoryModal from "../../components/category/CreateCategoryModal";
 import QuickCaptureModal from "../../components/tools/QuickCaptureModal";
+import ImportBookmarksModal from "../../components/tools/ImportBookmarksModal";
 import PageContainer from "../../components/ui/PageContainer";
 import PageHeader from "../../components/ui/PageHeader";
 
 export default function Categories({ initialCreateOpen = false }) {
-  const { categories, loadingCategories, ensureCategories, addCategory } = useAppData();
+  const { categories, loadingCategories, ensureCategories, addCategory, invalidateCategories } = useAppData();
   const [userId, setUserId] = useState(null);
   const [showCreateModal, setShowCreateModal] = useState(initialCreateOpen);
   const [showQuickCapture, setShowQuickCapture] = useState(false);
+  const [showImportBookmarks, setShowImportBookmarks] = useState(false);
 
   useEffect(() => {
     document.title = "Linker | Mis Categorías";
@@ -30,6 +32,13 @@ export default function Categories({ initialCreateOpen = false }) {
         title="Mis Categorías"
         action={
           <>
+            <button
+              type="button"
+              className="btn btn-outline-secondary"
+              onClick={() => setShowImportBookmarks(true)}
+            >
+              Importar marcadores
+            </button>
             <button
               type="button"
               className="btn btn-outline-secondary"
@@ -75,6 +84,17 @@ export default function Categories({ initialCreateOpen = false }) {
           list.map((cat) => <CategoryCard key={cat.id} category={cat} />)
         )}
       </div>
+
+      <ImportBookmarksModal
+        isOpen={showImportBookmarks}
+        onClose={() => setShowImportBookmarks(false)}
+        userId={userId}
+        existingCategories={list}
+        onImported={async () => {
+          invalidateCategories();
+          await ensureCategories(true);
+        }}
+      />
 
       <QuickCaptureModal
         isOpen={showQuickCapture}
