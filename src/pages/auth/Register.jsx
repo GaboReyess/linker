@@ -139,7 +139,7 @@ export default function Register() {
           className="text-center mb-4"
           style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}
         >
-          Empieza a organizar y compartir mis enlaces
+          Empieza a organizar y compartir tus enlaces
         </p>
 
         <form onSubmit={handleRegister}>

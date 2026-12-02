@@ -289,7 +289,7 @@ export default function EditLinker() {
 
           <div className="app-card p-4 mb-4 w-100">
             <h5 className="mb-3">Agregar más links</h5>
-            <small className="form-text text-muted d-block mb-3">Selecciona links de mis categorías.</small>
+            <small className="form-text text-muted d-block mb-3">Selecciona links de tus categorías.</small>
             {categories.length === 0 ? (
               <p className="text-muted">No tienes categorías con links aún.</p>
             ) : (
@@ -338,7 +338,7 @@ export default function EditLinker() {
 
         <LinkerRightPanel
           panelTitle="Links del Linker"
-          emptyText="No hay links. Agrega algunos de mis categorías o crea nuevos."
+          emptyText="No hay links. Agrega algunos de tus categorías o crea nuevos."
           submitLabel="Guardar Cambios"
           saving={saving}
           error={error}
