@@ -6,7 +6,6 @@ import Profile from './pages/auth/Profile';
 import ForgotPassword from './pages/auth/ForgotPassword';
 import ResetPassword from './pages/auth/ResetPassword'; 
 
-import Dashboard from './pages/Dashboard';
 //Categorias
 import Categories from './pages/category/Categories';
 import CreateCategory from './pages/category/CreateCategory';
@@ -66,7 +65,7 @@ function AppContent({ session }) {
           <Route path="/resetpassword" element={<ResetPassword />} />
 
           {/* Rutas de la aplicación */}
-          <Route path="/" element={session ? <Dashboard /> : <Navigate to="/login" />} />
+          <Route path="/" element={<Navigate to={session ? "/categories" : "/login"} replace />} />
 
           {/* Categorias */}
           <Route path="/categories" element={session ? <Categories /> : <Navigate to="/login" />} />
@@ -84,7 +83,7 @@ function AppContent({ session }) {
           <Route path="/linkers/create" element={session ? <CreateLinker /> : <Navigate to="/login" />} />
           <Route path="/linkers/:id/edit" element={session ? <EditLinker /> : <Navigate to="/login" />} />
 
-          <Route path="*" element={<Navigate to="/" />} />
+          <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Box>
     </>
