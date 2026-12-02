@@ -776,3 +776,61 @@ body.dark .save-links-modal-footer {
     overflow-y: auto;
   }
 }
+
+
+/* ===== PREVIEW EN VIVO EN EDITOR DE LINKERS ===== */
+
+.linker-preview-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: #0f0f13;
+  padding: 20px 16px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.linker-preview-frame::before {
+  content: "";
+  position: absolute;
+  top: -70px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 280px;
+  height: 280px;
+  background: var(--theme-color);
+  filter: blur(110px);
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.linker-preview-status-bar {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: center;
+  margin-bottom: 14px;
+}
+
+.linker-preview-content {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.linker-preview-title {
+  font-size: 1.45rem;
+  font-weight: 800;
+  margin-bottom: 6px;
+  color: #ffffff;
+}
+
+.linker-preview-empty {
+  text-align: center;
+  padding: 24px 12px;
+  border-radius: 12px;
+  border: 1px dashed rgba(255, 255, 255, 0.2);
+  color: rgba(255, 255, 255, 0.65);
+  font-size: 0.875rem;
+}

@@ -8,7 +8,7 @@ import PageHeader from "../../components/ui/PageHeader";
 import QuickLinkInput from "../../components/linkers/QuickLinkInput";
 import DynamicCategoriesSelector from "../../components/linkers/DynamicCategoriesSelector";
 import RichBlockBuilder from "../../components/linkers/RichBlockBuilder";
-import SortableBlocksList from "../../components/linkers/SortableBlocksList";
+import LinkerRightPanel from "../../components/linkers/LinkerRightPanel";
 import LinkerAccessSettings, {
   localDatetimeToIso,
   validateAccessSettings,
@@ -384,31 +384,27 @@ export default function CreateLinker() {
           <RichBlockBuilder onAdd={addRichBlock} />
         </div>
 
-        <div className="col-md-6 linker-editor-sticky-col">
-          <div className="app-card p-4 mb-4 w-100">
-            <h5 className="mb-3">
-              Links seleccionados
-              <span className="badge bg-primary ms-2">{selectedItems.length}</span>
-            </h5>
-            {selectedItems.length === 0 ? (
-              <p className="text-muted">Selecciona links de mis categorías o agrega nuevos.</p>
-            ) : (
-              <SortableBlocksList
-                items={selectedItems}
-                onReorder={setSelectedItems}
-                onMove={moveItem}
-                onRemove={removeItem}
-                onToggleFeatured={toggleFeaturedBlock}
-              />
-            )}
-          </div>
-
-          {error && <div className="alert alert-danger">{error}</div>}
-
-          <button className="btn btn-primary w-100 py-2 fw-bold" onClick={handleSave} disabled={saving}>
-            {saving ? "Guardando..." : "Crear Linker"}
-          </button>
-        </div>
+        <LinkerRightPanel
+          panelTitle="Links seleccionados"
+          emptyText="Selecciona links de mis categorías o agrega nuevos."
+          submitLabel="Crear Linker"
+          saving={saving}
+          error={error}
+          onSave={handleSave}
+          selectedItems={selectedItems}
+          onReorder={setSelectedItems}
+          onMove={moveItem}
+          onRemove={removeItem}
+          onToggleFeatured={toggleFeaturedBlock}
+          title={title}
+          description={description}
+          themeColor={themeColor}
+          categories={categories}
+          dynamicCategoryIds={dynamicCategoryIds}
+          isProtected={isProtected}
+          startsAt={startsAt}
+          expiresAt={expiresAt}
+        />
       </div>
 
       {showSaveModal && (
