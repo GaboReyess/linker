@@ -5,6 +5,7 @@ import DashboardIcon from "@mui/icons-material/Dashboard";
 import LogoutIcon from "@mui/icons-material/Logout";
 import DatasetLinkedIcon from "@mui/icons-material/DatasetLinked";
 import ShareIcon from "@mui/icons-material/Share";
+import SearchIcon from "@mui/icons-material/Search";
 import MenuIcon from "@mui/icons-material/Menu";
 import { useTheme } from "../context/ThemeProvider";
 import { useProfile } from "../context/profileContext";
@@ -93,6 +94,20 @@ export default function Sidebar() {
             className={`app-sidebar-item ${isActive("/shared-linkers") ? "is-active" : ""}`}
           >
             <ShareIcon fontSize="small" />
+          </button>
+        </Tooltip>
+
+        <Tooltip title="Buscar (Ctrl + K)" placement="right">
+          <button
+            type="button"
+            onClick={() => {
+              window.dispatchEvent(new CustomEvent("linker:open-search"));
+              if (isMobile) setMobileOpen(false);
+            }}
+            aria-label="Buscar"
+            className="app-sidebar-item"
+          >
+            <SearchIcon fontSize="small" />
           </button>
         </Tooltip>
       </Box>
