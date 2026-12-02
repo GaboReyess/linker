@@ -9,6 +9,10 @@ import QuickLinkInput from "../../components/linkers/QuickLinkInput";
 import DynamicCategoriesSelector from "../../components/linkers/DynamicCategoriesSelector";
 import RichBlockBuilder from "../../components/linkers/RichBlockBuilder";
 import SortableBlocksList from "../../components/linkers/SortableBlocksList";
+import LinkerAccessSettings, {
+  localDatetimeToIso,
+  validateAccessSettings,
+} from "../../components/linkers/LinkerAccessSettings";
 
 function generateSlug(title) {
   return title
@@ -40,12 +44,15 @@ export default function CreateLinker() {
   const [description, setDescription] = useState("");
   const [themeColor, setThemeColor] = useState("#4F46E5");
 
+  const [isProtected, setIsProtected] = useState(false);
+  const [pin, setPin] = useState("");
+  const [startsAt, setStartsAt] = useState("");
+  const [expiresAt, setExpiresAt] = useState("");
+
   const [categories, setCategories] = useState([]);
   const [expandedCat, setExpandedCat] = useState(null);
   const [selectedItems, setSelectedItems] = useState([]);
   const [dynamicCategoryIds, setDynamicCategoryIds] = useState([]);
-
-
 
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -155,7 +162,22 @@ export default function CreateLinker() {
   const handleSave = async () => {
     if (!title.trim()) { setError("El título es obligatorio."); return; }
     if (!slug.trim()) { setError("El slug es obligatorio."); return; }
-    if (selectedItems.length === 0 && dynamicCategoryIds.length === 0) { setError("Agrega al menos un link o vincula una categoría dinámica."); return; }
+    if (selectedItems.length === 0 && dynamicCategoryIds.length === 0) {
+      setError("Agrega al menos un link o vincula una categoría dinámica.");
+      return;
+    }
+
+    const accessError = validateAccessSettings({
+      isProtected,
+      wasProtected: false,
+      pin,
+      startsAt,
+      expiresAt,
+    });
+    if (accessError) {
+      setError(accessError);
+      return;
+    }
 
     setSaving(true);
     setError(null);
@@ -165,7 +187,16 @@ export default function CreateLinker() {
 
     const { data: linker, error: linkerError } = await supabase
       .from("linkers")
-      .insert({ user_id: user.id, title, slug, description, theme_color: themeColor })
+      .insert({
+        user_id: user.id,
+        title,
+        slug,
+        description,
+        theme_color: themeColor,
+        is_protected: isProtected,
+        starts_at: localDatetimeToIso(startsAt),
+        expires_at: localDatetimeToIso(expiresAt),
+      })
       .select()
       .single();
 
@@ -173,8 +204,22 @@ export default function CreateLinker() {
       if (linkerError.code === "23505") setError("Ya existe un Linker con ese slug. Elige otro.");
       else setError("Error al crear el Linker: " + linkerError.message);
       invalidateLinkers();
-    setSaving(false);
+      setSaving(false);
       return;
+    }
+
+    if (isProtected && pin.trim()) {
+      const { error: pinError } = await supabase.rpc("set_linker_pin", {
+        p_linker_id: linker.id,
+        p_pin: pin.trim(),
+      });
+      if (pinError) {
+        setError("Error al guardar el PIN de protección: " + pinError.message);
+        await supabase.from("linkers").delete().eq("id", linker.id);
+        invalidateLinkers();
+        setSaving(false);
+        return;
+      }
     }
 
     const itemsToInsert = selectedItems.map((item, index) => ({
@@ -277,6 +322,18 @@ export default function CreateLinker() {
               </div>
             </div>
           </div>
+
+          <LinkerAccessSettings
+            isProtected={isProtected}
+            wasProtected={false}
+            pin={pin}
+            startsAt={startsAt}
+            expiresAt={expiresAt}
+            onChangeProtected={setIsProtected}
+            onChangePin={setPin}
+            onChangeStartsAt={setStartsAt}
+            onChangeExpiresAt={setExpiresAt}
+          />
 
           <div className="app-card p-4 mb-4 w-100">
             <h5 className="mb-3">Mis Links</h5>

@@ -9,6 +9,11 @@ import QuickLinkInput from "../../components/linkers/QuickLinkInput";
 import DynamicCategoriesSelector from "../../components/linkers/DynamicCategoriesSelector";
 import RichBlockBuilder from "../../components/linkers/RichBlockBuilder";
 import SortableBlocksList from "../../components/linkers/SortableBlocksList";
+import LinkerAccessSettings, {
+  localDatetimeToIso,
+  toLocalDatetimeInput,
+  validateAccessSettings,
+} from "../../components/linkers/LinkerAccessSettings";
 
 export default function EditLinker() {
   const { id } = useParams();
@@ -20,12 +25,16 @@ export default function EditLinker() {
   const [description, setDescription] = useState("");
   const [themeColor, setThemeColor] = useState("#4F46E5");
 
+  const [isProtected, setIsProtected] = useState(false);
+  const [wasProtected, setWasProtected] = useState(false);
+  const [pin, setPin] = useState("");
+  const [startsAt, setStartsAt] = useState("");
+  const [expiresAt, setExpiresAt] = useState("");
+
   const [categories, setCategories] = useState([]);
   const [expandedCat, setExpandedCat] = useState(null);
   const [selectedItems, setSelectedItems] = useState([]);
   const [dynamicCategoryIds, setDynamicCategoryIds] = useState([]);
-
-
 
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -53,6 +62,10 @@ export default function EditLinker() {
     setSlug(linkerData.slug);
     setDescription(linkerData.description || "");
     setThemeColor(linkerData.theme_color || "#4F46E5");
+    setIsProtected(Boolean(linkerData.is_protected));
+    setWasProtected(Boolean(linkerData.is_protected));
+    setStartsAt(toLocalDatetimeInput(linkerData.starts_at));
+    setExpiresAt(toLocalDatetimeInput(linkerData.expires_at));
 
     const { data: itemsData } = await supabase
       .from("linker_items").select("*").eq("linker_id", id).order("position", { ascending: true });
@@ -139,20 +152,57 @@ export default function EditLinker() {
   const handleSave = async () => {
     if (!title.trim()) { setError("El título es obligatorio."); return; }
     if (!slug.trim()) { setError("El slug es obligatorio."); return; }
-    if (selectedItems.length === 0 && dynamicCategoryIds.length === 0) { setError("Agrega al menos un link o vincula una categoría dinámica."); return; }
+    if (selectedItems.length === 0 && dynamicCategoryIds.length === 0) {
+      setError("Agrega al menos un link o vincula una categoría dinámica.");
+      return;
+    }
+
+    const accessError = validateAccessSettings({
+      isProtected,
+      wasProtected,
+      pin,
+      startsAt,
+      expiresAt,
+    });
+    if (accessError) {
+      setError(accessError);
+      return;
+    }
 
     setSaving(true);
     setError(null);
 
     const { error: linkerError } = await supabase
-      .from("linkers").update({ title, slug, description, theme_color: themeColor }).eq("id", id);
+      .from("linkers")
+      .update({
+        title,
+        slug,
+        description,
+        theme_color: themeColor,
+        is_protected: isProtected,
+        starts_at: localDatetimeToIso(startsAt),
+        expires_at: localDatetimeToIso(expiresAt),
+      })
+      .eq("id", id);
 
     if (linkerError) {
       if (linkerError.code === "23505") setError("Ya existe un Linker con ese slug. Elige otro.");
       else setError("Error al actualizar: " + linkerError.message);
       invalidateLinkers();
-    setSaving(false);
+      setSaving(false);
       return;
+    }
+
+    if ((wasProtected && !isProtected) || (isProtected && pin.trim().length > 0)) {
+      const { error: pinError } = await supabase.rpc("set_linker_pin", {
+        p_linker_id: id,
+        p_pin: isProtected ? pin.trim() : "",
+      });
+      if (pinError) {
+        setError("Error al actualizar el PIN de acceso: " + pinError.message);
+        setSaving(false);
+        return;
+      }
     }
 
     await supabase.from("linker_items").delete().eq("linker_id", id);
@@ -224,6 +274,18 @@ export default function EditLinker() {
               </div>
             </div>
           </div>
+
+          <LinkerAccessSettings
+            isProtected={isProtected}
+            wasProtected={wasProtected}
+            pin={pin}
+            startsAt={startsAt}
+            expiresAt={expiresAt}
+            onChangeProtected={setIsProtected}
+            onChangePin={setPin}
+            onChangeStartsAt={setStartsAt}
+            onChangeExpiresAt={setExpiresAt}
+          />
 
           <div className="app-card p-4 mb-4 w-100">
             <h5 className="mb-3">Agregar más links</h5>
