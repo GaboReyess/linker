@@ -93,7 +93,7 @@ export default function Login() {
           className="text-center mb-4"
           style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}
         >
-          Accede a mis categorías y Linkers
+          Accede a tus categorías y Linkers
         </p>
 
         <form onSubmit={handleLogin}>

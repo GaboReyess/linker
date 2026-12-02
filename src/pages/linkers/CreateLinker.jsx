@@ -337,7 +337,7 @@ export default function CreateLinker() {
 
           <div className="app-card p-4 mb-4 w-100">
             <h5 className="mb-3">Mis Links</h5>
-            <small className="form-text text-muted d-block mb-3">Selecciona links de mis categorías para agregarlos al Linker.</small>
+            <small className="form-text text-muted d-block mb-3">Selecciona links de tus categorías para agregarlos al Linker.</small>
             {categories.length === 0 ? (
               <p className="text-muted">No tienes categorías con links aún.</p>
             ) : (
@@ -378,7 +378,7 @@ export default function CreateLinker() {
 
           <QuickLinkInput
             onAdd={addQuickLink}
-            subtitle="Este link solo se guardará en el Linker, no en mis categorías."
+            subtitle="Este link solo se guardará en el Linker, no en tus categorías."
           />
 
           <RichBlockBuilder onAdd={addRichBlock} />
@@ -386,7 +386,7 @@ export default function CreateLinker() {
 
         <LinkerRightPanel
           panelTitle="Links seleccionados"
-          emptyText="Selecciona links de mis categorías o agrega nuevos."
+          emptyText="Selecciona links de tus categorías o agrega nuevos."
           submitLabel="Crear Linker"
           saving={saving}
           error={error}
@@ -412,7 +412,7 @@ export default function CreateLinker() {
           <div className="save-links-modal">
             <div className="save-links-modal-header">
               <h4>Linker creado</h4>
-              <p>Se agregaron links nuevos. ¿Guardar también en mis categorías?</p>
+              <p>Se agregaron links nuevos. ¿Guardar también en tus categorías?</p>
             </div>
             <div className="save-links-modal-body">
               {newLinksToSave.map((link, index) => (
