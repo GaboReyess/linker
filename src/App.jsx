@@ -22,9 +22,11 @@ import SharedLinkers from './pages/linkers/SharedLinkers';
 import CreateLinker from './pages/linkers/CreateLinker';
 import EditLinker from './pages/linkers/EditLinker';
 import ViewLinker from './pages/linkers/ViewLinker';
+import QuickSave from './pages/tools/QuickSave';
 
 //Navegacion
 import Sidebar from './components/Sidebar';
+import CommandPalette from './components/tools/CommandPalette';
 import { useEffect, useState } from 'react';
 import { supabase } from './services/supabaseClient';
 import { Box } from '@mui/material';
@@ -34,12 +36,13 @@ import { DataProvider } from './context/DataProvider';
 function AppContent({ session }) {
   const location = useLocation();
   const isPublicView = location.pathname.startsWith('/l/');
-  const isAuthPage = ['/login', '/register', '/forgotpassword', '/resetpassword'].includes(location.pathname);
+  const isAuthPage = ['/login', '/register', '/forgotpassword', '/resetpassword', '/quick-save'].includes(location.pathname);
   const showSidebar = Boolean(session && !isPublicView && !isAuthPage);
 
   return (
     <>
       {showSidebar && <Sidebar />}
+      {showSidebar && <CommandPalette />}
 
       <Box
         sx={{
@@ -56,6 +59,7 @@ function AppContent({ session }) {
         <Routes>
           {/* Vista pública de linkers (sin auth, sin sidebar) */}
           <Route path="/l/:slug" element={<ViewLinker />} />
+          <Route path="/quick-save" element={<QuickSave session={session} />} />
 
           {/* Rutas de autenticacion */}
           <Route path="/login" element={!session ? <Login /> : <Navigate to="/categories" replace />} />
