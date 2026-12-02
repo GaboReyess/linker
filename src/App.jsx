@@ -19,6 +19,7 @@ import LinksfromCategory from './pages/category/LinksfromCategory';
 
 //Linkers
 import Linkers from './pages/linkers/Linkers';
+import SharedLinkers from './pages/linkers/SharedLinkers';
 import CreateLinker from './pages/linkers/CreateLinker';
 import EditLinker from './pages/linkers/EditLinker';
 import ViewLinker from './pages/linkers/ViewLinker';
@@ -79,6 +80,7 @@ function AppContent({ session }) {
           
           {/* Linkers */}
           <Route path="/linkers" element={session ? <Linkers /> : <Navigate to="/login" />} />
+          <Route path="/shared-linkers" element={session ? <SharedLinkers /> : <Navigate to="/login" />} />
           <Route path="/linkers/create" element={session ? <CreateLinker /> : <Navigate to="/login" />} />
           <Route path="/linkers/:id/edit" element={session ? <EditLinker /> : <Navigate to="/login" />} />
 

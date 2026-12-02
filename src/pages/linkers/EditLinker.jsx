@@ -5,15 +5,16 @@ import { useAppData } from "../../context/dataContext";
 import "../../utils/linkers.css";
 import PageContainer from "../../components/ui/PageContainer";
 import PageHeader from "../../components/ui/PageHeader";
-
-function getFaviconUrl(url) {
-  try {
-    const parsed = new URL(url);
-    return `https://www.google.com/s2/favicons?domain=${parsed.hostname}&sz=64`;
-  } catch {
-    return null;
-  }
-}
+import QuickLinkInput from "../../components/linkers/QuickLinkInput";
+import DynamicCategoriesSelector from "../../components/linkers/DynamicCategoriesSelector";
+import CategoryLinksSelector from "../../components/linkers/CategoryLinksSelector";
+import RichBlockBuilder from "../../components/linkers/RichBlockBuilder";
+import LinkerRightPanel from "../../components/linkers/LinkerRightPanel";
+import LinkerAccessSettings, {
+  localDatetimeToIso,
+  toLocalDatetimeInput,
+  validateAccessSettings,
+} from "../../components/linkers/LinkerAccessSettings";
 
 export default function EditLinker() {
   const { id } = useParams();
@@ -25,11 +26,16 @@ export default function EditLinker() {
   const [description, setDescription] = useState("");
   const [themeColor, setThemeColor] = useState("#4F46E5");
 
+  const [isProtected, setIsProtected] = useState(false);
+  const [wasProtected, setWasProtected] = useState(false);
+  const [pin, setPin] = useState("");
+  const [startsAt, setStartsAt] = useState("");
+  const [expiresAt, setExpiresAt] = useState("");
+
   const [categories, setCategories] = useState([]);
   const [expandedCat, setExpandedCat] = useState(null);
   const [selectedItems, setSelectedItems] = useState([]);
-
-  const [newLink, setNewLink] = useState({ name: "", url: "", category_name: "" });
+  const [dynamicCategoryIds, setDynamicCategoryIds] = useState([]);
 
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
@@ -57,6 +63,10 @@ export default function EditLinker() {
     setSlug(linkerData.slug);
     setDescription(linkerData.description || "");
     setThemeColor(linkerData.theme_color || "#4F46E5");
+    setIsProtected(Boolean(linkerData.is_protected));
+    setWasProtected(Boolean(linkerData.is_protected));
+    setStartsAt(toLocalDatetimeInput(linkerData.starts_at));
+    setExpiresAt(toLocalDatetimeInput(linkerData.expires_at));
 
     const { data: itemsData } = await supabase
       .from("linker_items").select("*").eq("linker_id", id).order("position", { ascending: true });
@@ -65,8 +75,18 @@ export default function EditLinker() {
       setSelectedItems(itemsData.map((item) => ({
         tempId: `existing-item-${item.id}`, dbId: item.id,
         name: item.name, url: item.url, description: item.description || "",
-        category_name: item.category_name || "", isNew: false,
+        category_name: item.category_name || "", favicon_url: item.favicon_url || "", og_image_url: item.og_image_url || "",
+        block_type: item.block_type || "link_button", metadata: item.metadata || {}, isNew: false,
       })));
+    }
+
+    const { data: dynLinks } = await supabase
+      .from("linker_category_links")
+      .select("category_id, sort_order")
+      .eq("linker_id", id)
+      .order("sort_order", { ascending: true });
+    if (dynLinks) {
+      setDynamicCategoryIds(dynLinks.map((d) => d.category_id));
     }
 
     const { data: cats } = await supabase.from("categories").select("*").eq("user_id", user.id);
@@ -93,18 +113,31 @@ export default function EditLinker() {
       setSelectedItems((prev) => [...prev, {
         tempId: `add-${Date.now()}-${link.id}`, originalId: link.id,
         name: link.name, url: linkUrl, description: link.description || "",
-        category_name: categoryName, isNew: true,
+        category_name: categoryName, favicon_url: link.favicon_url || "", og_image_url: link.og_image_url || "", isNew: true,
       }]);
     }
   };
 
-  const addNewLink = () => {
-    if (!newLink.name.trim() || !newLink.url.trim()) return;
+  const addRichBlock = (blockData) => {
+    setSelectedItems((prev) => [...prev, { tempId: `block-${Date.now()}`, ...blockData, isNew: true }]);
+  };
+
+  const toggleFeaturedBlock = (tempId) => {
+    setSelectedItems((prev) =>
+      prev.map((item) => {
+        if (item.tempId !== tempId) return item;
+        const current = item.block_type || "link_button";
+        return { ...item, block_type: current === "featured_card" ? "link_button" : "featured_card" };
+      })
+    );
+  };
+
+  const addQuickLink = (linkData) => {
     setSelectedItems((prev) => [...prev, {
-      tempId: `new-${Date.now()}`, name: newLink.name, url: newLink.url,
-      description: "", category_name: newLink.category_name, isNew: true,
+      tempId: `new-${Date.now()}`, name: linkData.name, url: linkData.url,
+      description: linkData.description || "", category_name: linkData.category_name || "",
+      favicon_url: linkData.favicon_url || "", og_image_url: linkData.og_image_url || "", isNew: true,
     }]);
-    setNewLink({ name: "", url: "", category_name: "" });
   };
 
   const removeItem = (tempId) => setSelectedItems((prev) => prev.filter((item) => item.tempId !== tempId));
@@ -120,20 +153,57 @@ export default function EditLinker() {
   const handleSave = async () => {
     if (!title.trim()) { setError("El título es obligatorio."); return; }
     if (!slug.trim()) { setError("El slug es obligatorio."); return; }
-    if (selectedItems.length === 0) { setError("Agrega al menos un link al Linker."); return; }
+    if (selectedItems.length === 0 && dynamicCategoryIds.length === 0) {
+      setError("Agrega al menos un link o vincula una categoría dinámica.");
+      return;
+    }
+
+    const accessError = validateAccessSettings({
+      isProtected,
+      wasProtected,
+      pin,
+      startsAt,
+      expiresAt,
+    });
+    if (accessError) {
+      setError(accessError);
+      return;
+    }
 
     setSaving(true);
     setError(null);
 
     const { error: linkerError } = await supabase
-      .from("linkers").update({ title, slug, description, theme_color: themeColor }).eq("id", id);
+      .from("linkers")
+      .update({
+        title,
+        slug,
+        description,
+        theme_color: themeColor,
+        is_protected: isProtected,
+        starts_at: localDatetimeToIso(startsAt),
+        expires_at: localDatetimeToIso(expiresAt),
+      })
+      .eq("id", id);
 
     if (linkerError) {
       if (linkerError.code === "23505") setError("Ya existe un Linker con ese slug. Elige otro.");
       else setError("Error al actualizar: " + linkerError.message);
       invalidateLinkers();
-    setSaving(false);
+      setSaving(false);
       return;
+    }
+
+    if ((wasProtected && !isProtected) || (isProtected && pin.trim().length > 0)) {
+      const { error: pinError } = await supabase.rpc("set_linker_pin", {
+        p_linker_id: id,
+        p_pin: isProtected ? pin.trim() : "",
+      });
+      if (pinError) {
+        setError("Error al actualizar el PIN de acceso: " + pinError.message);
+        setSaving(false);
+        return;
+      }
     }
 
     await supabase.from("linker_items").delete().eq("linker_id", id);
@@ -141,10 +211,24 @@ export default function EditLinker() {
     const itemsToInsert = selectedItems.map((item, index) => ({
       linker_id: id, name: item.name, url: item.url,
       description: item.description, position: index, category_name: item.category_name,
+      favicon_url: item.favicon_url || null, og_image_url: item.og_image_url || null,
+      block_type: item.block_type || "link_button", metadata: item.metadata || {},
     }));
 
-    const { error: itemsError } = await supabase.from("linker_items").insert(itemsToInsert);
-    if (itemsError) { setError("Error al guardar los links: " + itemsError.message); setSaving(false); return; }
+    if (itemsToInsert.length > 0) {
+      const { error: itemsError } = await supabase.from("linker_items").insert(itemsToInsert);
+      if (itemsError) { setError("Error al guardar los links: " + itemsError.message); setSaving(false); return; }
+    }
+
+    await supabase.from("linker_category_links").delete().eq("linker_id", id);
+    if (dynamicCategoryIds.length > 0) {
+      const dynamicRows = dynamicCategoryIds.map((catId, idx) => ({
+        linker_id: id, category_id: catId, sync_mode: "dynamic", sort_order: idx,
+      }));
+      const { error: dynError } = await supabase.from("linker_category_links").insert(dynamicRows);
+      if (dynError) { setError("Error al guardar categorías dinámicas: " + dynError.message); setSaving(false); return; }
+    }
+    invalidateLinkers();
 
     navigate("/linkers");
   };
@@ -192,96 +276,66 @@ export default function EditLinker() {
             </div>
           </div>
 
-          <div className="app-card p-4 mb-4 w-100">
-            <h5 className="mb-3">Agregar más links</h5>
-            <small className="form-text text-muted d-block mb-3">Selecciona links de mis categorías.</small>
-            {categories.length === 0 ? (
-              <p className="text-muted">No tienes categorías con links aún.</p>
-            ) : (
-              categories.map((cat) => (
-                <div key={cat.id} className="mb-2">
-                  <button
-                    className={`btn btn-sm w-100 text-start d-flex justify-content-between align-items-center ${expandedCat === cat.id ? "btn-primary" : "btn-outline-secondary"}`}
-                    onClick={() => setExpandedCat(expandedCat === cat.id ? null : cat.id)}
-                    style={expandedCat !== cat.id ? { borderLeftColor: cat.color, borderLeftWidth: 4 } : {}}
-                  >
-                    <span>{cat.name}</span>
-                    <span className="badge bg-secondary">{cat.links.length}</span>
-                  </button>
-                  {expandedCat === cat.id && (
-                    <div className="linker-links-dropdown">
-                      {cat.links.length === 0 ? (
-                        <p className="text-muted small p-2 mb-0">Sin links</p>
-                      ) : (
-                        cat.links.map((link) => (
-                          <div key={link.id} className={`linker-link-option ${isLinkInSelected(link.link, link.name) ? "selected" : ""}`} onClick={() => toggleLink(link, cat.name)}>
-                            <input type="checkbox" checked={isLinkInSelected(link.link, link.name)} onChange={() => {}} className="form-check-input me-2" />
-                            <span className="text-truncate">{link.name}</span>
-                          </div>
-                        ))
-                      )}
-                    </div>
-                  )}
-                </div>
-              ))
-            )}
-          </div>
+          <LinkerAccessSettings
+            isProtected={isProtected}
+            wasProtected={wasProtected}
+            pin={pin}
+            startsAt={startsAt}
+            expiresAt={expiresAt}
+            onChangeProtected={setIsProtected}
+            onChangePin={setPin}
+            onChangeStartsAt={setStartsAt}
+            onChangeExpiresAt={setExpiresAt}
+          />
 
-          <div className="app-card p-4 mb-4 w-100">
-            <h5 className="mb-3">Agregar link nuevo</h5>
-            <small className="form-text text-muted d-block mb-3">Este link solo se guardará en el Linker.</small>
-            <div className="mb-2">
-              <input type="text" className="form-control form-control-sm" placeholder="Nombre del link" value={newLink.name} onChange={(e) => setNewLink({ ...newLink, name: e.target.value })} />
-            </div>
-            <div className="mb-2">
-              <input type="url" className="form-control form-control-sm" placeholder="https://..." value={newLink.url} onChange={(e) => setNewLink({ ...newLink, url: e.target.value })} />
-            </div>
-            <div className="mb-2">
-              <input type="text" className="form-control form-control-sm" placeholder="Categoría (opcional)" value={newLink.category_name} onChange={(e) => setNewLink({ ...newLink, category_name: e.target.value })} />
-            </div>
-            <button className="btn btn-sm btn-outline-primary w-100" onClick={addNewLink} disabled={!newLink.name.trim() || !newLink.url.trim()}>
-              + Agregar al Linker
-            </button>
-          </div>
+          <CategoryLinksSelector
+            title="Agregar más links"
+            subtitle="Selecciona links de tus categorías."
+            categories={categories}
+            loading={loading}
+            expandedCat={expandedCat}
+            onToggleExpand={setExpandedCat}
+            dynamicCategoryIds={dynamicCategoryIds}
+            isLinkSelected={(link) => isLinkInSelected(link.link, link.name)}
+            onToggleLink={toggleLink}
+          />
+
+          <DynamicCategoriesSelector
+            categories={categories}
+            linkedCategoryIds={dynamicCategoryIds}
+            loading={loading}
+            onChange={setDynamicCategoryIds}
+          />
+
+          <QuickLinkInput
+            onAdd={addQuickLink}
+            subtitle="Este link solo se guardará en el Linker."
+          />
+
+          <RichBlockBuilder onAdd={addRichBlock} />
         </div>
 
-        <div className="col-md-6">
-          <div className="app-card p-4 mb-4 w-100">
-            <h5 className="mb-3">
-              Links del Linker
-              <span className="badge bg-primary ms-2">{selectedItems.length}</span>
-            </h5>
-            {selectedItems.length === 0 ? (
-              <p className="text-muted">No hay links. Agrega algunos de mis categorías o crea nuevos.</p>
-            ) : (
-              <div className="linker-selected-list">
-                {selectedItems.map((item, index) => (
-                  <div key={item.tempId} className="linker-selected-item">
-                    <div className="d-flex align-items-center gap-2 flex-grow-1 overflow-hidden">
-                      <span className="linker-position-badge">{index + 1}</span>
-                      {getFaviconUrl(item.url) && <img src={getFaviconUrl(item.url)} alt="" width="20" height="20" style={{ borderRadius: 4 }} />}
-                      <div className="overflow-hidden">
-                        <div className="fw-semibold text-truncate">{item.name}</div>
-                        {item.category_name && <small className="text-muted">{item.category_name}</small>}
-                      </div>
-                    </div>
-                    <div className="d-flex gap-1">
-                      <button className="btn btn-sm btn-outline-secondary" onClick={() => moveItem(index, -1)} disabled={index === 0}>↑</button>
-                      <button className="btn btn-sm btn-outline-secondary" onClick={() => moveItem(index, 1)} disabled={index === selectedItems.length - 1}>↓</button>
-                      <button className="btn btn-sm btn-outline-danger" onClick={() => removeItem(item.tempId)}>×</button>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            )}
-          </div>
-
-          {error && <div className="alert alert-danger">{error}</div>}
-
-          <button className="btn btn-primary w-100 py-2 fw-bold" onClick={handleSave} disabled={saving}>
-            {saving ? "Guardando..." : "Guardar Cambios"}
-          </button>
-        </div>
+        <LinkerRightPanel
+          panelTitle="Links del Linker"
+          emptyText="No hay links. Agrega algunos de tus categorías o crea nuevos."
+          submitLabel="Guardar Cambios"
+          saving={saving}
+          error={error}
+          onSave={handleSave}
+          selectedItems={selectedItems}
+          onReorder={setSelectedItems}
+          onMove={moveItem}
+          onRemove={removeItem}
+          onToggleFeatured={toggleFeaturedBlock}
+          title={title}
+          description={description}
+          themeColor={themeColor}
+          categories={categories}
+          dynamicCategoryIds={dynamicCategoryIds}
+          isProtected={isProtected}
+          startsAt={startsAt}
+          expiresAt={expiresAt}
+        />
       </div>
     </PageContainer>
   );
