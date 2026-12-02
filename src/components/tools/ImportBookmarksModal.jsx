@@ -4,6 +4,7 @@ import AppModal from "../ui/AppModal";
 import { supabase } from "../../services/supabaseClient";
 import { getFallbackFavicon } from "../../services/metadataService";
 import { parseBookmarksHtml } from "../../utils/bookmarksParser";
+import { isLocalDev } from "../../utils/env";
 
 export default function ImportBookmarksModal({
   isOpen,
@@ -219,22 +220,26 @@ export default function ImportBookmarksModal({
               />
             </label>
 
-            <button
-              type="button"
-              className="btn btn-sm btn-outline-secondary"
-              onClick={handleLoadSample}
-            >
-              Cargar ejemplo de prueba
-            </button>
+            {isLocalDev() && (
+              <>
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-secondary"
+                  onClick={handleLoadSample}
+                >
+                  Cargar ejemplo de prueba
+                </button>
 
-            <a
-              href="/downloads/bookmarks-ejemplo.html"
-              download="bookmarks-ejemplo.html"
-              className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
-            >
-              <Download size={14} />
-              <span>Descargar ejemplo</span>
-            </a>
+                <a
+                  href="/downloads/bookmarks-ejemplo.html"
+                  download="bookmarks-ejemplo.html"
+                  className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+                >
+                  <Download size={14} />
+                  <span>Descargar ejemplo</span>
+                </a>
+              </>
+            )}
           </div>
 
           {fileName && (
