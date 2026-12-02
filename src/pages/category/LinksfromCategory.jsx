@@ -325,6 +325,9 @@ const renderCompactView = () => (
            <span className="fw-semibold text-truncate link-text" style={{ maxWidth: "100%" }}>
     {link.name}
   </span>
+  <div className="mt-1">
+    <LinkHealthBadge result={healthResults[link.link]} />
+  </div>
 </a>
 {hoveredLink === link.id && (
   <div className="compact-actions animate-fade-in">
@@ -339,6 +342,19 @@ const renderCompactView = () => (
 //Acciones de edición y eliminación en vista compacta
 const renderActionsCompact = (linkId) => (
   <div className="d-flex gap-2 justify-content-center mt-2">
+    <button
+      className="icon-btn"
+      title="Código QR"
+      aria-label="Código QR"
+      onClick={(e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        const found = links.find((l) => l.id === linkId);
+        if (found) setQrLink(found);
+      }}
+    >
+      <QrCode size={14} />
+    </button>
     <button
       className="icon-btn edit-btn"
       title="Editar"
