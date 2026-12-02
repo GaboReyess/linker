@@ -4,8 +4,16 @@
   "version": "1.0.0",
   "description": "Guarda la pestaña activa en tus categorías o Linkers con un clic.",
   "permissions": ["activeTab"],
+  "icons": {
+    "48": "icons/icon-light.png",
+    "128": "icons/icon-light.png"
+  },
   "action": {
     "default_popup": "popup.html",
-    "default_title": "Guardar en Linker"
+    "default_title": "Guardar en Linker",
+    "default_icon": {
+      "48": "icons/icon-light.png",
+      "128": "icons/icon-light.png"
+    }
   }
 }
