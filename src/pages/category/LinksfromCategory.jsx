@@ -13,7 +13,9 @@ import {
 import "../../utils/linksfromcategory.css";
 import CreateLinkModal from "../../components/category/CreateLinkModal";
 import QrShareModal from "../../components/ui/QrShareModal";
-import { QrCode } from "lucide-react";
+import { Activity, QrCode } from "lucide-react";
+import LinkHealthBadge from "../../components/ui/LinkHealthBadge";
+import { checkLinksHealth } from "../../services/healthCheckService";
 
 function getFaviconUrl(link) {
   try {
@@ -34,6 +36,8 @@ export default function LinksfromCategory() {
   const [hoveredLink, setHoveredLink] = useState(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [qrLink, setQrLink] = useState(null);
+  const [healthResults, setHealthResults] = useState({});
+  const [checkingHealth, setCheckingHealth] = useState(false);
  const [view, setView] = useState(
     localStorage.getItem('preferredView') || 'cards'
   );
@@ -80,6 +84,19 @@ export default function LinksfromCategory() {
     }
   }, [category]);
 //Eliminación de enlaces
+  const handleCheckHealth = async () => {
+    if (links.length === 0 || checkingHealth) return;
+    setCheckingHealth(true);
+    try {
+      const results = await checkLinksHealth(links.map((l) => l.link));
+      setHealthResults(results);
+    } catch (err) {
+      alert(err?.message || "No se pudo verificar el estado de los enlaces.");
+    } finally {
+      setCheckingHealth(false);
+    }
+  };
+
   const handleDelete = async (linkId) => {
     const confirmDelete = window.confirm(
       "¿Seguro que deseas eliminar este enlace?"
@@ -135,6 +152,7 @@ export default function LinksfromCategory() {
                     {link.description}
                   </p>
                 )}
+                <div className="mt-1"><LinkHealthBadge result={healthResults[link.link]} /></div>
               </div>
             </a>
             {hoveredLink === link.id && renderActionsCard(link.id)}
@@ -225,6 +243,7 @@ export default function LinksfromCategory() {
               >
                 {link.description || ""}
               </span>
+              <LinkHealthBadge result={healthResults[link.link]} />
             </div>
           </a>
           {hoveredLink === link.id && renderActionsList(link.id)}
@@ -371,6 +390,16 @@ const renderActionsCompact = (linkId) => (
               <Link to="/categories" className="btn btn-outline-secondary me-2">
                 Volver
               </Link>
+              <button
+                type="button"
+                className="btn btn-outline-secondary d-inline-flex align-items-center gap-1"
+                onClick={handleCheckHealth}
+                disabled={checkingHealth || links.length === 0}
+                title="Verificar si los enlaces responden correctamente"
+              >
+                <Activity size={15} />
+                <span>{checkingHealth ? "Verificando..." : "Verificar enlaces"}</span>
+              </button>
               <button
                 type="button"
                 className="btn btn-outline-dark"
