@@ -3,6 +3,7 @@ import { supabase } from "../../services/supabaseClient";
 import { useAppData } from "../../context/dataContext";
 import CategoryCard from "../../components/CategoryCard";
 import CreateCategoryModal from "../../components/category/CreateCategoryModal";
+import QuickCaptureModal from "../../components/tools/QuickCaptureModal";
 import PageContainer from "../../components/ui/PageContainer";
 import PageHeader from "../../components/ui/PageHeader";
 
@@ -10,6 +11,7 @@ export default function Categories({ initialCreateOpen = false }) {
   const { categories, loadingCategories, ensureCategories, addCategory } = useAppData();
   const [userId, setUserId] = useState(null);
   const [showCreateModal, setShowCreateModal] = useState(initialCreateOpen);
+  const [showQuickCapture, setShowQuickCapture] = useState(false);
 
   useEffect(() => {
     document.title = "Linker | Mis Categorías";
@@ -27,14 +29,23 @@ export default function Categories({ initialCreateOpen = false }) {
       <PageHeader
         title="Mis Categorías"
         action={
-          <button
-            type="button"
-            className="btn btn-outline-dark"
-            id="add-info"
-            onClick={() => setShowCreateModal(true)}
-          >
-            Crear Categoría
-          </button>
+          <>
+            <button
+              type="button"
+              className="btn btn-outline-secondary"
+              onClick={() => setShowQuickCapture(true)}
+            >
+              Captura rápida
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline-dark"
+              id="add-info"
+              onClick={() => setShowCreateModal(true)}
+            >
+              Crear Categoría
+            </button>
+          </>
         }
       />
 
@@ -64,6 +75,11 @@ export default function Categories({ initialCreateOpen = false }) {
           list.map((cat) => <CategoryCard key={cat.id} category={cat} />)
         )}
       </div>
+
+      <QuickCaptureModal
+        isOpen={showQuickCapture}
+        onClose={() => setShowQuickCapture(false)}
+      />
 
       <CreateCategoryModal
         isOpen={showCreateModal}

@@ -1,10 +1,11 @@
 import { useState, useEffect } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 
 import { supabase } from "../../services/supabaseClient";
 import { useTheme } from "../../context/ThemeProvider";
 import AppCard from "../../components/ui/AppCard";
 import ThemeToggle from "../../components/ui/ThemeToggle";
+import { getSafeRedirectPath } from "../../utils/quickCapture";
 
 function mapLoginError(message = "") {
   const normalized = message.toLowerCase();
@@ -30,6 +31,8 @@ export default function Login() {
   const [loading, setLoading] = useState(false);
   const { theme } = useTheme();
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const redirectPath = getSafeRedirectPath(searchParams.get("redirect"));
 
   useEffect(() => {
     document.title = "Linker | Iniciar sesión";
@@ -53,7 +56,7 @@ export default function Login() {
       return;
     }
 
-    navigate("/categories", { replace: true });
+    navigate(redirectPath, { replace: true });
     setLoading(false);
   };
 
