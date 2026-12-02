@@ -29,14 +29,18 @@ export default function QuickCaptureModal({ isOpen, onClose }) {
       title="Captura rápida"
       maxWidth={540}
     >
-      <div className="d-flex flex-column gap-4">
+      <div className="d-flex flex-column gap-3">
+        <p className="small mb-1">
+          La <strong>Captura rápida</strong> te permite guardar cualquier página web en tus categorías o Linkers con un solo clic. Elige cualquiera de estas <strong>2 formas de usarla</strong>:
+        </p>
+
         <div>
           <div className="d-flex align-items-center gap-2 mb-2">
             <Bookmark size={16} />
-            <h6 className="mb-0 fw-bold">1. Bookmarklet de 1 clic</h6>
+            <h6 className="mb-0 fw-bold">Opción A: Bookmarklet de 1 clic</h6>
           </div>
           <p className="small text-muted mb-2">
-            Arrastra este botón a tu barra de marcadores. Al hacer clic desde cualquier sitio web, abrirá Linker con la URL y título listos para guardar.
+            Sin instalar nada: arrastra este botón a tu barra de marcadores. Al pulsarlo en cualquier sitio web, abrirá Linker con la URL y título listos para guardar.
           </p>
           <div className="d-flex flex-wrap align-items-center gap-2">
             <a
@@ -59,15 +63,15 @@ export default function QuickCaptureModal({ isOpen, onClose }) {
           </div>
         </div>
 
-        <hr className="my-0" />
+        <hr className="my-1" />
 
         <div>
           <div className="d-flex align-items-center gap-2 mb-2">
             <Puzzle size={16} />
-            <h6 className="mb-0 fw-bold">2. Extensión Web (Chrome / Brave / Edge)</h6>
+            <h6 className="mb-0 fw-bold">Opción B: Extensión Web (Chrome / Brave / Edge)</h6>
           </div>
           <p className="small text-muted mb-2">
-            Descarga el paquete de la extensión e instálalo en segundos sin necesidad de tienda:
+            Descarga la extensión oficial de Linker e instálala en segundos en tu navegador:
           </p>
           <a
             href="/downloads/linker-extension.zip"
