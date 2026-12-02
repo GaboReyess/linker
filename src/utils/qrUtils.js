@@ -1,5 +1,7 @@
 import QRCode from "qrcode";
 
+let cachedBrandIconDataUrl = null;
+
 function escapeXml(str = "") {
   return String(str)
     .replace(/&/g, "&amp;")
@@ -20,9 +22,39 @@ export function sanitizeFileName(name = "linker-qr") {
   );
 }
 
+async function getBrandIconDataUrl() {
+  if (cachedBrandIconDataUrl) return cachedBrandIconDataUrl;
+  if (typeof window === "undefined" || typeof fetch !== "function") return null;
+
+  try {
+    const res = await fetch("/icons/Linker-icon-light.png");
+    if (!res.ok) return null;
+    const blob = await res.blob();
+    const dataUrl = await new Promise((resolve) => {
+      const reader = new FileReader();
+      reader.onloadend = () => resolve(typeof reader.result === "string" ? reader.result : null);
+      reader.onerror = () => resolve(null);
+      reader.readAsDataURL(blob);
+    });
+    if (dataUrl) cachedBrandIconDataUrl = dataUrl;
+    return dataUrl;
+  } catch {
+    return null;
+  }
+}
+
+function loadImage(src) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => resolve(img);
+    img.onerror = reject;
+    img.src = src;
+  });
+}
+
 /**
  * Generates an SVG string for a QR code, optionally wrapped in a clean frame
- * with a label and Linker branding badge.
+ * with a label and the official Linker icon.
  */
 export async function generateQrSvg(
   url,
@@ -50,30 +82,34 @@ export async function generateQrSvg(
 
   const padding = 24;
   const hasLabel = Boolean(label?.trim());
-  const footerHeight = hasLabel ? 64 : 36;
+  const footerHeight = hasLabel ? 68 : 40;
   const totalWidth = size + padding * 2;
   const totalHeight = size + padding * 2 + footerHeight;
   const innerMatch = rawSvg.match(/<svg[^>]*>([\s\S]*?)<\/svg>/i);
+  const viewBoxMatch = rawSvg.match(/viewBox="([^"]+)"/i);
+  const innerViewBox = viewBoxMatch ? viewBoxMatch[1] : `0 0 ${size} ${size}`;
   const innerContent = innerMatch ? innerMatch[1] : "";
   const safeLabel = escapeXml((label || "").trim().slice(0, 36));
-  const brandY = hasLabel ? size + padding + 48 : size + padding + 22;
-  const brandX = totalWidth / 2;
+  const brandY = hasLabel ? size + padding + 50 : size + padding + 24;
+  const centerX = totalWidth / 2;
+  const iconDataUrl = await getBrandIconDataUrl();
+
+  const brandBlock = iconDataUrl
+    ? `<image href="${iconDataUrl}" x="${centerX - 36}" y="${brandY - 15}" width="18" height="18" />
+  <text x="${centerX - 12}" y="${brandY - 1}" text-anchor="start" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="${fgColor}" opacity="0.8">Linker</text>`
+    : `<text x="${centerX}" y="${brandY - 1}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="700" fill="${fgColor}" opacity="0.8">Linker</text>`;
 
   return `<svg xmlns="http://www.w3.org/2000/svg" width="${totalWidth}" height="${totalHeight}" viewBox="0 0 ${totalWidth} ${totalHeight}">
   <rect x="2" y="2" width="${totalWidth - 4}" height="${totalHeight - 4}" rx="20" fill="${bgColor}" stroke="${fgColor}" stroke-width="3" />
   <g transform="translate(${padding}, ${padding})">
-    <svg width="${size}" height="${size}" viewBox="0 0 ${size} ${size}">${innerContent}</svg>
+    <svg width="${size}" height="${size}" viewBox="${innerViewBox}">${innerContent}</svg>
   </g>
   ${
     safeLabel
-      ? `<text x="${totalWidth / 2}" y="${size + padding + 22}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="${fgColor}">${safeLabel}</text>`
+      ? `<text x="${centerX}" y="${size + padding + 22}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="700" fill="${fgColor}">${safeLabel}</text>`
       : ""
   }
-  <g transform="translate(${brandX - 30}, ${brandY - 11})" fill="none" stroke="${fgColor}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" opacity="0.72">
-    <path d="M7 10.5L5 12.5a2.8 2.8 0 0 1-4-4l2-2a2.8 2.8 0 0 1 4 0" />
-    <path d="M7 5.5L9 3.5a2.8 2.8 0 0 1 4 4l-2 2a2.8 2.8 0 0 1-4 0" />
-  </g>
-  <text x="${brandX + 10}" y="${brandY}" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="12" font-weight="700" fill="${fgColor}" opacity="0.72">Linker</text>
+  ${brandBlock}
 </svg>`;
 }
 
@@ -106,7 +142,7 @@ export async function generateQrPngDataUrl(
 
   const padding = 72;
   const hasLabel = Boolean(label?.trim());
-  const footerHeight = hasLabel ? 190 : 100;
+  const footerHeight = hasLabel ? 200 : 110;
   const totalWidth = size + padding * 2;
   const totalHeight = size + padding * 2 + footerHeight;
 
@@ -131,23 +167,27 @@ export async function generateQrPngDataUrl(
     ctx.fillText(label.trim().slice(0, 36), totalWidth / 2, size + padding + 64);
   }
 
-  const brandY = hasLabel ? size + padding + 142 : size + padding + 64;
-  ctx.save();
-  ctx.globalAlpha = 0.75;
-  ctx.strokeStyle = fgColor;
-  ctx.lineWidth = 6;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.arc(totalWidth / 2 - 74, brandY - 12, 13, 0.25 * Math.PI, 1.35 * Math.PI);
-  ctx.stroke();
-  ctx.beginPath();
-  ctx.arc(totalWidth / 2 - 58, brandY - 22, 13, 1.25 * Math.PI, 0.35 * Math.PI);
-  ctx.stroke();
+  const brandY = hasLabel ? size + padding + 148 : size + padding + 70;
+  const iconDataUrl = await getBrandIconDataUrl();
+  if (iconDataUrl) {
+    try {
+      const iconImg = await loadImage(iconDataUrl);
+      ctx.drawImage(iconImg, totalWidth / 2 - 92, brandY - 42, 52, 52);
+    } catch {
+      // ignore if image fails to decode
+    }
+  }
 
+  ctx.save();
+  ctx.globalAlpha = 0.82;
   ctx.fillStyle = fgColor;
-  ctx.font = "bold 36px system-ui, -apple-system, sans-serif";
-  ctx.textAlign = "left";
-  ctx.fillText("Linker", totalWidth / 2 - 34, brandY);
+  ctx.font = "bold 38px system-ui, -apple-system, sans-serif";
+  ctx.textAlign = iconDataUrl ? "left" : "center";
+  ctx.fillText(
+    "Linker",
+    iconDataUrl ? totalWidth / 2 - 26 : totalWidth / 2,
+    brandY - 4
+  );
   ctx.restore();
 
   return outCanvas.toDataURL("image/png");
