@@ -65,4 +65,40 @@ describe("CategoryLinksSelector", () => {
     fireEvent.click(designBtn);
     expect(onToggleExpand).toHaveBeenCalledWith(2);
   });
+
+  it("shows search input and Ver más when there are more than 6 categories", () => {
+    const manyCategories = Array.from({ length: 8 }, (_, idx) => ({
+      id: idx + 1,
+      name: `Categoría ${idx + 1}`,
+      color: "#4F46E5",
+      links: [],
+    }));
+
+    render(
+      <CategoryLinksSelector
+        categories={manyCategories}
+        loading={false}
+        expandedCat={null}
+        onToggleExpand={vi.fn()}
+        isLinkSelected={() => false}
+        onToggleLink={vi.fn()}
+      />
+    );
+
+    expect(screen.getByLabelText("Buscar en Mis Links")).toBeInTheDocument();
+    expect(screen.getByText("Categoría 6")).toBeInTheDocument();
+    expect(screen.queryByText("Categoría 7")).not.toBeInTheDocument();
+
+    fireEvent.click(
+      screen.getByRole("button", { name: /Ver más \(2 restantes\)/i })
+    );
+    expect(screen.getByText("Categoría 7")).toBeInTheDocument();
+    expect(screen.getByText("Categoría 8")).toBeInTheDocument();
+
+    fireEvent.change(screen.getByLabelText("Buscar en Mis Links"), {
+      target: { value: "Categoría 8" },
+    });
+    expect(screen.getByText("Categoría 8")).toBeInTheDocument();
+    expect(screen.queryByText("Categoría 1")).not.toBeInTheDocument();
+  });
 });

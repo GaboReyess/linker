@@ -1,6 +1,11 @@
+import { useMemo, useState } from "react";
+import { Search, X } from "lucide-react";
+
+const INITIAL_CATEGORIES_LIMIT = 6;
+
 /**
  * Selector de categorías sincronizadas en modo Dinámico para un Linker.
- * Permite vincular categorías completas y ordenar su prioridad de aparición.
+ * Permite vincular categorías completas, buscar (> 5 categorías) y ver más.
  */
 export default function DynamicCategoriesSelector({
   categories = [],
@@ -8,6 +13,25 @@ export default function DynamicCategoriesSelector({
   loading = false,
   onChange,
 }) {
+  const [searchQuery, setSearchQuery] = useState("");
+  const [showAll, setShowAll] = useState(false);
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+
+  const filteredCategories = useMemo(() => {
+    if (!normalizedQuery) return categories;
+    return categories.filter((cat) =>
+      cat.name.toLowerCase().includes(normalizedQuery)
+    );
+  }, [categories, normalizedQuery]);
+
+  const visibleCategories =
+    normalizedQuery || showAll
+      ? filteredCategories
+      : filteredCategories.slice(0, INITIAL_CATEGORIES_LIMIT);
+
+  const remainingCount = filteredCategories.length - visibleCategories.length;
+
   const toggleCategory = (catId) => {
     if (linkedCategoryIds.includes(catId)) {
       onChange(linkedCategoryIds.filter((id) => id !== catId));
@@ -40,6 +64,32 @@ export default function DynamicCategoriesSelector({
         Vincula categorías completas. Si agregas, editas o eliminas links en ellas, el Linker se actualizará automáticamente.
       </small>
 
+      {!loading && categories.length > 5 && (
+        <div className="input-group input-group-sm mb-3">
+          <span className="input-group-text">
+            <Search size={14} aria-hidden="true" />
+          </span>
+          <input
+            type="text"
+            className="form-control"
+            placeholder="Buscar categoría..."
+            aria-label="Buscar en Categorías Dinámicas"
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+          />
+          {searchQuery && (
+            <button
+              type="button"
+              className="btn btn-outline-secondary"
+              aria-label="Limpiar búsqueda dinámica"
+              onClick={() => setSearchQuery("")}
+            >
+              <X size={14} />
+            </button>
+          )}
+        </div>
+      )}
+
       {loading ? (
         <div className="d-flex align-items-center gap-2 text-muted small py-2">
           <span
@@ -51,39 +101,58 @@ export default function DynamicCategoriesSelector({
         </div>
       ) : categories.length === 0 ? (
         <p className="text-muted small mb-0">No tienes categorías creadas aún.</p>
+      ) : filteredCategories.length === 0 ? (
+        <p className="text-muted small mb-0">
+          No se encontraron categorías para "{searchQuery}".
+        </p>
       ) : (
-        <div className="d-flex flex-column gap-2">
-          {categories.map((cat) => {
-            const isLinked = linkedCategoryIds.includes(cat.id);
-            return (
-              <label
-                key={cat.id}
-                className={`linker-link-option d-flex justify-content-between align-items-center ${isLinked ? "selected" : ""}`}
-                style={{ cursor: "pointer" }}
+        <>
+          <div className="d-flex flex-column gap-2">
+            {visibleCategories.map((cat) => {
+              const isLinked = linkedCategoryIds.includes(cat.id);
+              return (
+                <label
+                  key={cat.id}
+                  className={`linker-link-option d-flex justify-content-between align-items-center ${isLinked ? "selected" : ""}`}
+                  style={{ cursor: "pointer" }}
+                >
+                  <div className="d-flex align-items-center gap-2 overflow-hidden">
+                    <input
+                      type="checkbox"
+                      className="form-check-input mt-0"
+                      checked={isLinked}
+                      onChange={() => toggleCategory(cat.id)}
+                    />
+                    <span
+                      style={{
+                        width: 10,
+                        height: 10,
+                        borderRadius: "50%",
+                        backgroundColor: cat.color || "#4F46E5",
+                        flexShrink: 0,
+                      }}
+                    />
+                    <span className="text-truncate">{cat.name}</span>
+                  </div>
+                  <span className="badge bg-secondary">{cat.links?.length || 0}</span>
+                </label>
+              );
+            })}
+          </div>
+
+          {!normalizedQuery &&
+            filteredCategories.length > INITIAL_CATEGORIES_LIMIT && (
+              <button
+                type="button"
+                className="btn btn-sm btn-outline-secondary w-100 mt-2"
+                onClick={() => setShowAll((prev) => !prev)}
               >
-                <div className="d-flex align-items-center gap-2 overflow-hidden">
-                  <input
-                    type="checkbox"
-                    className="form-check-input mt-0"
-                    checked={isLinked}
-                    onChange={() => toggleCategory(cat.id)}
-                  />
-                  <span
-                    style={{
-                      width: 10,
-                      height: 10,
-                      borderRadius: "50%",
-                      backgroundColor: cat.color || "#4F46E5",
-                      flexShrink: 0,
-                    }}
-                  />
-                  <span className="text-truncate">{cat.name}</span>
-                </div>
-                <span className="badge bg-secondary">{cat.links?.length || 0}</span>
-              </label>
-            );
-          })}
-        </div>
+                {showAll
+                  ? "Ver menos"
+                  : `Ver más (${remainingCount} restantes)`}
+              </button>
+            )}
+        </>
       )}
 
       {linkedCategories.length > 1 && (
