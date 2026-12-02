@@ -7,7 +7,7 @@ const INITIAL_LINKS_LIMIT = 8;
 /**
  * Selector de links individuales agrupados por categoría para Crear/Editar Linker.
  * Deshabilita las categorías que ya están marcadas como Dinámicas,
- * incluye buscador (> 5 categorías) y botón "Ver más".
+ * incluye buscador (> 5 categorías) y botón "Ver más" respetando la paginación.
  */
 export default function CategoryLinksSelector({
   title = "Mis Links",
@@ -27,7 +27,9 @@ export default function CategoryLinksSelector({
   const normalizedQuery = searchQuery.trim().toLowerCase();
 
   const filteredCategories = useMemo(() => {
-    if (!normalizedQuery) return categories;
+    if (!normalizedQuery) {
+      return categories.map((cat) => ({ ...cat, matchedByLink: false }));
+    }
 
     return categories
       .map((cat) => {
@@ -37,17 +39,24 @@ export default function CategoryLinksSelector({
             l.name?.toLowerCase().includes(normalizedQuery) ||
             l.link?.toLowerCase().includes(normalizedQuery)
         );
-        if (catMatches) return cat;
-        if (matchingLinks.length > 0) return { ...cat, links: matchingLinks };
+        if (matchingLinks.length > 0 && !catMatches) {
+          return { ...cat, links: matchingLinks, matchedByLink: true };
+        }
+        if (catMatches) {
+          return {
+            ...cat,
+            links: matchingLinks.length > 0 ? matchingLinks : cat.links || [],
+            matchedByLink: false,
+          };
+        }
         return null;
       })
       .filter(Boolean);
   }, [categories, normalizedQuery]);
 
-  const visibleCategories =
-    normalizedQuery || showAllCategories
-      ? filteredCategories
-      : filteredCategories.slice(0, INITIAL_CATEGORIES_LIMIT);
+  const visibleCategories = showAllCategories
+    ? filteredCategories
+    : filteredCategories.slice(0, INITIAL_CATEGORIES_LIMIT);
 
   const remainingCategories =
     filteredCategories.length - visibleCategories.length;
@@ -68,14 +77,20 @@ export default function CategoryLinksSelector({
             placeholder="Buscar categoría o link..."
             aria-label="Buscar en Mis Links"
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
+            onChange={(e) => {
+              setSearchQuery(e.target.value);
+              setShowAllCategories(false);
+            }}
           />
           {searchQuery && (
             <button
               type="button"
               className="btn btn-outline-secondary"
               aria-label="Limpiar búsqueda"
-              onClick={() => setSearchQuery("")}
+              onClick={() => {
+                setSearchQuery("");
+                setShowAllCategories(false);
+              }}
             >
               <X size={14} />
             </button>
@@ -103,11 +118,9 @@ export default function CategoryLinksSelector({
           {visibleCategories.map((cat) => {
             const isDynamic = dynamicCategoryIds.includes(cat.id);
             const isExpanded =
-              !isDynamic &&
-              (Boolean(normalizedQuery) || expandedCat === cat.id);
+              !isDynamic && (cat.matchedByLink || expandedCat === cat.id);
             const catLinks = cat.links || [];
-            const showAllCatLinks =
-              Boolean(normalizedQuery) || Boolean(expandedAllLinksByCat[cat.id]);
+            const showAllCatLinks = Boolean(expandedAllLinksByCat[cat.id]);
             const visibleLinks = showAllCatLinks
               ? catLinks
               : catLinks.slice(0, INITIAL_LINKS_LIMIT);
@@ -179,23 +192,22 @@ export default function CategoryLinksSelector({
                             </div>
                           );
                         })}
-                        {!normalizedQuery &&
-                          catLinks.length > INITIAL_LINKS_LIMIT && (
-                            <button
-                              type="button"
-                              className="btn btn-link btn-sm w-100 text-decoration-none py-1"
-                              onClick={() =>
-                                setExpandedAllLinksByCat((prev) => ({
-                                  ...prev,
-                                  [cat.id]: !prev[cat.id],
-                                }))
-                              }
-                            >
-                              {showAllCatLinks
-                                ? "Ver menos links"
-                                : `Ver más (${remainingLinks} restantes)`}
-                            </button>
-                          )}
+                        {catLinks.length > INITIAL_LINKS_LIMIT && (
+                          <button
+                            type="button"
+                            className="btn btn-link btn-sm w-100 text-decoration-none py-1"
+                            onClick={() =>
+                              setExpandedAllLinksByCat((prev) => ({
+                                ...prev,
+                                [cat.id]: !prev[cat.id],
+                              }))
+                            }
+                          >
+                            {showAllCatLinks
+                              ? "Ver menos links"
+                              : `Ver más (${remainingLinks} restantes)`}
+                          </button>
+                        )}
                       </>
                     )}
                   </div>
@@ -204,18 +216,17 @@ export default function CategoryLinksSelector({
             );
           })}
 
-          {!normalizedQuery &&
-            filteredCategories.length > INITIAL_CATEGORIES_LIMIT && (
-              <button
-                type="button"
-                className="btn btn-sm btn-outline-secondary w-100 mt-1"
-                onClick={() => setShowAllCategories((prev) => !prev)}
-              >
-                {showAllCategories
-                  ? "Ver menos"
-                  : `Ver más (${remainingCategories} restantes)`}
-              </button>
-            )}
+          {filteredCategories.length > INITIAL_CATEGORIES_LIMIT && (
+            <button
+              type="button"
+              className="btn btn-sm btn-outline-secondary w-100 mt-1"
+              onClick={() => setShowAllCategories((prev) => !prev)}
+            >
+              {showAllCategories
+                ? "Ver menos"
+                : `Ver más (${remainingCategories} restantes)`}
+            </button>
+          )}
         </>
       )}
     </div>
