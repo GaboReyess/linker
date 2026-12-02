@@ -834,3 +834,24 @@ body.dark .save-links-modal-footer {
   color: rgba(255, 255, 255, 0.65);
   font-size: 0.875rem;
 }
+
+
+/* ===== CATEGORÍAS DINÁMICAS EN PANEL DERECHO ===== */
+
+.linker-dynamic-panel {
+  border-top: 1px solid var(--border-subtle);
+  padding-top: 12px;
+}
+
+.linker-dynamic-group {
+  padding: 10px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--border-subtle);
+  background: var(--bg-page);
+}
+
+.linker-dynamic-links-list {
+  padding-left: 18px;
+  font-size: 0.84rem;
+  opacity: 0.85;
+}
