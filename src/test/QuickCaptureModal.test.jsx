@@ -11,5 +11,10 @@ describe("QuickCaptureModal", () => {
 
     expect(href).toMatch(/^javascript:\(function\(\)/);
     expect(href).not.toContain("React has blocked");
+
+    const zipLink = screen.getByRole("link", {
+      name: /Descargar extensión \(\.zip\)/i,
+    });
+    expect(zipLink).toHaveAttribute("href", "/downloads/linker-extension.zip");
   });
 });
