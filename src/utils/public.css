@@ -16,6 +16,7 @@
     transparent 70%
   );
   overflow-x: hidden;
+  overflow-x: clip;
 }
 
 body.dark .landing-page,
@@ -163,9 +164,13 @@ body.dark .legal-page {
 .landing-hero {
   display: grid;
   grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
-  gap: 48px;
+  gap: clamp(28px, 4vw, 48px);
   align-items: center;
   padding: 36px 0 64px;
+}
+
+.landing-hero-copy {
+  min-width: 0;
 }
 
 .landing-eyebrow {
@@ -184,6 +189,7 @@ body.dark .legal-page {
   border-radius: 999px;
   background-color: #0d9488;
   box-shadow: 0 0 0 3px rgba(13, 148, 136, 0.18);
+  flex-shrink: 0;
 }
 
 body.dark .landing-eyebrow-dot {
@@ -254,10 +260,13 @@ body.dark .landing-assurance svg {
 .landing-preview-wrap {
   display: flex;
   justify-content: center;
+  width: 100%;
+  min-width: 0;
 }
 
 .landing-preview-shell {
   width: 100%;
+  min-width: 0;
   max-width: 440px;
   background-color: var(--bg-surface);
   border: 1px solid var(--border-strong);
@@ -336,6 +345,7 @@ body.dark .landing-preview-shell {
   font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
   font-size: 0.74rem;
   color: #a1a1aa;
+  min-width: 0;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -580,6 +590,7 @@ body.dark .landing-step-num {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 12px;
   margin-bottom: 16px;
 }
@@ -591,6 +602,7 @@ body.dark .landing-step-num {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
   background-color: var(--accent-soft);
   color: var(--accent-primary);
 }
@@ -666,20 +678,32 @@ body.dark .landing-feature-icon {
 /* Responsive Breakpoints */
 @media (max-width: 920px) {
   .landing-hero {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
     gap: 36px;
     padding: 20px 0 48px;
   }
 
-  .landing-workflow-grid {
-    grid-template-columns: 1fr;
-    gap: 14px;
+  .landing-hero-copy {
+    width: 100%;
+    max-width: 580px;
+  }
+
+  .landing-preview-shell {
+    max-width: 580px;
   }
 
   .landing-bottom-cta {
     flex-direction: column;
     align-items: flex-start;
     padding: 28px 24px;
+  }
+}
+
+@media (max-width: 768px) {
+  .landing-workflow-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
   }
 }
 
@@ -693,7 +717,7 @@ body.dark .landing-feature-icon {
   }
 
   .landing-features-grid {
-    grid-template-columns: 1fr;
+    grid-template-columns: minmax(0, 1fr);
     gap: 14px;
   }
 
@@ -701,6 +725,7 @@ body.dark .landing-feature-icon {
   .landing-features {
     padding: 36px 0;
   }
+
 }
 
 @media (max-width: 520px) {
@@ -715,6 +740,10 @@ body.dark .landing-feature-icon {
   .landing-cta-group .landing-btn,
   .landing-bottom-cta-actions .landing-btn {
     width: 100%;
+  }
+
+  .landing-bottom-cta {
+    padding: 22px 18px;
   }
 
   .landing-bottom-cta-actions {
@@ -732,6 +761,40 @@ body.dark .landing-feature-icon {
   .landing-preview-footer {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+}
+
+@media (max-width: 420px) {
+  .landing-nav {
+    padding: 12px 14px;
+    gap: 10px;
+  }
+
+  .landing-nav-actions .landing-btn {
+    padding: 0 12px;
+    font-size: 0.85rem;
+  }
+
+  .landing-main {
+    padding: 10px 14px 44px;
+  }
+
+  .landing-preview-tab {
+    font-size: 0.75rem;
+    padding: 6px 4px;
+    line-height: 1.2;
+  }
+
+  .landing-preview-featured,
+  .landing-preview-link {
+    padding: 10px 11px;
+    font-size: 0.8rem;
+  }
+
+  .landing-workflow-step,
+  .landing-feature-card {
+    padding: 20px 18px;
   }
 }
 
@@ -853,4 +916,27 @@ body.dark .landing-feature-icon {
   outline: 2px solid var(--accent-primary);
   outline-offset: 2px;
   border-radius: 6px;
+}
+
+@media (max-width: 680px) {
+  .public-footer-inner {
+    padding: 16px;
+  }
+}
+
+@media (max-width: 520px) {
+  .public-footer-inner {
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .public-footer-links {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, auto));
+    justify-content: center;
+    justify-items: center;
+    gap: 0 24px;
+    width: 100%;
+  }
 }
