@@ -41,7 +41,7 @@ export default function QuickLinkInput({ onAdd, subtitle }) {
   }, [url]);
 
   const handleAdd = () => {
-    if (!name.trim() || !url.trim()) return;
+    if (!name.trim() || !isValidHttpUrl(url.trim())) return;
     onAdd({
       name: name.trim(),
       url: url.trim(),

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { fetchLinkMetadata, isValidHttpUrl } from "../../services/metadataService";
+import { fetchLinkMetadata, getSafeHref, isValidHttpUrl } from "../../services/metadataService";
 
 const BLOCK_TYPES = [
   { value: "section_header", label: "Encabezado de sección" },
@@ -91,10 +91,12 @@ export default function RichBlockBuilder({
         raw.startsWith("mailto:") || raw.startsWith("tel:") || raw.startsWith("http")
           ? raw
           : `${actionScheme}${raw}`;
+      const safeActionUrl = getSafeHref(finalUrl, { allowContactSchemes: true });
+      if (!safeActionUrl) return;
       onAdd({
         block_type: "action_button",
         name: name.trim(),
-        url: finalUrl,
+        url: safeActionUrl,
         description: description.trim(),
         category_name: "",
         metadata: { action_scheme: actionScheme },
@@ -104,7 +106,7 @@ export default function RichBlockBuilder({
     }
 
     if (blockType === "featured_card") {
-      if (!name.trim() || !url.trim()) return;
+      if (!name.trim() || !isValidHttpUrl(url.trim())) return;
       onAdd({
         block_type: "featured_card",
         name: name.trim(),

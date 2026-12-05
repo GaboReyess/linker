@@ -63,6 +63,11 @@ export default function CreateLink() {
       return;
     }
 
+    if (!isValidHttpUrl(form.link.trim())) {
+      setError("Ingresa una URL válida que comience con http:// o https://.");
+      return;
+    }
+
     const payload = {
       name: form.name.trim(),
       link: form.link.trim(),

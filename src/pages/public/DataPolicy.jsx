@@ -1,22 +1,42 @@
 import { useEffect } from "react";
-import { Link } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { ArrowLeft } from "lucide-react";
 import ThemeToggle from "../../components/ui/ThemeToggle";
 import PublicFooter from "../../components/ui/PublicFooter";
 import "../../utils/public.css";
 
 export default function PrivacyPolicy() {
+  const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
+  const fromRegister = searchParams.get("from") === "register";
+
   useEffect(() => {
     document.title = "Linker | Política de Privacidad";
   }, []);
 
+  const handleBack = () => {
+    if (fromRegister) {
+      navigate("/register");
+      return;
+    }
+    if (window.history.state?.idx > 0) {
+      navigate(-1);
+      return;
+    }
+    navigate("/");
+  };
+
   return (
     <div className="legal-page">
       <header className="landing-nav">
-        <Link to="/" className="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
-          <ArrowLeft size={15} />
-          <span>Volver al inicio</span>
-        </Link>
+        <button
+          type="button"
+          onClick={handleBack}
+          className="landing-btn landing-btn-secondary"
+        >
+          <ArrowLeft size={16} aria-hidden="true" />
+          <span>{fromRegister ? "Volver al registro" : "Volver al inicio"}</span>
+        </button>
         <ThemeToggle placement="left" />
       </header>
 

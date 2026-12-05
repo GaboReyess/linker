@@ -25,10 +25,13 @@ export default function PublicFooter({ compact = false }) {
             }}
           />
           <span>Linker</span>
-          <span className="public-footer-year">· © {year}</span>
+          <span className="public-footer-year">© {year}</span>
         </Link>
 
-        <nav className="public-footer-links" aria-label="Enlaces legales y generales">
+        <nav
+          className="public-footer-links"
+          aria-label="Enlaces legales y generales"
+        >
           <Link to="/terms">Términos de uso</Link>
           <Link to="/privacy">Privacidad</Link>
           <Link to="/login">Iniciar sesión</Link>

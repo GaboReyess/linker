@@ -152,10 +152,15 @@ export default function CommandPalette() {
   const handleOpenItem = (item) => {
     if (!item) return;
     setIsOpen(false);
-    if (item.type === "link") {
-      window.open(item.url, "_blank", "noopener,noreferrer");
-    } else if (item.type === "linker") {
-      window.open(item.url, "_blank", "noopener,noreferrer");
+    if (item.type === "link" || item.type === "linker") {
+      try {
+        const parsed = new URL(item.url, window.location.origin);
+        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+          window.open(parsed.href, "_blank", "noopener,noreferrer");
+        }
+      } catch {
+        // ignore invalid URL
+      }
     } else if (item.route) {
       navigate(item.route);
     }

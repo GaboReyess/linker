@@ -7,6 +7,7 @@ import AppCard from "../../components/ui/AppCard";
 import PublicFooter from "../../components/ui/PublicFooter";
 import "../../utils/public.css";
 import ThemeToggle from "../../components/ui/ThemeToggle";
+import TurnstileWidget from "../../components/ui/TurnstileWidget";
 import { getSafeRedirectPath } from "../../utils/quickCapture";
 
 function mapLoginError(message = "") {
@@ -16,6 +17,9 @@ function mapLoginError(message = "") {
   }
   if (normalized.includes("email not confirmed")) {
     return "Debes confirmar tu correo electrónico antes de iniciar sesión.";
+  }
+  if (normalized.includes("captcha")) {
+    return "Verifica la validación de seguridad e intenta nuevamente.";
   }
   if (normalized.includes("too many requests") || normalized.includes("rate limit")) {
     return "Demasiados intentos. Espera unos minutos e intenta nuevamente.";
@@ -29,12 +33,15 @@ function mapLoginError(message = "") {
 export default function Login() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(false);
   const { theme } = useTheme();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const redirectPath = getSafeRedirectPath(searchParams.get("redirect"));
+  const turnstileEnabled = Boolean(import.meta.env.VITE_TURNSTILE_SITE_KEY);
 
   useEffect(() => {
     document.title = "Linker | Iniciar sesión";
@@ -44,16 +51,29 @@ export default function Login() {
     e.preventDefault();
     if (loading) return;
 
+    const trimmedEmail = email.trim();
+    if (!trimmedEmail || !password) {
+      setError("Ingresa tu correo electrónico y contraseña.");
+      return;
+    }
+
+    if (turnstileEnabled && !turnstileToken) {
+      setError("Completa la verificación de seguridad antes de continuar.");
+      return;
+    }
+
     setLoading(true);
     setError(null);
 
     const { error: authError } = await supabase.auth.signInWithPassword({
-      email: email.trim(),
+      email: trimmedEmail,
       password,
+      ...(turnstileToken ? { options: { captchaToken: turnstileToken } } : {}),
     });
 
     if (authError) {
       setError(mapLoginError(authError.message));
+      setTurnstileReset((n) => n + 1);
       setLoading(false);
       return;
     }
@@ -64,7 +84,7 @@ export default function Login() {
 
   return (
     <div
-      className="d-flex flex-column justify-content-center align-items-center px-3"
+      className="d-flex flex-column justify-content-center align-items-center px-3 py-4"
       style={{ minHeight: "calc(100vh - 32px)" }}
     >
       <AppCard
@@ -88,12 +108,16 @@ export default function Login() {
           />
         </div>
 
-        <h2
+        <h1
           className="mb-1 text-center fw-bold"
-          style={{ fontSize: "1.5rem", color: "var(--text-primary)" }}
+          style={{
+            fontSize: "1.5rem",
+            letterSpacing: "-0.02em",
+            color: "var(--text-primary)",
+          }}
         >
           Iniciar sesión
-        </h2>
+        </h1>
         <p
           className="text-center mb-4"
           style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}
@@ -114,6 +138,7 @@ export default function Login() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               disabled={loading}
+              maxLength={120}
               required
             />
           </div>
@@ -130,9 +155,17 @@ export default function Login() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               disabled={loading}
+              maxLength={128}
               required
             />
           </div>
+
+          <TurnstileWidget
+            action="login"
+            theme={theme}
+            resetSignal={turnstileReset}
+            onTokenChange={setTurnstileToken}
+          />
 
           {error && (
             <div className="alert alert-danger py-2 app-fade-in" role="alert">
@@ -143,6 +176,7 @@ export default function Login() {
           <button
             type="submit"
             className="btn btn-primary w-100 fw-bold py-2 mt-2"
+            style={{ minHeight: "44px" }}
             disabled={loading}
           >
             {loading ? "Ingresando..." : "Iniciar sesión"}
@@ -154,19 +188,23 @@ export default function Login() {
           style={{ fontSize: "0.92rem", color: "var(--text-secondary)" }}
         >
           ¿No tienes cuenta?{" "}
-          <Link to="/register" className="text-primary fw-bold text-decoration-none">
+          <Link
+            to="/register"
+            className="fw-bold text-decoration-none"
+            style={{ color: "var(--accent-primary)" }}
+          >
             Regístrate aquí
           </Link>
         </p>
 
         <p className="mb-0 text-center" style={{ fontSize: "0.88rem" }}>
-          <Link to="/forgotpassword" className="text-decoration-none fw-medium" style={{ color: "var(--accent-primary)" }}>
+          <Link
+            to="/forgotpassword"
+            className="text-decoration-none fw-medium"
+            style={{ color: "var(--accent-primary)" }}
+          >
             ¿Olvidaste tu contraseña?
           </Link>
-
-
-
-
         </p>
       </AppCard>
       <PublicFooter compact />
