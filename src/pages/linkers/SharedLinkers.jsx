@@ -37,7 +37,9 @@ export default function SharedLinkers() {
 
   const [currentUserId, setCurrentUserId] = useState(null);
   const [collaborativeLinkers, setCollaborativeLinkers] = useState([]);
-  const [loadingCollab, setLoadingCollab] = useState(false);
+  const [loadingCollab, setLoadingCollab] = useState(() =>
+    Boolean(supabase?.auth?.getUser)
+  );
   const [pendingInvitations, setPendingInvitations] = useState([]);
   const [actingInviteId, setActingInviteId] = useState(null);
 
@@ -77,7 +79,7 @@ export default function SharedLinkers() {
   const isLoading =
     linkers === null ||
     loadingLinkers ||
-    (activeFilter === "collaborative" && loadingCollab);
+    (activeFilter !== "special" && loadingCollab);
 
   const { specialAccessLinkers, visibleLinkers } = useMemo(() => {
     const owned = linkers || [];
