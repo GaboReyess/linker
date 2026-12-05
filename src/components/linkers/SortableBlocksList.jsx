@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { RefreshCw } from "lucide-react";
 import { getFallbackFavicon } from "../../services/metadataService";
 
 const BLOCK_BADGES = {
@@ -7,6 +8,7 @@ const BLOCK_BADGES = {
   section_header: "Sección",
   text_block: "Texto",
   action_button: "Acción",
+  dynamic_category: "Dinámica",
 };
 
 /**
@@ -97,7 +99,14 @@ export default function SortableBlocksList({
                 </span>
               )}
               <span className="linker-position-badge">{index + 1}</span>
-              {favicon &&
+              {blockType === "dynamic_category" ? (
+                <RefreshCw
+                  size={16}
+                  className="text-primary flex-shrink-0"
+                  aria-hidden="true"
+                />
+              ) : (
+                favicon &&
                 blockType !== "section_header" &&
                 blockType !== "text_block" && (
                   <img
@@ -107,7 +116,8 @@ export default function SortableBlocksList({
                     height="20"
                     style={{ borderRadius: 4 }}
                   />
-                )}
+                )
+              )}
               <div className="overflow-hidden">
                 <div className="fw-semibold text-truncate">{item.name}</div>
                 <div className="d-flex align-items-center gap-1 flex-wrap">
@@ -117,6 +127,28 @@ export default function SortableBlocksList({
                   >
                     {BLOCK_BADGES[blockType] || "Enlace"}
                   </span>
+                  {blockType === "dynamic_category" && (
+                    <>
+                      <small className="text-muted">
+                        {item.links?.length ?? 0}{" "}
+                        {(item.links?.length ?? 0) === 1 ? "link" : "links"} ·
+                        Orden interno automático
+                      </small>
+                      {item.links && item.links.length > 0 && (
+                        <small
+                          className="text-muted text-truncate d-block w-100"
+                          style={{ fontSize: "0.72rem" }}
+                        >
+                          {item.links.map((l, lIdx) => (
+                            <span key={l.id || lIdx}>
+                              {lIdx > 0 && " · "}
+                              <span>{l.name}</span>
+                            </span>
+                          ))}
+                        </small>
+                      )}
+                    </>
+                  )}
                   {item.category_name && (
                     <small className="text-muted">{item.category_name}</small>
                   )}

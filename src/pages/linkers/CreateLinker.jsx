@@ -152,7 +152,42 @@ export default function CreateLinker() {
   };
 
   const removeItem = (tempId) => {
-    setSelectedItems((prev) => prev.filter((item) => item.tempId !== tempId));
+    setSelectedItems((prev) => {
+      const target = prev.find((item) => item.tempId === tempId);
+      if (target?.isDynamicCategory) {
+        setDynamicCategoryIds((ids) =>
+          ids.filter((id) => id !== target.category_id)
+        );
+      }
+      return prev.filter((item) => item.tempId !== tempId);
+    });
+  };
+
+  const handleDynamicCategoriesChange = (nextIds) => {
+    setDynamicCategoryIds(nextIds);
+    const nextSet = new Set(nextIds);
+    setSelectedItems((prev) => {
+      const kept = prev.filter(
+        (item) => !item.isDynamicCategory || nextSet.has(item.category_id)
+      );
+      const existingDynIds = new Set(
+        kept.filter((i) => i.isDynamicCategory).map((i) => i.category_id)
+      );
+      const added = nextIds
+        .filter((cid) => !existingDynIds.has(cid))
+        .map((cid) => {
+          const cat = categories.find((c) => c.id === cid);
+          return {
+            tempId: `dyn-cat-${cid}`,
+            isDynamicCategory: true,
+            block_type: "dynamic_category",
+            category_id: cid,
+            name: cat?.name || "Categoría dinámica",
+            links: cat?.links || [],
+          };
+        });
+      return [...kept, ...added];
+    });
   };
 
   const moveItem = (index, direction) => {
@@ -226,12 +261,15 @@ export default function CreateLinker() {
       }
     }
 
-    const itemsToInsert = selectedItems.map((item, index) => ({
-      linker_id: linker.id, name: item.name, url: item.url,
-      description: item.description, position: index, category_name: item.category_name,
-      favicon_url: item.favicon_url || null, og_image_url: item.og_image_url || null,
-      block_type: item.block_type || "link_button", metadata: item.metadata || {},
-    }));
+    const itemsToInsert = selectedItems
+      .map((item, index) => ({ item, index }))
+      .filter(({ item }) => !item.isDynamicCategory)
+      .map(({ item, index }) => ({
+        linker_id: linker.id, name: item.name, url: item.url,
+        description: item.description, position: index, category_name: item.category_name,
+        favicon_url: item.favicon_url || null, og_image_url: item.og_image_url || null,
+        block_type: item.block_type || "link_button", metadata: item.metadata || {},
+      }));
 
     if (itemsToInsert.length > 0) {
       const { error: itemsError } = await supabase.from("linker_items").insert(itemsToInsert);
@@ -244,9 +282,16 @@ export default function CreateLinker() {
       }
     }
 
-    if (dynamicCategoryIds.length > 0) {
-      const dynamicRows = dynamicCategoryIds.map((catId, idx) => ({
-        linker_id: linker.id, category_id: catId, sync_mode: "dynamic", sort_order: idx,
+    const dynEntries = selectedItems
+      .map((item, index) => ({ item, index }))
+      .filter(({ item }) => item.isDynamicCategory);
+
+    if (dynEntries.length > 0) {
+      const dynamicRows = dynEntries.map(({ item, index }) => ({
+        linker_id: linker.id,
+        category_id: item.category_id,
+        sync_mode: "dynamic",
+        sort_order: index,
       }));
       const { error: dynError } = await supabase.from("linker_category_links").insert(dynamicRows);
       if (dynError) {
@@ -355,7 +400,7 @@ export default function CreateLinker() {
             categories={categories}
             linkedCategoryIds={dynamicCategoryIds}
             loading={loadingCategories}
-            onChange={setDynamicCategoryIds}
+            onChange={handleDynamicCategoriesChange}
           />
 
           <QuickLinkInput

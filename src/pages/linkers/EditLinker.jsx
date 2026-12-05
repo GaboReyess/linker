@@ -137,24 +137,42 @@ export default function EditLinker() {
     const myCats = cats || [];
     const myCatIdsSet = new Set(myCats.map((c) => c.id));
 
+    let catsWithLinks = [];
+    if (myCats.length > 0) {
+      catsWithLinks = await Promise.all(
+        myCats.map(async (cat) => {
+          const { data: links } = await supabase
+            .from("links")
+            .select("*")
+            .eq("category", cat.id);
+          return { ...cat, links: links || [] };
+        })
+      );
+      setCategories(catsWithLinks);
+    } else {
+      setCategories([]);
+    }
+    const catsMap = Object.fromEntries(catsWithLinks.map((c) => [c.id, c]));
+
+    const staticEntries = (itemsData || []).map((item, idx) => ({
+      tempId: `existing-item-${item.id}`,
+      dbId: item.id,
+      created_by: item.created_by || linkerData.user_id,
+      name: item.name,
+      url: item.url,
+      description: item.description || "",
+      category_name: item.category_name || "",
+      favicon_url: item.favicon_url || "",
+      og_image_url: item.og_image_url || "",
+      block_type: item.block_type || "link_button",
+      metadata: item.metadata || {},
+      isNew: false,
+      _order: typeof item.position === "number" ? item.position : idx,
+      _seq: idx,
+    }));
+
     if (itemsData) {
       initialItemIdsRef.current = itemsData.map((i) => i.id);
-      setSelectedItems(
-        itemsData.map((item) => ({
-          tempId: `existing-item-${item.id}`,
-          dbId: item.id,
-          created_by: item.created_by || linkerData.user_id,
-          name: item.name,
-          url: item.url,
-          description: item.description || "",
-          category_name: item.category_name || "",
-          favicon_url: item.favicon_url || "",
-          og_image_url: item.og_image_url || "",
-          block_type: item.block_type || "link_button",
-          metadata: item.metadata || {},
-          isNew: false,
-        }))
-      );
 
       const authorIds = [
         ...new Set(
@@ -178,6 +196,7 @@ export default function EditLinker() {
       }
     }
 
+    let dynEntries = [];
     if (dynLinks) {
       const myLinked = dynLinks
         .map((d) => d.category_id)
@@ -189,22 +208,33 @@ export default function EditLinker() {
       initialDynCatIdsRef.current = myLinked;
       setDynamicCategoryIds(myLinked);
       setOtherDynamicCategoryIds(othersLinked);
+
+      dynEntries = dynLinks
+        .filter((d) => myCatIdsSet.has(d.category_id))
+        .map((d, idx) => {
+          const cat = catsMap[d.category_id];
+          return {
+            tempId: `dyn-cat-${d.category_id}`,
+            isDynamicCategory: true,
+            block_type: "dynamic_category",
+            category_id: d.category_id,
+            name: cat?.name || "Categoría dinámica",
+            links: cat?.links || [],
+            created_by: user.id,
+            _order:
+              typeof d.sort_order === "number"
+                ? d.sort_order
+                : staticEntries.length + idx,
+            _seq: staticEntries.length + idx,
+          };
+        });
     }
 
-    if (myCats.length > 0) {
-      const catsWithLinks = await Promise.all(
-        myCats.map(async (cat) => {
-          const { data: links } = await supabase
-            .from("links")
-            .select("*")
-            .eq("category", cat.id);
-          return { ...cat, links: links || [] };
-        })
-      );
-      setCategories(catsWithLinks);
-    } else {
-      setCategories([]);
-    }
+    const merged = [...staticEntries, ...dynEntries].sort((a, b) => {
+      if (a._order !== b._order) return a._order - b._order;
+      return a._seq - b._seq;
+    });
+    setSelectedItems(merged);
 
     setLoading(false);
   }, [id]);
@@ -315,9 +345,45 @@ export default function EditLinker() {
   };
 
   const removeItem = (tempId) =>
-    setSelectedItems((prev) =>
-      prev.filter((item) => item.tempId !== tempId || !canEditItem(item))
-    );
+    setSelectedItems((prev) => {
+      const target = prev.find((item) => item.tempId === tempId);
+      if (target && !canEditItem(target)) return prev;
+      if (target?.isDynamicCategory) {
+        setDynamicCategoryIds((ids) =>
+          ids.filter((cid) => cid !== target.category_id)
+        );
+      }
+      return prev.filter((item) => item.tempId !== tempId);
+    });
+
+  const handleDynamicCategoriesChange = (nextIds) => {
+    setDynamicCategoryIds(nextIds);
+    const nextSet = new Set(nextIds);
+    setSelectedItems((prev) => {
+      const kept = prev.filter(
+        (item) => !item.isDynamicCategory || nextSet.has(item.category_id)
+      );
+      const existingDynIds = new Set(
+        kept.filter((i) => i.isDynamicCategory).map((i) => i.category_id)
+      );
+      const added = nextIds
+        .filter((cid) => !existingDynIds.has(cid))
+        .map((cid) => {
+          const cat = categories.find((c) => c.id === cid);
+          return {
+            tempId: `dyn-cat-${cid}`,
+            isDynamicCategory: true,
+            block_type: "dynamic_category",
+            category_id: cid,
+            name: cat?.name || "Categoría dinámica",
+            links: cat?.links || [],
+            created_by: currentUserId,
+            isNew: true,
+          };
+        });
+      return [...kept, ...added];
+    });
+  };
 
   const moveItem = (index, direction) => {
     if (!canReorder) return;
@@ -409,7 +475,9 @@ export default function EditLinker() {
 
     // Diff linker_items para preservar created_by y respetar permisos granulares
     const currentDbIds = new Set(
-      selectedItems.map((i) => i.dbId).filter(Boolean)
+      selectedItems
+        .filter((i) => !i.isDynamicCategory && i.dbId)
+        .map((i) => i.dbId)
     );
     const removedIds = initialItemIdsRef.current.filter(
       (dbId) => !currentDbIds.has(dbId)
@@ -429,7 +497,12 @@ export default function EditLinker() {
 
     const existingToUpdate = selectedItems
       .map((item, index) => ({ item, index }))
-      .filter(({ item }) => item.dbId && (canReorder || canEditItem(item)));
+      .filter(
+        ({ item }) =>
+          !item.isDynamicCategory &&
+          item.dbId &&
+          (canReorder || canEditItem(item))
+      );
 
     for (const { item, index } of existingToUpdate) {
       const { error: updError } = await supabase
@@ -457,7 +530,7 @@ export default function EditLinker() {
 
     const newItems = selectedItems
       .map((item, index) => ({ item, index }))
-      .filter(({ item }) => !item.dbId);
+      .filter(({ item }) => !item.isDynamicCategory && !item.dbId);
 
     if (newItems.length > 0) {
       const itemsToInsert = newItems.map(({ item, index }) => ({
@@ -486,11 +559,19 @@ export default function EditLinker() {
 
     if (userPermissions.can_link_dynamic_categories) {
       const prevSet = new Set(initialDynCatIdsRef.current);
-      const nextSet = new Set(dynamicCategoryIds);
+      const dynEntries = selectedItems
+        .map((item, index) => ({ item, index }))
+        .filter(({ item }) => item.isDynamicCategory);
+      const nextSet = new Set(dynEntries.map(({ item }) => item.category_id));
       const removedCats = initialDynCatIdsRef.current.filter(
         (cid) => !nextSet.has(cid)
       );
-      const addedCats = dynamicCategoryIds.filter((cid) => !prevSet.has(cid));
+      const addedEntries = dynEntries.filter(
+        ({ item }) => !prevSet.has(item.category_id)
+      );
+      const keptEntries = dynEntries.filter(({ item }) =>
+        prevSet.has(item.category_id)
+      );
 
       if (removedCats.length > 0) {
         const { error: delDynError } = await supabase
@@ -507,12 +588,20 @@ export default function EditLinker() {
         }
       }
 
-      if (addedCats.length > 0) {
-        const dynamicRows = addedCats.map((catId, idx) => ({
+      for (const { item, index } of keptEntries) {
+        await supabase
+          .from("linker_category_links")
+          .update({ sort_order: index })
+          .eq("linker_id", id)
+          .eq("category_id", item.category_id);
+      }
+
+      if (addedEntries.length > 0) {
+        const dynamicRows = addedEntries.map(({ item, index }) => ({
           linker_id: id,
-          category_id: catId,
+          category_id: item.category_id,
           sync_mode: "dynamic",
-          sort_order: otherDynamicCategoryIds.length + idx,
+          sort_order: index,
           created_by: currentUserId,
         }));
         const { error: dynError } = await supabase
@@ -706,7 +795,7 @@ export default function EditLinker() {
               categories={categories}
               linkedCategoryIds={dynamicCategoryIds}
               loading={loading}
-              onChange={setDynamicCategoryIds}
+              onChange={handleDynamicCategoriesChange}
             />
           )}
 

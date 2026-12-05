@@ -10,10 +10,16 @@ import "../../utils/linkers.css";
 import LinkerBlockRenderer from "../../components/linkers/LinkerBlockRenderer";
 
 function mergeLinkerItems(staticItems = [], dynamicData = []) {
-  const existingUrls = new Set(staticItems.map((i) => i.url));
-  const dynamicItems = (dynamicData || [])
+  const existingUrls = new Set(staticItems.map((i) => i.url).filter(Boolean));
+  const taggedStatic = staticItems.map((item, idx) => ({
+    ...item,
+    _sortOrder: typeof item.position === "number" ? item.position : idx,
+    _seq: idx,
+  }));
+
+  const taggedDynamic = (dynamicData || [])
     .filter((d) => !existingUrls.has(d.url))
-    .map((d) => ({
+    .map((d, idx) => ({
       id: `dyn-${d.id}`,
       name: d.name,
       url: d.url,
@@ -22,8 +28,17 @@ function mergeLinkerItems(staticItems = [], dynamicData = []) {
       og_image_url: d.og_image_url,
       category_name: d.category_name,
       block_type: "link_button",
+      _sortOrder:
+        typeof d.sort_order === "number"
+          ? d.sort_order
+          : staticItems.length + idx,
+      _seq: staticItems.length + idx,
     }));
-  return [...staticItems, ...dynamicItems];
+
+  return [...taggedStatic, ...taggedDynamic].sort((a, b) => {
+    if (a._sortOrder !== b._sortOrder) return a._sortOrder - b._sortOrder;
+    return a._seq - b._seq;
+  });
 }
 
 function formatDateTime(iso) {
