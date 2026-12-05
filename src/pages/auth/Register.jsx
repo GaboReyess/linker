@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../../services/supabaseClient";
 import { useTheme } from "../../context/ThemeProvider";
 import AppCard from "../../components/ui/AppCard";
+import PublicFooter from "../../components/ui/PublicFooter";
+import "../../utils/public.css";
 import ThemeToggle from "../../components/ui/ThemeToggle";
 
 function mapRegisterError(message = "") {
@@ -105,7 +107,7 @@ export default function Register() {
 
   return (
     <div
-      className="d-flex justify-content-center align-items-center px-3 py-4"
+      className="d-flex flex-column justify-content-center align-items-center px-3 py-4"
       style={{ minHeight: "calc(100vh - 32px)" }}
     >
       <AppCard
@@ -255,6 +257,7 @@ export default function Register() {
           </Link>
         </p>
       </AppCard>
+      <PublicFooter compact />
     </div>
   );
 }

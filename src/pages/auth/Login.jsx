@@ -4,6 +4,8 @@ import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { supabase } from "../../services/supabaseClient";
 import { useTheme } from "../../context/ThemeProvider";
 import AppCard from "../../components/ui/AppCard";
+import PublicFooter from "../../components/ui/PublicFooter";
+import "../../utils/public.css";
 import ThemeToggle from "../../components/ui/ThemeToggle";
 import { getSafeRedirectPath } from "../../utils/quickCapture";
 
@@ -62,7 +64,7 @@ export default function Login() {
 
   return (
     <div
-      className="d-flex justify-content-center align-items-center px-3"
+      className="d-flex flex-column justify-content-center align-items-center px-3"
       style={{ minHeight: "calc(100vh - 32px)" }}
     >
       <AppCard
@@ -167,6 +169,7 @@ export default function Login() {
 
         </p>
       </AppCard>
+      <PublicFooter compact />
     </div>
   );
 }
