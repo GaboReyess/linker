@@ -1,4 +1,4 @@
-# Linker (`v0.7.0`)
+# Linker (`v0.7.1`)
 
 **Linker** es un gestor personal de enlaces y constructor de murales compartibles (**Linkers**) con URLs amigables (`/l/:slug`), control de acceso, sincronización dinámica y herramientas de productividad.
 
@@ -35,6 +35,7 @@
    ```env
    VITE_SUPABASE_URL=https://tu-proyecto.supabase.co
    VITE_SUPABASE_ANON_KEY=tu_anon_key
+   VITE_TURNSTILE_SITE_KEY=           # Opcional: habilita Cloudflare Turnstile en Auth
    ```
 3. Scripts disponibles:
    ```bash
