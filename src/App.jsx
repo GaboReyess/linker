@@ -1,43 +1,52 @@
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom';
-// Autenticacion
-import Login from './pages/auth/Login';
-import Register from './pages/auth/Register';
-import Profile from './pages/auth/Profile';
-import ForgotPassword from './pages/auth/ForgotPassword';
-import ResetPassword from './pages/auth/ResetPassword'; 
-
-//Categorias
-import Categories from './pages/category/Categories';
-import CreateCategory from './pages/category/CreateCategory';
-import EditCategory from './pages/category/EditCategory';
-
-//Links
-import EditLink from './pages/category/EditLink';
-import CreateLink from './pages/category/CreateLink';
-import LinksfromCategory from './pages/category/LinksfromCategory';
-
-//Linkers
-import Linkers from './pages/linkers/Linkers';
-import SharedLinkers from './pages/linkers/SharedLinkers';
-import CreateLinker from './pages/linkers/CreateLinker';
-import EditLinker from './pages/linkers/EditLinker';
-import ViewLinker from './pages/linkers/ViewLinker';
-import AcceptInvite from './pages/linkers/AcceptInvite';
-import QuickSave from './pages/tools/QuickSave';
-
-//Navegacion
-import Sidebar from './components/Sidebar';
-import CommandPalette from './components/tools/CommandPalette';
-import { useEffect, useState } from 'react';
-import { supabase } from './services/supabaseClient';
 import { Box } from '@mui/material';
+import { supabase } from './services/supabaseClient';
 import { ProfileProvider } from './context/ProfileProvider';
 import { DataProvider } from './context/DataProvider';
+import Sidebar from './components/Sidebar';
+import CommandPalette from './components/tools/CommandPalette';
+import LoadingState from './components/ui/LoadingState';
+
+// Autenticación
+const Login = lazy(() => import('./pages/auth/Login'));
+const Register = lazy(() => import('./pages/auth/Register'));
+const Profile = lazy(() => import('./pages/auth/Profile'));
+const ForgotPassword = lazy(() => import('./pages/auth/ForgotPassword'));
+const ResetPassword = lazy(() => import('./pages/auth/ResetPassword'));
+
+// Categorías
+const Categories = lazy(() => import('./pages/category/Categories'));
+const CreateCategory = lazy(() => import('./pages/category/CreateCategory'));
+const EditCategory = lazy(() => import('./pages/category/EditCategory'));
+
+// Links
+const EditLink = lazy(() => import('./pages/category/EditLink'));
+const CreateLink = lazy(() => import('./pages/category/CreateLink'));
+const LinksfromCategory = lazy(() => import('./pages/category/LinksfromCategory'));
+
+// Linkers
+const Linkers = lazy(() => import('./pages/linkers/Linkers'));
+const SharedLinkers = lazy(() => import('./pages/linkers/SharedLinkers'));
+const CreateLinker = lazy(() => import('./pages/linkers/CreateLinker'));
+const EditLinker = lazy(() => import('./pages/linkers/EditLinker'));
+const ViewLinker = lazy(() => import('./pages/linkers/ViewLinker'));
+const AcceptInvite = lazy(() => import('./pages/linkers/AcceptInvite'));
+const QuickSave = lazy(() => import('./pages/tools/QuickSave'));
+
+// Páginas públicas
+const Landing = lazy(() => import('./pages/public/Landing'));
+const DataPolicy = lazy(() => import('./pages/public/DataPolicy'));
+const TermsOfService = lazy(() => import('./pages/public/TermsOfService'));
 
 function AppContent({ session }) {
   const location = useLocation();
-  const isPublicView = location.pathname.startsWith('/l/');
-  const isAuthPage = ['/login', '/register', '/forgotpassword', '/resetpassword', '/quick-save'].includes(location.pathname);
+  const isPublicView =
+    location.pathname.startsWith('/l/') ||
+    location.pathname === '/privacy' ||
+    location.pathname === '/terms' ||
+    (!session && location.pathname === '/');
+  const isAuthPage = ['/login', '/register', '/forgotpassword', '/resetpassword', '/quick-save', '/privacy', '/terms'].includes(location.pathname);
   const showSidebar = Boolean(session && !isPublicView && !isAuthPage);
 
   return (
@@ -57,40 +66,50 @@ function AppContent({ session }) {
           transition: "margin-left var(--duration-normal) var(--ease-smooth)",
         }}
       >
-        <Routes>
-          {/* Vista pública de linkers (sin auth, sin sidebar) */}
-          <Route path="/l/:slug" element={<ViewLinker />} />
-          <Route path="/invite/:token" element={<AcceptInvite session={session} />} />
-          <Route path="/quick-save" element={<QuickSave session={session} />} />
+        <Suspense
+          fallback={
+            <div className="container py-5">
+              <LoadingState count={2} />
+            </div>
+          }
+        >
+          <Routes>
+            {/* Vista pública de linkers (sin auth, sin sidebar) */}
+            <Route path="/l/:slug" element={<ViewLinker />} />
+            <Route path="/privacy" element={<DataPolicy />} />
+            <Route path="/terms" element={<TermsOfService />} />
+            <Route path="/invite/:token" element={<AcceptInvite session={session} />} />
+            <Route path="/quick-save" element={<QuickSave session={session} />} />
 
-          {/* Rutas de autenticacion */}
-          <Route path="/login" element={!session ? <Login /> : <Navigate to="/categories" replace />} />
-          <Route path="/register" element={<Register />} />
-          <Route path="/profile" element={session ? <Profile /> : <Navigate to="/login" />} />
-          <Route path="/forgotpassword" element={<ForgotPassword />} />
-          <Route path="/resetpassword" element={<ResetPassword />} />
+            {/* Rutas de autenticacion */}
+            <Route path="/login" element={!session ? <Login /> : <Navigate to="/categories" replace />} />
+            <Route path="/register" element={<Register />} />
+            <Route path="/profile" element={session ? <Profile /> : <Navigate to="/login" />} />
+            <Route path="/forgotpassword" element={<ForgotPassword />} />
+            <Route path="/resetpassword" element={<ResetPassword />} />
 
-          {/* Rutas de la aplicación */}
-          <Route path="/" element={<Navigate to={session ? "/categories" : "/login"} replace />} />
+            {/* Rutas de la aplicación */}
+            <Route path="/" element={session ? <Navigate to="/categories" replace /> : <Landing />} />
 
-          {/* Categorias */}
-          <Route path="/categories" element={session ? <Categories /> : <Navigate to="/login" />} />
-          <Route path="/categories/create" element={session ? <CreateCategory /> : <Navigate to="/login" />} />
-          <Route path="/categories/:id/edit" element={session ? <EditCategory /> : <Navigate to="/login" />} />
+            {/* Categorias */}
+            <Route path="/categories" element={session ? <Categories /> : <Navigate to="/login" />} />
+            <Route path="/categories/create" element={session ? <CreateCategory /> : <Navigate to="/login" />} />
+            <Route path="/categories/:id/edit" element={session ? <EditCategory /> : <Navigate to="/login" />} />
 
-          {/* Links */}
-          <Route path="/categories/:id" element={session ? <LinksfromCategory /> : <Navigate to="/login" />} />
-          <Route path="/categories/:id/create-link" element={session ? <CreateLink /> : <Navigate to="/login" />} />
-          <Route path="/categories/:id/edit-link/:linkId" element={<EditLink />} />
-          
-          {/* Linkers */}
-          <Route path="/linkers" element={session ? <Linkers /> : <Navigate to="/login" />} />
-          <Route path="/shared-linkers" element={session ? <SharedLinkers /> : <Navigate to="/login" />} />
-          <Route path="/linkers/create" element={session ? <CreateLinker /> : <Navigate to="/login" />} />
-          <Route path="/linkers/:id/edit" element={session ? <EditLinker /> : <Navigate to="/login" />} />
+            {/* Links */}
+            <Route path="/categories/:id" element={session ? <LinksfromCategory /> : <Navigate to="/login" />} />
+            <Route path="/categories/:id/create-link" element={session ? <CreateLink /> : <Navigate to="/login" />} />
+            <Route path="/categories/:id/edit-link/:linkId" element={session ? <EditLink /> : <Navigate to="/login" />} />
 
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
+            {/* Linkers */}
+            <Route path="/linkers" element={session ? <Linkers /> : <Navigate to="/login" />} />
+            <Route path="/shared-linkers" element={session ? <SharedLinkers /> : <Navigate to="/login" />} />
+            <Route path="/linkers/create" element={session ? <CreateLinker /> : <Navigate to="/login" />} />
+            <Route path="/linkers/:id/edit" element={session ? <EditLinker /> : <Navigate to="/login" />} />
+
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
       </Box>
     </>
   );
@@ -120,9 +139,9 @@ export default function App() {
   return (
     <ProfileProvider session={session}>
       <DataProvider session={session}>
-      <Router>
-      <AppContent session={session} />
-    </Router>
+        <Router>
+          <AppContent session={session} />
+        </Router>
       </DataProvider>
     </ProfileProvider>
   );

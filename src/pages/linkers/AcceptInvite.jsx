@@ -36,9 +36,9 @@ export default function AcceptInvite({ session }) {
       try {
         const data = await getInvitationPreview(token);
         if (active) setPreview(data);
-      } catch (err) {
+      } catch {
         if (active) {
-          setError(err.message || "No se pudo cargar la invitación.");
+          setError("No se pudo cargar la invitación. Verifica el enlace e intenta nuevamente.");
         }
       } finally {
         if (active) setLoading(false);
@@ -60,8 +60,8 @@ export default function AcceptInvite({ session }) {
       setTimeout(() => {
         navigate("/shared-linkers", { replace: true });
       }, 1200);
-    } catch (err) {
-      setError(err.message || "No se pudo aceptar la invitación.");
+    } catch {
+      setError("No se pudo aceptar la invitación. Intenta nuevamente.");
     } finally {
       setAccepting(false);
     }

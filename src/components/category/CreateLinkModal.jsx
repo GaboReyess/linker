@@ -93,6 +93,11 @@ export default function CreateLinkModal({
       return;
     }
 
+    if (!isValidHttpUrl(form.link.trim())) {
+      setError("Ingresa una URL válida que comience con http:// o https://.");
+      return;
+    }
+
     setSubmitting(true);
     const { data, error: insertError } = await supabase
       .from("links")

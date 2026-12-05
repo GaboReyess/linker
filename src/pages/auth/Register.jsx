@@ -3,7 +3,12 @@ import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../../services/supabaseClient";
 import { useTheme } from "../../context/ThemeProvider";
 import AppCard from "../../components/ui/AppCard";
+import PublicFooter from "../../components/ui/PublicFooter";
+import "../../utils/public.css";
 import ThemeToggle from "../../components/ui/ThemeToggle";
+import TurnstileWidget from "../../components/ui/TurnstileWidget";
+
+const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function mapRegisterError(message = "") {
   const normalized = message.toLowerCase();
@@ -15,6 +20,9 @@ function mapRegisterError(message = "") {
   }
   if (normalized.includes("invalid email")) {
     return "Ingresa un correo electrónico válido.";
+  }
+  if (normalized.includes("captcha")) {
+    return "Verifica la validación de seguridad e intenta nuevamente.";
   }
   if (normalized.includes("rate limit") || normalized.includes("too many requests")) {
     return "Demasiados intentos. Espera unos minutos e intenta nuevamente.";
@@ -30,12 +38,16 @@ export default function Register() {
     lastname: "",
     phone_number: "",
   });
+  const [acceptedPolicies, setAcceptedPolicies] = useState(false);
+  const [turnstileToken, setTurnstileToken] = useState("");
+  const [turnstileReset, setTurnstileReset] = useState(0);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
   const [loading, setLoading] = useState(false);
   const [completed, setCompleted] = useState(false);
   const { theme } = useTheme();
   const navigate = useNavigate();
+  const turnstileEnabled = Boolean(import.meta.env.VITE_TURNSTILE_SITE_KEY);
 
   useEffect(() => {
     document.title = "Linker | Registro";
@@ -50,24 +62,49 @@ export default function Register() {
     e.preventDefault();
     if (loading || completed) return;
 
+    if (!acceptedPolicies) {
+      setError(
+        "Debes aceptar los Términos de uso y la Política de Privacidad para crear tu cuenta."
+      );
+      return;
+    }
+
+    const trimmedEmail = form.email.trim();
+    if (!EMAIL_REGEX.test(trimmedEmail)) {
+      setError("Ingresa un correo electrónico válido.");
+      return;
+    }
+
+    if (form.password.length < 6) {
+      setError("La contraseña debe tener al menos 6 caracteres.");
+      return;
+    }
+
+    if (turnstileEnabled && !turnstileToken) {
+      setError("Completa la verificación de seguridad antes de continuar.");
+      return;
+    }
+
     setLoading(true);
     setError(null);
     setSuccess(null);
 
     const { error: signUpError } = await supabase.auth.signUp({
-      email: form.email.trim(),
+      email: trimmedEmail,
       password: form.password,
+      ...(turnstileToken ? { options: { captchaToken: turnstileToken } } : {}),
     });
 
     if (signUpError) {
       setError(mapRegisterError(signUpError.message));
+      setTurnstileReset((n) => n + 1);
       setLoading(false);
       return;
     }
 
     const { data: loginData, error: loginError } =
       await supabase.auth.signInWithPassword({
-        email: form.email.trim(),
+        email: trimmedEmail,
         password: form.password,
       });
 
@@ -82,14 +119,14 @@ export default function Register() {
     const userId = loginData.session.user.id;
     const { error: profileError } = await supabase.from("profiles").insert({
       id: userId,
-      name: form.name.trim(),
-      lastname: form.lastname.trim(),
-      phone_number: form.phone_number.trim(),
+      name: form.name.trim().slice(0, 60),
+      lastname: form.lastname.trim().slice(0, 60),
+      phone_number: form.phone_number.trim().slice(0, 25),
     });
 
     if (profileError) {
       setError(
-        `Cuenta creada, pero hubo un error al guardar tu perfil: ${profileError.message}`
+        "Cuenta creada, pero no pudimos guardar los datos de tu perfil. Puedes completarlos desde Mi Perfil."
       );
       setLoading(false);
       return;
@@ -105,7 +142,7 @@ export default function Register() {
 
   return (
     <div
-      className="d-flex justify-content-center align-items-center px-3 py-4"
+      className="d-flex flex-column justify-content-center align-items-center px-3 py-4"
       style={{ minHeight: "calc(100vh - 32px)" }}
     >
       <AppCard
@@ -129,12 +166,16 @@ export default function Register() {
           />
         </div>
 
-        <h2
+        <h1
           className="mb-1 text-center fw-bold"
-          style={{ fontSize: "1.5rem", color: "var(--text-primary)" }}
+          style={{
+            fontSize: "1.5rem",
+            letterSpacing: "-0.02em",
+            color: "var(--text-primary)",
+          }}
         >
           Crear cuenta
-        </h2>
+        </h1>
         <p
           className="text-center mb-4"
           style={{ fontSize: "0.9rem", color: "var(--text-secondary)" }}
@@ -156,6 +197,7 @@ export default function Register() {
               value={form.email}
               onChange={handleChange}
               disabled={isBusy}
+              maxLength={120}
               required
             />
           </div>
@@ -173,6 +215,8 @@ export default function Register() {
               value={form.password}
               onChange={handleChange}
               disabled={isBusy}
+              minLength={6}
+              maxLength={128}
               required
             />
           </div>
@@ -192,6 +236,7 @@ export default function Register() {
                 value={form.name}
                 onChange={handleChange}
                 disabled={isBusy}
+                maxLength={60}
               />
             </div>
             <div className="col-sm-6">
@@ -206,6 +251,7 @@ export default function Register() {
                 value={form.lastname}
                 onChange={handleChange}
                 disabled={isBusy}
+                maxLength={60}
               />
             </div>
           </div>
@@ -222,8 +268,64 @@ export default function Register() {
               value={form.phone_number}
               onChange={handleChange}
               disabled={isBusy}
+              maxLength={25}
             />
           </div>
+
+          <div className="form-check d-flex align-items-start gap-2 mb-3 py-1">
+            <input
+              id="accept-policies"
+              type="checkbox"
+              className="form-check-input mt-1 flex-shrink-0"
+              style={{ width: "18px", height: "18px", cursor: "pointer" }}
+              checked={acceptedPolicies}
+              onChange={(e) => {
+                setAcceptedPolicies(e.target.checked);
+                if (e.target.checked && error) setError(null);
+              }}
+              disabled={isBusy}
+              required
+            />
+            <label
+              htmlFor="accept-policies"
+              className="form-check-label"
+              style={{
+                fontSize: "0.86rem",
+                lineHeight: 1.45,
+                color: "var(--text-secondary)",
+                cursor: "pointer",
+              }}
+            >
+              He leído y acepto los{" "}
+              <Link
+                to="/terms?from=register"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="fw-semibold text-decoration-underline"
+                style={{ color: "var(--accent-primary)" }}
+              >
+                Términos de uso
+              </Link>{" "}
+              y la{" "}
+              <Link
+                to="/privacy?from=register"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="fw-semibold text-decoration-underline"
+                style={{ color: "var(--accent-primary)" }}
+              >
+                Política de Privacidad
+              </Link>
+              . *
+            </label>
+          </div>
+
+          <TurnstileWidget
+            action="signup"
+            theme={theme}
+            resetSignal={turnstileReset}
+            onTokenChange={setTurnstileToken}
+          />
 
           {error && (
             <div className="alert alert-danger py-2 app-fade-in" role="alert">
@@ -239,6 +341,7 @@ export default function Register() {
           <button
             type="submit"
             className="btn btn-primary w-100 fw-bold py-2 mt-2"
+            style={{ minHeight: "44px" }}
             disabled={isBusy}
           >
             {loading ? "Registrando..." : completed ? "Registro confirmado" : "Registrarse"}
@@ -250,11 +353,16 @@ export default function Register() {
           style={{ fontSize: "0.92rem", color: "var(--text-secondary)" }}
         >
           ¿Ya tienes cuenta?{" "}
-          <Link to="/login" className="text-primary fw-bold text-decoration-none">
+          <Link
+            to="/login"
+            className="fw-bold text-decoration-none"
+            style={{ color: "var(--accent-primary)" }}
+          >
             Inicia sesión
           </Link>
         </p>
       </AppCard>
+      <PublicFooter compact />
     </div>
   );
 }

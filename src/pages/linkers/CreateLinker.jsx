@@ -201,6 +201,10 @@ export default function CreateLinker() {
   const handleSave = async () => {
     if (!title.trim()) { setError("El título es obligatorio."); return; }
     if (!slug.trim()) { setError("El slug es obligatorio."); return; }
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug.trim())) {
+      setError("El slug solo puede contener minúsculas, números y guiones.");
+      return;
+    }
     if (selectedItems.length === 0 && dynamicCategoryIds.length === 0) {
       setError("Agrega al menos un link o vincula una categoría dinámica.");
       return;
@@ -241,7 +245,7 @@ export default function CreateLinker() {
 
     if (linkerError) {
       if (linkerError.code === "23505") setError("Ya existe un Linker con ese slug. Elige otro.");
-      else setError("Error al crear el Linker: " + linkerError.message);
+      else setError("No se pudo crear el Linker. Intenta nuevamente.");
       invalidateLinkers();
       setSaving(false);
       return;
@@ -253,7 +257,7 @@ export default function CreateLinker() {
         p_pin: pin.trim(),
       });
       if (pinError) {
-        setError("Error al guardar el PIN de protección: " + pinError.message);
+        setError("No se pudo guardar el PIN de protección. Intenta nuevamente.");
         await supabase.from("linkers").delete().eq("id", linker.id);
         invalidateLinkers();
         setSaving(false);
@@ -274,7 +278,7 @@ export default function CreateLinker() {
     if (itemsToInsert.length > 0) {
       const { error: itemsError } = await supabase.from("linker_items").insert(itemsToInsert);
       if (itemsError) {
-        setError("Error al guardar los links: " + itemsError.message);
+        setError("No se pudieron guardar los enlaces del Linker. Intenta nuevamente.");
         await supabase.from("linkers").delete().eq("id", linker.id);
         invalidateLinkers();
         setSaving(false);

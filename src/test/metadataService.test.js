@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   isValidHttpUrl,
+  getSafeHref,
   getFallbackFavicon,
   fetchLinkMetadata,
 } from "../services/metadataService";
@@ -23,8 +24,22 @@ describe("metadataService", () => {
     expect(isValidHttpUrl("https://github.com")).toBe(true);
     expect(isValidHttpUrl("http://example.com/path")).toBe(true);
     expect(isValidHttpUrl("ftp://example.com")).toBe(false);
+    expect(isValidHttpUrl("javascript:alert(1)")).toBe(false);
     expect(isValidHttpUrl("not-a-url")).toBe(false);
     expect(isValidHttpUrl("")).toBe(false);
+  });
+
+  it("sanitizes hrefs and blocks dangerous schemes", () => {
+    expect(getSafeHref("https://github.com")).toBe("https://github.com/");
+    expect(getSafeHref("javascript:alert(1)")).toBeNull();
+    expect(getSafeHref("data:text/html,<script>alert(1)</script>")).toBeNull();
+    expect(getSafeHref("mailto:hola@ejemplo.com")).toBeNull();
+    expect(getSafeHref("mailto:hola@ejemplo.com", { allowContactSchemes: true })).toBe(
+      "mailto:hola@ejemplo.com"
+    );
+    expect(getSafeHref("tel:+573001234567", { allowContactSchemes: true })).toBe(
+      "tel:+573001234567"
+    );
   });
 
   it("builds fallback favicon URL for valid hosts", () => {

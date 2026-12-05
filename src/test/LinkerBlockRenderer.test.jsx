@@ -55,4 +55,19 @@ describe("LinkerBlockRenderer", () => {
     const link = screen.getByRole("link", { name: /Escríbeme/i });
     expect(link.getAttribute("href")).toBe("mailto:hola@ejemplo.com");
   });
+
+  it("blocks dangerous javascript: URLs in link blocks", () => {
+    render(
+      <LinkerBlockRenderer
+        item={{
+          id: "5",
+          block_type: "link_button",
+          name: "Malicioso",
+          url: "javascript:alert(1)",
+        }}
+      />
+    );
+    const link = screen.getByRole("link", { name: /Malicioso/i });
+    expect(link.getAttribute("href")).toBe("#");
+  });
 });

@@ -438,6 +438,10 @@ export default function EditLinker() {
         setError("El slug es obligatorio.");
         return;
       }
+      if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug.trim())) {
+        setError("El slug solo puede contener minúsculas, números y guiones.");
+        return;
+      }
       if (
         selectedItems.length === 0 &&
         dynamicCategoryIds.length === 0 &&
@@ -481,7 +485,7 @@ export default function EditLinker() {
         if (linkerError.code === "23505") {
           setError("Ya existe un Linker con ese slug. Elige otro.");
         } else {
-          setError("Error al actualizar: " + linkerError.message);
+          setError("No se pudo actualizar el Linker. Intenta nuevamente.");
         }
         invalidateLinkers();
         setSaving(false);
@@ -497,7 +501,7 @@ export default function EditLinker() {
           p_pin: isProtected ? pin.trim() : "",
         });
         if (pinError) {
-          setError("Error al actualizar el PIN de acceso: " + pinError.message);
+          setError("No se pudo actualizar el PIN de acceso. Intenta nuevamente.");
           setSaving(false);
           return;
         }
