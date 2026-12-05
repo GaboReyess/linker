@@ -23,7 +23,7 @@ export default function Categories({ initialCreateOpen = false }) {
     });
   }, [ensureCategories]);
 
-  const isLoading = categories === null && loadingCategories;
+  const isLoading = categories === null || loadingCategories;
   const list = categories || [];
 
   return (

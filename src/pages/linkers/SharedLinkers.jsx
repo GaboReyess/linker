@@ -75,7 +75,8 @@ export default function SharedLinkers() {
   }, [ensureLinkers, loadCollaborationData]);
 
   const isLoading =
-    (linkers === null && loadingLinkers) ||
+    linkers === null ||
+    loadingLinkers ||
     (activeFilter === "collaborative" && loadingCollab);
 
   const { specialAccessLinkers, visibleLinkers } = useMemo(() => {

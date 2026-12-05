@@ -48,6 +48,7 @@ export default function LinksfromCategory() {
 
   useEffect(() => {
     const fetchLinksAndCategory = async () => {
+      setLoading(true);
       const { data: categoryData, error: categoryError } = await supabase
         .from("categories")
         .select("*")

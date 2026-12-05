@@ -27,7 +27,7 @@ export default function Linkers() {
     });
   }, [ensureLinkers]);
 
-  const isLoading = linkers === null && loadingLinkers;
+  const isLoading = linkers === null || loadingLinkers;
   const list = linkers || [];
 
   const handleDelete = async (linkerId, title) => {
