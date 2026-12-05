@@ -234,7 +234,7 @@ export default function ViewLinker() {
       style={{ "--theme-color": themeColor, "--theme-text": textColor }}
     >
       <div className="view-linker-ambient" aria-hidden="true" />
-      <div className="view-linker-container">
+      {/* owner pill outside animated container so position:fixed never jumps */}
         {owner && (
           <div className="view-linker-owner">
             <div className="view-linker-owner-info">
@@ -307,6 +307,7 @@ export default function ViewLinker() {
           </div>
         )}
 
+      <div className="view-linker-container">
         <div className="view-linker-header">
           <h1 className="view-linker-title">{linker.title}</h1>
           {linker.description && (
