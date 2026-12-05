@@ -246,10 +246,7 @@ export default function ViewLinker() {
               size={40}
               className="view-linker-owner-photo"
             />
-          </div>
-        )}
-
-        {owner && showCollabList && collaborators.length > 0 && (
+            {showCollabList && collaborators.length > 0 && (
           <div
             className="view-linker-collab-popover"
             role="dialog"
@@ -289,6 +286,8 @@ export default function ViewLinker() {
                 );
               })}
             </ul>
+          </div>
+        )}
           </div>
         )}
 

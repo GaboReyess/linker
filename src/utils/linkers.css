@@ -1062,14 +1062,18 @@ body.dark .save-links-modal-footer {
 }
 
 .view-linker-collab-popover {
-  align-self: flex-end;
-  width: min(300px, 100%);
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(280px, calc(100vw - 32px));
+  z-index: 20;
+  /* anchored below .view-linker-owner */
   background: rgba(255, 255, 255, 0.96);
   color: #1e293b;
   border-radius: 12px;
   box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
   padding: 0.65rem 0.8rem;
-  margin-bottom: 0.75rem;
+  margin-bottom: 0;
   backdrop-filter: blur(8px);
 }
 
