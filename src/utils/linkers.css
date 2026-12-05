@@ -1660,3 +1660,163 @@ body.dark .save-links-modal-footer {
 .view-linker-collab-popover {
   background: rgba(11, 12, 16, 0.92);
 }
+
+/* =========================================================
+   Drag & Drop Drop-Indicator + Minimalist LinkerCard Controls
+   ========================================================= */
+.linker-selected-item {
+  position: relative;
+  transition: transform 0.16s ease, box-shadow 0.16s ease,
+    border-color 0.16s ease, opacity 0.16s ease, background 0.16s ease;
+}
+
+.linker-selected-item.is-dragging {
+  opacity: 0.42;
+  transform: scale(0.985);
+  border-style: dashed;
+}
+
+.linker-selected-item.is-drop-before::before,
+.linker-selected-item.is-drop-after::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  right: 6px;
+  height: 2.5px;
+  border-radius: 999px;
+  background: #6366f1;
+  box-shadow: 0 0 10px rgba(99, 102, 241, 0.75);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.linker-selected-item.is-drop-before::before {
+  top: -5px;
+}
+
+.linker-selected-item.is-drop-after::after {
+  bottom: -5px;
+}
+
+.linker-drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted, #64748b);
+  opacity: 0.65;
+  cursor: grab;
+  flex-shrink: 0;
+  transition: opacity 0.15s ease, color 0.15s ease;
+}
+
+.linker-selected-item:hover .linker-drag-handle {
+  opacity: 1;
+  color: #6366f1;
+}
+
+.linker-block-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  padding: 0;
+  border-radius: 8px;
+  border: 1px solid rgba(148, 163, 184, 0.25);
+  background: transparent;
+  color: #64748b;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+}
+
+body.dark .linker-block-action-btn {
+  color: #cbd5e1;
+  border-color: rgba(148, 163, 184, 0.22);
+}
+
+.linker-block-action-btn:hover:not(:disabled) {
+  background: rgba(99, 102, 241, 0.1);
+  border-color: rgba(99, 102, 241, 0.35);
+  color: #4f46e5;
+}
+
+body.dark .linker-block-action-btn:hover:not(:disabled) {
+  color: #a5b4fc;
+}
+
+.linker-block-action-btn:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+
+.linker-block-action-btn.is-featured {
+  background: rgba(245, 158, 11, 0.14);
+  border-color: rgba(245, 158, 11, 0.45);
+  color: #d97706;
+}
+
+.linker-block-action-btn.is-danger:hover:not(:disabled) {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.4);
+  color: #dc2626;
+}
+
+.linker-card-actions--minimal {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.linker-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  background: rgba(148, 163, 184, 0.08);
+  color: #475569;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 0.15s ease, background 0.15s ease,
+    border-color 0.15s ease, color 0.15s ease;
+}
+
+body.dark .linker-action-btn {
+  color: #cbd5e1;
+  background: rgba(255, 255, 255, 0.05);
+  border-color: rgba(255, 255, 255, 0.12);
+}
+
+.linker-action-btn:hover {
+  transform: translateY(-1px);
+  background: rgba(99, 102, 241, 0.12);
+  border-color: rgba(99, 102, 241, 0.4);
+  color: #4f46e5;
+}
+
+body.dark .linker-action-btn:hover {
+  background: rgba(99, 102, 241, 0.18);
+  border-color: rgba(129, 140, 248, 0.45);
+  color: #a5b4fc;
+}
+
+.linker-action-btn.is-copied {
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #059669;
+}
+
+.linker-action-btn--danger:hover {
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.42);
+  color: #dc2626;
+}
+
+body.dark .linker-action-btn--danger:hover {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: rgba(248, 113, 113, 0.45);
+  color: #f87171;
+}

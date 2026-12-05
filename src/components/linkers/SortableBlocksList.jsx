@@ -1,5 +1,13 @@
 import { useState } from "react";
-import { Lock, RefreshCw } from "lucide-react";
+import {
+  ArrowDown,
+  ArrowUp,
+  GripVertical,
+  Lock,
+  RefreshCw,
+  Star,
+  Trash2,
+} from "lucide-react";
 import { getFallbackFavicon } from "../../services/metadataService";
 
 const BLOCK_BADGES = {
@@ -12,7 +20,8 @@ const BLOCK_BADGES = {
 };
 
 /**
- * Lista ordenable de bloques de un Linker con soporte Drag-and-Drop y botones ↑/↓.
+ * Lista ordenable de bloques de un Linker con soporte Drag-and-Drop,
+ * línea indicadora de inserción y botones ↑/↓.
  */
 export default function SortableBlocksList({
   items,
@@ -25,34 +34,60 @@ export default function SortableBlocksList({
   authorMap = {},
 }) {
   const [draggedIndex, setDraggedIndex] = useState(null);
-  const [dragOverIndex, setDragOverIndex] = useState(null);
+  const [dropTarget, setDropTarget] = useState(null); // { index, position: 'before' | 'after' }
 
-  const handleDragStart = (index) => {
+  const handleDragStart = (e, index) => {
     if (!canReorder) return;
     setDraggedIndex(index);
+    if (e.dataTransfer) {
+      e.dataTransfer.effectAllowed = "move";
+      e.dataTransfer.setData("text/plain", String(index));
+    }
   };
 
   const handleDragOver = (e, index) => {
-    if (!canReorder) return;
+    if (!canReorder || draggedIndex === null) return;
     e.preventDefault();
-    if (dragOverIndex !== index) {
-      setDragOverIndex(index);
+    const rect = e.currentTarget.getBoundingClientRect();
+    const position = e.clientY < rect.top + rect.height / 2 ? "before" : "after";
+    if (
+      !dropTarget ||
+      dropTarget.index !== index ||
+      dropTarget.position !== position
+    ) {
+      setDropTarget({ index, position });
     }
   };
 
-  const handleDrop = (dropIndex) => {
-    if (!canReorder) return;
-    if (draggedIndex === null || draggedIndex === dropIndex) {
+  const handleDrop = (e, index) => {
+    e.preventDefault();
+    if (!canReorder || draggedIndex === null) {
       setDraggedIndex(null);
-      setDragOverIndex(null);
+      setDropTarget(null);
       return;
     }
-    const next = [...items];
-    const [moved] = next.splice(draggedIndex, 1);
-    next.splice(dropIndex, 0, moved);
-    onReorder(next);
+
+    const pos =
+      dropTarget && dropTarget.index === index ? dropTarget.position : "before";
+    let insertIndex = pos === "after" ? index + 1 : index;
+    if (draggedIndex < insertIndex) {
+      insertIndex -= 1;
+    }
+
+    if (insertIndex !== draggedIndex) {
+      const next = [...items];
+      const [moved] = next.splice(draggedIndex, 1);
+      next.splice(insertIndex, 0, moved);
+      onReorder(next);
+    }
+
     setDraggedIndex(null);
-    setDragOverIndex(null);
+    setDropTarget(null);
+  };
+
+  const handleDragEnd = () => {
+    setDraggedIndex(null);
+    setDropTarget(null);
   };
 
   return (
@@ -69,33 +104,37 @@ export default function SortableBlocksList({
           item.authorName ||
           null;
 
+        const isDragging = draggedIndex === index;
+        const dropClass =
+          dropTarget && dropTarget.index === index && draggedIndex !== index
+            ? dropTarget.position === "before"
+              ? "is-drop-before"
+              : "is-drop-after"
+            : "";
+
         return (
           <div
             key={item.tempId}
             className={`linker-selected-item ${
-              dragOverIndex === index ? "border-primary" : ""
-            }`}
+              isDragging ? "is-dragging" : ""
+            } ${dropClass}`}
             draggable={canReorder}
-            onDragStart={() => handleDragStart(index)}
+            onDragStart={(e) => handleDragStart(e, index)}
             onDragOver={(e) => handleDragOver(e, index)}
-            onDrop={() => handleDrop(index)}
-            onDragEnd={() => {
-              setDraggedIndex(null);
-              setDragOverIndex(null);
-            }}
+            onDrop={(e) => handleDrop(e, index)}
+            onDragEnd={handleDragEnd}
             style={{
               cursor: canReorder ? "grab" : "default",
-              opacity: draggedIndex === index ? 0.5 : 1,
             }}
           >
             <div className="d-flex align-items-center gap-2 flex-grow-1 overflow-hidden">
               {canReorder && (
                 <span
-                  className="text-muted"
+                  className="linker-drag-handle"
                   title="Arrastra para reordenar"
-                  style={{ userSelect: "none" }}
+                  aria-hidden="true"
                 >
-                  ⋮⋮
+                  <GripVertical size={16} />
                 </span>
               )}
               <span className="linker-position-badge">{index + 1}</span>
@@ -165,7 +204,7 @@ export default function SortableBlocksList({
               </div>
             </div>
 
-            <div className="d-flex gap-1 align-items-center">
+            <div className="d-flex gap-1 align-items-center flex-shrink-0">
               {!editable && (
                 <span
                   className="text-muted px-1"
@@ -178,10 +217,8 @@ export default function SortableBlocksList({
               {editable && canToggleFeatured && onToggleFeatured && (
                 <button
                   type="button"
-                  className={`btn btn-sm py-0 px-2 ${
-                    blockType === "featured_card"
-                      ? "btn-warning"
-                      : "btn-outline-secondary"
+                  className={`linker-block-action-btn ${
+                    blockType === "featured_card" ? "is-featured" : ""
                   }`}
                   onClick={() => onToggleFeatured(item.tempId)}
                   title={
@@ -189,38 +226,51 @@ export default function SortableBlocksList({
                       ? "Cambiar a enlace simple"
                       : "Destacar tarjeta"
                   }
+                  aria-label={
+                    blockType === "featured_card"
+                      ? "Cambiar a enlace simple"
+                      : "Destacar tarjeta"
+                  }
                 >
-                  ★
+                  <Star
+                    size={14}
+                    fill={blockType === "featured_card" ? "currentColor" : "none"}
+                  />
                 </button>
               )}
               {canReorder && (
                 <>
                   <button
                     type="button"
-                    className="btn btn-sm btn-outline-secondary py-0 px-2"
+                    className="linker-block-action-btn"
                     onClick={() => onMove(index, -1)}
                     disabled={index === 0}
+                    title="Subir"
+                    aria-label="Subir"
                   >
-                    ↑
+                    <ArrowUp size={14} />
                   </button>
                   <button
                     type="button"
-                    className="btn btn-sm btn-outline-secondary py-0 px-2"
+                    className="linker-block-action-btn"
                     onClick={() => onMove(index, 1)}
                     disabled={index === items.length - 1}
+                    title="Bajar"
+                    aria-label="Bajar"
                   >
-                    ↓
+                    <ArrowDown size={14} />
                   </button>
                 </>
               )}
               {editable && (
                 <button
                   type="button"
-                  className="btn btn-sm btn-outline-danger py-0 px-2"
+                  className="linker-block-action-btn is-danger"
                   onClick={() => onRemove(item.tempId)}
                   title="Quitar bloque"
+                  aria-label="Quitar bloque"
                 >
-                  ×
+                  <Trash2 size={14} />
                 </button>
               )}
             </div>
