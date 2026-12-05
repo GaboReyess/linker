@@ -24,10 +24,14 @@ export default function QrShareModal({
   const [downloading, setDownloading] = useState(false);
 
   useEffect(() => {
-    if (!isOpen) return;
     setFgColor(initialColor || "#111827");
+    setShowFrame(true);
     setLabel(title || "");
     setCopied(false);
+    setDownloading(false);
+    if (!isOpen) {
+      setSvgMarkup("");
+    }
   }, [isOpen, initialColor, title]);
 
   useEffect(() => {

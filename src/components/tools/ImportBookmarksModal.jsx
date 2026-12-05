@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { CheckCircle2, Download, FolderInput, Upload } from "lucide-react";
 import AppModal from "../ui/AppModal";
 import { supabase } from "../../services/supabaseClient";
@@ -18,6 +18,7 @@ export default function ImportBookmarksModal({
   const [error, setError] = useState(null);
   const [importing, setImporting] = useState(false);
   const [summary, setSummary] = useState(null);
+  const fileInputRef = useRef(null);
 
   const resetState = () => {
     setGroups([]);
@@ -25,7 +26,16 @@ export default function ImportBookmarksModal({
     setError(null);
     setSummary(null);
     setImporting(false);
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   };
+
+  useEffect(() => {
+    if (!isOpen) {
+      resetState();
+    }
+  }, [isOpen]);
 
   const handleClose = () => {
     if (importing) return;
@@ -213,6 +223,7 @@ export default function ImportBookmarksModal({
               <Upload size={14} />
               <span>Seleccionar bookmarks.html</span>
               <input
+                ref={fileInputRef}
                 type="file"
                 accept=".html,.htm"
                 className="d-none"
