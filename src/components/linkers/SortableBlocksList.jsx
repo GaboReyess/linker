@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowDown,
   ArrowUp,
@@ -20,8 +20,8 @@ const BLOCK_BADGES = {
 };
 
 /**
- * Lista ordenable de bloques de un Linker con soporte Drag-and-Drop,
- * línea indicadora de inserción y botones ↑/↓.
+ * Lista ordenable de bloques de un Linker con reordenamiento en vivo,
+ * animación FLIP suave al arrastrar/mover y botones ↑/↓.
  */
 export default function SortableBlocksList({
   items,
@@ -33,61 +33,83 @@ export default function SortableBlocksList({
   canReorder = true,
   authorMap = {},
 }) {
-  const [draggedIndex, setDraggedIndex] = useState(null);
-  const [dropTarget, setDropTarget] = useState(null); // { index, position: 'before' | 'after' }
+  const [draggedTempId, setDraggedTempId] = useState(null);
+  const itemRefs = useRef(new Map());
+  const prevPositionsRef = useRef(new Map());
 
-  const handleDragStart = (e, index) => {
+  const capturePositions = () => {
+    const map = new Map();
+    itemRefs.current.forEach((el, key) => {
+      if (el) {
+        map.set(key, el.getBoundingClientRect().top);
+      }
+    });
+    prevPositionsRef.current = map;
+  };
+
+  useLayoutEffect(() => {
+    if (prevPositionsRef.current.size === 0) return;
+
+    itemRefs.current.forEach((el, key) => {
+      if (!el || key === draggedTempId) return;
+      const prevTop = prevPositionsRef.current.get(key);
+      if (prevTop === undefined) return;
+      const newTop = el.getBoundingClientRect().top;
+      const deltaY = prevTop - newTop;
+      if (Math.abs(deltaY) < 1) return;
+
+      el.style.transition = "none";
+      el.style.transform = `translateY(${deltaY}px)`;
+      // Force reflow before animating back to natural position
+      el.getBoundingClientRect();
+      requestAnimationFrame(() => {
+        el.style.transition =
+          "transform 220ms cubic-bezier(0.22, 1, 0.36, 1)";
+        el.style.transform = "";
+      });
+    });
+
+    prevPositionsRef.current.clear();
+  }, [items, draggedTempId]);
+
+  const handleDragStart = (e, item) => {
     if (!canReorder) return;
-    setDraggedIndex(index);
+    setDraggedTempId(item.tempId);
     if (e.dataTransfer) {
       e.dataTransfer.effectAllowed = "move";
-      e.dataTransfer.setData("text/plain", String(index));
+      e.dataTransfer.setData("text/plain", item.tempId);
     }
   };
 
-  const handleDragOver = (e, index) => {
-    if (!canReorder || draggedIndex === null) return;
+  const handleDragOver = (e, targetIndex) => {
     e.preventDefault();
+    if (!canReorder || !draggedTempId) return;
+
+    const fromIndex = items.findIndex((i) => i.tempId === draggedTempId);
+    if (fromIndex === -1 || fromIndex === targetIndex) return;
+
     const rect = e.currentTarget.getBoundingClientRect();
-    const position = e.clientY < rect.top + rect.height / 2 ? "before" : "after";
-    if (
-      !dropTarget ||
-      dropTarget.index !== index ||
-      dropTarget.position !== position
-    ) {
-      setDropTarget({ index, position });
-    }
-  };
+    const midY = rect.top + rect.height / 2;
 
-  const handleDrop = (e, index) => {
-    e.preventDefault();
-    if (!canReorder || draggedIndex === null) {
-      setDraggedIndex(null);
-      setDropTarget(null);
-      return;
-    }
+    // Only swap when pointer crosses midpoint in the direction of movement
+    if (fromIndex < targetIndex && e.clientY < midY) return;
+    if (fromIndex > targetIndex && e.clientY > midY) return;
 
-    const pos =
-      dropTarget && dropTarget.index === index ? dropTarget.position : "before";
-    let insertIndex = pos === "after" ? index + 1 : index;
-    if (draggedIndex < insertIndex) {
-      insertIndex -= 1;
-    }
-
-    if (insertIndex !== draggedIndex) {
-      const next = [...items];
-      const [moved] = next.splice(draggedIndex, 1);
-      next.splice(insertIndex, 0, moved);
-      onReorder(next);
-    }
-
-    setDraggedIndex(null);
-    setDropTarget(null);
+    capturePositions();
+    const next = [...items];
+    const [moved] = next.splice(fromIndex, 1);
+    next.splice(targetIndex, 0, moved);
+    onReorder(next);
   };
 
   const handleDragEnd = () => {
-    setDraggedIndex(null);
-    setDropTarget(null);
+    setDraggedTempId(null);
+    prevPositionsRef.current.clear();
+  };
+
+  const handleMoveAnimated = (index, direction) => {
+    capturePositions();
+    onMove(index, direction);
   };
 
   return (
@@ -104,24 +126,20 @@ export default function SortableBlocksList({
           item.authorName ||
           null;
 
-        const isDragging = draggedIndex === index;
-        const dropClass =
-          dropTarget && dropTarget.index === index && draggedIndex !== index
-            ? dropTarget.position === "before"
-              ? "is-drop-before"
-              : "is-drop-after"
-            : "";
+        const isDragging = draggedTempId === item.tempId;
 
         return (
           <div
             key={item.tempId}
-            className={`linker-selected-item ${
-              isDragging ? "is-dragging" : ""
-            } ${dropClass}`}
+            ref={(el) => {
+              if (el) itemRefs.current.set(item.tempId, el);
+              else itemRefs.current.delete(item.tempId);
+            }}
+            className={`linker-selected-item ${isDragging ? "is-dragging" : ""}`}
             draggable={canReorder}
-            onDragStart={(e) => handleDragStart(e, index)}
+            onDragStart={(e) => handleDragStart(e, item)}
             onDragOver={(e) => handleDragOver(e, index)}
-            onDrop={(e) => handleDrop(e, index)}
+            onDrop={(e) => e.preventDefault()}
             onDragEnd={handleDragEnd}
             style={{
               cursor: canReorder ? "grab" : "default",
@@ -243,7 +261,7 @@ export default function SortableBlocksList({
                   <button
                     type="button"
                     className="linker-block-action-btn"
-                    onClick={() => onMove(index, -1)}
+                    onClick={() => handleMoveAnimated(index, -1)}
                     disabled={index === 0}
                     title="Subir"
                     aria-label="Subir"
@@ -253,7 +271,7 @@ export default function SortableBlocksList({
                   <button
                     type="button"
                     className="linker-block-action-btn"
-                    onClick={() => onMove(index, 1)}
+                    onClick={() => handleMoveAnimated(index, 1)}
                     disabled={index === items.length - 1}
                     title="Bajar"
                     aria-label="Bajar"
