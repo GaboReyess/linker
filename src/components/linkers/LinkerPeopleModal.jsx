@@ -77,12 +77,8 @@ export default function LinkerPeopleModal({
       setMembers(membersData);
       setOwnerProfile(ownerRes.data || null);
       setInvitations(invitesData);
-    } catch (err) {
-      console.error("Error cargando personas del Linker:", err);
-      setError(
-        err.message ||
-          "No se pudo cargar la lista de colaboradores. Verifica la migración de base de datos."
-      );
+    } catch {
+      setError("No se pudo cargar la lista de colaboradores. Intenta nuevamente.");
     } finally {
       setLoading(false);
     }
@@ -133,8 +129,8 @@ export default function LinkerPeopleModal({
       if (!forceLinkOnly) setEmail("");
       await loadData();
       onMembershipChanged?.();
-    } catch (err) {
-      setError(err.message || "No se pudo crear la invitación.");
+    } catch {
+      setError("No se pudo crear la invitación. Verifica los datos e intenta nuevamente.");
     } finally {
       setSubmitting(false);
     }

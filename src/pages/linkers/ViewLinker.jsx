@@ -380,7 +380,7 @@ export default function ViewLinker() {
         )}
 
         <div className="view-linker-footer">
-          <a href="/login" className="view-linker-branding">
+          <a href="/" className="view-linker-branding">
             <img
               src="/icons/Linker-icon-dark.png"
               alt="Linker"
@@ -389,6 +389,10 @@ export default function ViewLinker() {
             />
             <span>Hecho con <strong>Linker</strong></span>
           </a>
+          <div className="d-flex justify-content-center gap-3 mt-2" style={{ fontSize: "0.75rem", opacity: 0.6 }}>
+            <a href="/privacy" className="text-reset text-decoration-none">Privacidad</a>
+            <a href="/terms" className="text-reset text-decoration-none">Términos</a>
+          </div>
         </div>
       </div>
     </div>

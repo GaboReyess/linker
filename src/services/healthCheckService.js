@@ -52,7 +52,7 @@ export async function checkLinksHealth(urls = []) {
     });
 
     if (error) {
-      throw new Error(error.message || "No se pudo verificar el estado de los enlaces.");
+      throw new Error("No se pudo verificar el estado de los enlaces.");
     }
 
     if (data?.results && typeof data.results === "object") {

@@ -662,3 +662,33 @@ body.dark .text-muted {
   font-size: 0.92rem;
   color: var(--text-secondary);
 }
+
+/* ===== GLOBAL UX/UI & ACCESSIBILITY POLISH ===== */
+body {
+  font-family: 'Plus Jakarta Sans', 'Roboto', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+}
+
+a:focus-visible,
+button:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+.form-control:focus,
+.form-select:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+.btn-primary {
+  background-color: var(--accent-primary);
+  border-color: var(--accent-primary);
+}
+
+.btn-primary:hover,
+.btn-primary:focus-visible {
+  background-color: var(--accent-primary-hover);
+  border-color: var(--accent-primary-hover);
+}

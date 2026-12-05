@@ -3,6 +3,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { supabase } from "../../services/supabaseClient";
 import { useTheme } from "../../context/ThemeProvider";
 import AppCard from "../../components/ui/AppCard";
+import PublicFooter from "../../components/ui/PublicFooter";
+import "../../utils/public.css";
 import ThemeToggle from "../../components/ui/ThemeToggle";
 
 export default function ResetPassword() {
@@ -95,7 +97,7 @@ export default function ResetPassword() {
 
   return (
     <div
-      className="d-flex justify-content-center align-items-center px-3"
+      className="d-flex flex-column justify-content-center align-items-center px-3 py-4"
       style={{ minHeight: "calc(100vh - 32px)" }}
     >
       <AppCard
@@ -119,12 +121,16 @@ export default function ResetPassword() {
           />
         </div>
 
-        <h2
+        <h1
           className="mb-1 text-center fw-bold"
-          style={{ fontSize: "1.5rem", color: "var(--text-primary)" }}
+          style={{
+            fontSize: "1.5rem",
+            letterSpacing: "-0.02em",
+            color: "var(--text-primary)",
+          }}
         >
           Restablecer contraseña
-        </h2>
+        </h1>
 
         {checkingLink ? (
           <div className="text-center py-4">
@@ -138,7 +144,11 @@ export default function ResetPassword() {
             <div className="alert alert-warning py-2" role="alert">
               El enlace de recuperación es inválido o ha expirado.
             </div>
-            <Link to="/forgotpassword" className="btn btn-primary w-100 fw-bold py-2 mt-2">
+            <Link
+              to="/forgotpassword"
+              className="btn btn-primary w-100 fw-bold py-2 mt-2 d-inline-flex align-items-center justify-content-center"
+              style={{ minHeight: "44px" }}
+            >
               Solicitar nuevo enlace
             </Link>
           </div>
@@ -198,6 +208,7 @@ export default function ResetPassword() {
               <button
                 type="submit"
                 className="btn btn-primary w-100 fw-bold py-2 mt-2"
+                style={{ minHeight: "44px" }}
                 disabled={loading}
               >
                 {loading ? "Actualizando..." : "Actualizar contraseña"}
@@ -210,11 +221,16 @@ export default function ResetPassword() {
           className="mt-4 mb-0 text-center"
           style={{ fontSize: "0.92rem", color: "var(--text-secondary)" }}
         >
-          <Link to="/login" className="text-primary fw-bold text-decoration-none">
+          <Link
+            to="/login"
+            className="fw-bold text-decoration-none"
+            style={{ color: "var(--accent-primary)" }}
+          >
             Volver a iniciar sesión
           </Link>
         </p>
       </AppCard>
+      <PublicFooter compact />
     </div>
   );
 }

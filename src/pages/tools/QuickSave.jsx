@@ -3,7 +3,7 @@ import { Link, useLocation, useNavigate, useSearchParams } from "react-router-do
 import { BookmarkPlus, CheckCircle2, Folder, Layers } from "lucide-react";
 import { supabase } from "../../services/supabaseClient";
 import { useAppData } from "../../context/dataContext";
-import { fetchLinkMetadata, getFallbackFavicon } from "../../services/metadataService";
+import { fetchLinkMetadata, getFallbackFavicon, isValidHttpUrl } from "../../services/metadataService";
 import AppCard from "../../components/ui/AppCard";
 import ThemeToggle from "../../components/ui/ThemeToggle";
 
@@ -112,6 +112,10 @@ export default function QuickSave({ session }) {
       setError("La URL es obligatoria.");
       return;
     }
+    if (!isValidHttpUrl(url.trim())) {
+      setError("Ingresa una URL válida que comience con http:// o https://.");
+      return;
+    }
     if (!name.trim()) {
       setError("El título es obligatorio.");
       return;
@@ -141,7 +145,7 @@ export default function QuickSave({ session }) {
       });
 
       if (insertError) {
-        setError("No se pudo guardar el enlace: " + insertError.message);
+        setError("No se pudo guardar el enlace. Intenta nuevamente.");
         setSaving(false);
         return;
       }
@@ -162,7 +166,7 @@ export default function QuickSave({ session }) {
       });
 
       if (insertError) {
-        setError("No se pudo agregar al Linker: " + insertError.message);
+        setError("No se pudo agregar al Linker. Intenta nuevamente.");
         setSaving(false);
         return;
       }

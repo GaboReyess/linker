@@ -75,6 +75,11 @@ export default function EditLink() {
       return;
     }
 
+    if (!isValidHttpUrl(form.link.trim())) {
+      setError("Ingresa una URL válida que comience con http:// o https://.");
+      return;
+    }
+
     const { error: updateError } = await supabase
       .from("links")
       .update({
