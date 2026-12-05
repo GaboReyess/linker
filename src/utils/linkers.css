@@ -1449,3 +1449,48 @@ body.dark .save-links-modal-footer {
 .view-linker-collab-role {
   color: rgba(203, 213, 225, 0.78);
 }
+
+/* =========================================================
+   Dark Glass Featured Card with Subtle Theme Glow Frame
+   ========================================================= */
+.view-linker-featured-card {
+  background: color-mix(in srgb, var(--theme-color) 10%, rgba(15, 23, 42, 0.86));
+  backdrop-filter: blur(14px);
+  color: #f8fafc;
+  border: 1px solid color-mix(in srgb, var(--theme-color) 55%, rgba(255, 255, 255, 0.2));
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.34),
+    0 0 18px color-mix(in srgb, var(--theme-color) 22%, transparent),
+    inset 0 0 14px color-mix(in srgb, var(--theme-color) 10%, transparent);
+}
+
+.view-linker-featured-card:hover {
+  color: #ffffff;
+  border-color: color-mix(in srgb, var(--theme-color) 85%, rgba(255, 255, 255, 0.3));
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42),
+    0 0 26px color-mix(in srgb, var(--theme-color) 34%, transparent),
+    inset 0 0 16px color-mix(in srgb, var(--theme-color) 14%, transparent);
+}
+
+.view-linker-featured-image {
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.view-linker-featured-favicon {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.view-linker-featured-title {
+  color: #f8fafc;
+}
+
+.view-linker-featured-desc {
+  color: rgba(203, 213, 225, 0.85);
+}
+
+.view-linker-featured-arrow {
+  color: rgba(226, 232, 240, 0.72);
+}
+
+.view-linker-featured-card:hover .view-linker-featured-arrow {
+  color: #ffffff;
+}
