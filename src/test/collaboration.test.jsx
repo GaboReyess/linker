@@ -7,6 +7,7 @@ import {
   resolveMemberPermissions,
 } from "../utils/linkerPermissions";
 import ViewLinker from "../pages/linkers/ViewLinker";
+import SortableBlocksList from "../components/linkers/SortableBlocksList";
 
 const mockRpc = vi.fn();
 
@@ -121,5 +122,49 @@ describe("ViewLinker collaborators indicator", () => {
     expect(screen.getByText(/Colaboradores \(2\)/i)).toBeInTheDocument();
     expect(screen.getByText("Ana López")).toBeInTheDocument();
     expect(screen.getByText("Carlos Méndez")).toBeInTheDocument();
+  });
+});
+
+describe("SortableBlocksList RBAC & audit trail", () => {
+  it("shows Agregado por badge and restricts edit/remove to own items when canEditItem is scoped", () => {
+    const items = [
+      {
+        tempId: "1",
+        dbId: "db-1",
+        name: "Link ajeno",
+        url: "https://example.com/1",
+        block_type: "link_button",
+        created_by: "owner-1",
+      },
+      {
+        tempId: "2",
+        dbId: "db-2",
+        name: "Mi link",
+        url: "https://example.com/2",
+        block_type: "link_button",
+        created_by: "editor-1",
+      },
+    ];
+
+    render(
+      <SortableBlocksList
+        items={items}
+        onReorder={vi.fn()}
+        onMove={vi.fn()}
+        onRemove={vi.fn()}
+        onToggleFeatured={vi.fn()}
+        canReorder={false}
+        canEditItem={(item) => item.created_by === "editor-1"}
+        authorMap={{
+          "owner-1": "Gabo Reyes",
+          "editor-1": "Ana López",
+        }}
+      />
+    );
+
+    expect(screen.getByText("Agregado por Gabo Reyes")).toBeInTheDocument();
+    expect(screen.getByText("Agregado por Ana López")).toBeInTheDocument();
+    expect(screen.getAllByTitle("Quitar bloque")).toHaveLength(1);
+    expect(screen.queryByText("↑")).not.toBeInTheDocument();
   });
 });
