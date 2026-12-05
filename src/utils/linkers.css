@@ -1494,3 +1494,77 @@ body.dark .save-links-modal-footer {
 .view-linker-featured-card:hover .view-linker-featured-arrow {
   color: #ffffff;
 }
+
+/* =========================================================
+   Featured Card: Centered Text, Matching Glass & Traveling Border Glow
+   ========================================================= */
+@property --featured-border-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@keyframes featuredBorderSweep {
+  to {
+    --featured-border-angle: 360deg;
+  }
+}
+
+.view-linker-featured-card {
+  position: relative;
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.24);
+}
+
+.view-linker-featured-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1.5px;
+  background: conic-gradient(
+    from var(--featured-border-angle, 0deg),
+    transparent 0deg,
+    transparent 295deg,
+    color-mix(in srgb, var(--theme-color) 65%, transparent) 325deg,
+    var(--theme-color) 344deg,
+    #ffffff 352deg,
+    var(--theme-color) 358deg,
+    transparent 360deg
+  );
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  z-index: 2;
+  animation: featuredBorderSweep 4s linear infinite;
+}
+
+.view-linker-featured-card:hover {
+  background: color-mix(in srgb, var(--theme-color) 14%, rgba(255, 255, 255, 0.08));
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36),
+    0 0 20px color-mix(in srgb, var(--theme-color) 26%, transparent);
+}
+
+.view-linker-featured-content {
+  text-align: center;
+}
+
+.view-linker-featured-title {
+  text-align: center;
+  padding: 0 8px;
+}
+
+.view-linker-featured-desc {
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-linker-featured-card::before {
+    animation: none;
+  }
+}
