@@ -1651,3 +1651,12 @@ body.dark .save-links-modal-footer {
     animation: none;
   }
 }
+
+/* Match owner pill & collaborators popover to page background (#0b0c10) */
+.view-linker-owner {
+  background: rgba(11, 12, 16, 0.78);
+}
+
+.view-linker-collab-popover {
+  background: rgba(11, 12, 16, 0.92);
+}
