@@ -25,6 +25,9 @@ export default function LinkerRightPanel({
   isProtected,
   startsAt,
   expiresAt,
+  canEditItem,
+  canReorder = true,
+  authorMap,
 }) {
   const [activeTab, setActiveTab] = useState("order");
   const [healthResults, setHealthResults] = useState(null);
@@ -144,6 +147,9 @@ export default function LinkerRightPanel({
                   onMove={onMove}
                   onRemove={onRemove}
                   onToggleFeatured={onToggleFeatured}
+                  canEditItem={canEditItem}
+                  canReorder={canReorder}
+                  authorMap={authorMap}
                 />
               )}
 

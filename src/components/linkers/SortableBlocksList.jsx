@@ -18,15 +18,20 @@ export default function SortableBlocksList({
   onMove,
   onRemove,
   onToggleFeatured,
+  canEditItem = () => true,
+  canReorder = true,
+  authorMap = {},
 }) {
   const [draggedIndex, setDraggedIndex] = useState(null);
   const [dragOverIndex, setDragOverIndex] = useState(null);
 
   const handleDragStart = (index) => {
+    if (!canReorder) return;
     setDraggedIndex(index);
   };
 
   const handleDragOver = (e, index) => {
+    if (!canReorder) return;
     e.preventDefault();
     if (dragOverIndex !== index) {
       setDragOverIndex(index);
@@ -34,6 +39,7 @@ export default function SortableBlocksList({
   };
 
   const handleDrop = (dropIndex) => {
+    if (!canReorder) return;
     if (draggedIndex === null || draggedIndex === dropIndex) {
       setDraggedIndex(null);
       setDragOverIndex(null);
@@ -51,14 +57,23 @@ export default function SortableBlocksList({
     <div className="linker-selected-list">
       {items.map((item, index) => {
         const blockType = item.block_type || "link_button";
-        const favicon = item.favicon_url || (item.url ? getFallbackFavicon(item.url) : "");
-        const canToggleFeatured = blockType === "link_button" || blockType === "featured_card";
+        const favicon =
+          item.favicon_url || (item.url ? getFallbackFavicon(item.url) : "");
+        const canToggleFeatured =
+          blockType === "link_button" || blockType === "featured_card";
+        const editable = canEditItem(item);
+        const authorName =
+          (item.created_by && authorMap[item.created_by]) ||
+          item.authorName ||
+          null;
 
         return (
           <div
             key={item.tempId}
-            className={`linker-selected-item ${dragOverIndex === index ? "border-primary" : ""}`}
-            draggable
+            className={`linker-selected-item ${
+              dragOverIndex === index ? "border-primary" : ""
+            }`}
+            draggable={canReorder}
             onDragStart={() => handleDragStart(index)}
             onDragOver={(e) => handleDragOver(e, index)}
             onDrop={() => handleDrop(index)}
@@ -67,67 +82,106 @@ export default function SortableBlocksList({
               setDragOverIndex(null);
             }}
             style={{
-              cursor: "grab",
+              cursor: canReorder ? "grab" : "default",
               opacity: draggedIndex === index ? 0.5 : 1,
             }}
           >
             <div className="d-flex align-items-center gap-2 flex-grow-1 overflow-hidden">
-              <span className="text-muted" title="Arrastra para reordenar" style={{ userSelect: "none" }}>
-                ⋮⋮
-              </span>
-              <span className="linker-position-badge">{index + 1}</span>
-              {favicon && blockType !== "section_header" && blockType !== "text_block" && (
-                <img src={favicon} alt="" width="20" height="20" style={{ borderRadius: 4 }} />
+              {canReorder && (
+                <span
+                  className="text-muted"
+                  title="Arrastra para reordenar"
+                  style={{ userSelect: "none" }}
+                >
+                  ⋮⋮
+                </span>
               )}
+              <span className="linker-position-badge">{index + 1}</span>
+              {favicon &&
+                blockType !== "section_header" &&
+                blockType !== "text_block" && (
+                  <img
+                    src={favicon}
+                    alt=""
+                    width="20"
+                    height="20"
+                    style={{ borderRadius: 4 }}
+                  />
+                )}
               <div className="overflow-hidden">
                 <div className="fw-semibold text-truncate">{item.name}</div>
                 <div className="d-flex align-items-center gap-1 flex-wrap">
-                  <span className="badge bg-secondary" style={{ fontSize: "0.65rem" }}>
+                  <span
+                    className="badge bg-secondary"
+                    style={{ fontSize: "0.65rem" }}
+                  >
                     {BLOCK_BADGES[blockType] || "Enlace"}
                   </span>
                   {item.category_name && (
                     <small className="text-muted">{item.category_name}</small>
+                  )}
+                  {authorName && (
+                    <span
+                      className="badge bg-body-secondary text-body-secondary"
+                      style={{ fontSize: "0.65rem", fontWeight: 500 }}
+                      title={`Agregado por ${authorName}`}
+                    >
+                      Agregado por {authorName}
+                    </span>
                   )}
                 </div>
               </div>
             </div>
 
             <div className="d-flex gap-1 align-items-center">
-              {canToggleFeatured && onToggleFeatured && (
+              {editable && canToggleFeatured && onToggleFeatured && (
                 <button
                   type="button"
                   className={`btn btn-sm py-0 px-2 ${
-                    blockType === "featured_card" ? "btn-warning" : "btn-outline-secondary"
+                    blockType === "featured_card"
+                      ? "btn-warning"
+                      : "btn-outline-secondary"
                   }`}
                   onClick={() => onToggleFeatured(item.tempId)}
-                  title={blockType === "featured_card" ? "Cambiar a enlace simple" : "Destacar tarjeta"}
+                  title={
+                    blockType === "featured_card"
+                      ? "Cambiar a enlace simple"
+                      : "Destacar tarjeta"
+                  }
                 >
                   ★
                 </button>
               )}
-              <button
-                type="button"
-                className="btn btn-sm btn-outline-secondary py-0 px-2"
-                onClick={() => onMove(index, -1)}
-                disabled={index === 0}
-              >
-                ↑
-              </button>
-              <button
-                type="button"
-                className="btn btn-sm btn-outline-secondary py-0 px-2"
-                onClick={() => onMove(index, 1)}
-                disabled={index === items.length - 1}
-              >
-                ↓
-              </button>
-              <button
-                type="button"
-                className="btn btn-sm btn-outline-danger py-0 px-2"
-                onClick={() => onRemove(item.tempId)}
-              >
-                ×
-              </button>
+              {canReorder && (
+                <>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-secondary py-0 px-2"
+                    onClick={() => onMove(index, -1)}
+                    disabled={index === 0}
+                  >
+                    ↑
+                  </button>
+                  <button
+                    type="button"
+                    className="btn btn-sm btn-outline-secondary py-0 px-2"
+                    onClick={() => onMove(index, 1)}
+                    disabled={index === items.length - 1}
+                  >
+                    ↓
+                  </button>
+                </>
+              )}
+              {editable && (
+                <button
+                  type="button"
+                  className="btn btn-sm btn-outline-danger py-0 px-2"
+                  onClick={() => onRemove(item.tempId)}
+                  title="Quitar bloque"
+                >
+                  ×
+                </button>
+              )}
             </div>
           </div>
         );

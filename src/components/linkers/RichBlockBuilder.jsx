@@ -17,8 +17,17 @@ const ACTION_PREFIXES = [
 /**
  * Constructor de bloques ricos (secciones, texto, acciones directas y tarjetas destacadas).
  */
-export default function RichBlockBuilder({ onAdd }) {
-  const [blockType, setBlockType] = useState("section_header");
+export default function RichBlockBuilder({
+  onAdd,
+  canCreateLinks = true,
+  canCreateSections = true,
+}) {
+  const availableTypes = BLOCK_TYPES.filter((t) =>
+    t.value === "section_header" ? canCreateSections : canCreateLinks
+  );
+  const [blockType, setBlockType] = useState(
+    availableTypes[0]?.value || "section_header"
+  );
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
   const [url, setUrl] = useState("");
@@ -112,6 +121,8 @@ export default function RichBlockBuilder({ onAdd }) {
 
   const activeAction = ACTION_PREFIXES.find((a) => a.prefix === actionScheme) || ACTION_PREFIXES[0];
 
+  if (availableTypes.length === 0) return null;
+
   return (
     <div className="app-card p-4 mb-4 w-100">
       <h5 className="mb-2">Agregar bloque rico</h5>
@@ -128,7 +139,7 @@ export default function RichBlockBuilder({ onAdd }) {
             reset();
           }}
         >
-          {BLOCK_TYPES.map((t) => (
+          {availableTypes.map((t) => (
             <option key={t.value} value={t.value}>
               {t.label}
             </option>
