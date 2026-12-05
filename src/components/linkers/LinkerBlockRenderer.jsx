@@ -1,5 +1,5 @@
 import { ExternalLink } from "lucide-react";
-import { getFallbackFavicon } from "../../services/metadataService";
+import { getFallbackFavicon, getSafeHref } from "../../services/metadataService";
 
 /**
  * Renderiza un bloque del Linker público (/l/:slug) según su block_type.
@@ -25,26 +25,31 @@ export default function LinkerBlockRenderer({ item }) {
   }
 
   if (blockType === "featured_card") {
+    const safeUrl = getSafeHref(item.url);
+    const safeOgImage = getSafeHref(item.og_image_url);
+    const safeFavicon = getSafeHref(item.favicon_url) || (safeUrl ? getFallbackFavicon(safeUrl) : "");
+
     return (
       <a
-        href={item.url}
+        href={safeUrl || "#"}
+        onClick={!safeUrl ? (e) => e.preventDefault() : undefined}
         className="view-linker-featured-card"
         target="_blank"
         rel="noopener noreferrer"
       >
         <div className="view-linker-featured-inner">
-          {item.og_image_url && (
+          {safeOgImage && (
             <img
-              src={item.og_image_url}
+              src={safeOgImage}
               alt={item.name}
               className="view-linker-featured-image"
             />
           )}
           <div className="view-linker-featured-content">
             <div className="d-flex align-items-center gap-2">
-              {(item.favicon_url || getFallbackFavicon(item.url)) && (
+              {safeFavicon && (
                 <img
-                  src={item.favicon_url || getFallbackFavicon(item.url)}
+                  src={safeFavicon}
                   alt=""
                   className="view-linker-favicon view-linker-featured-favicon"
                 />
@@ -66,17 +71,19 @@ export default function LinkerBlockRenderer({ item }) {
   }
 
   if (blockType === "action_button") {
-    const isExternal = item.url?.startsWith("http");
+    const safeActionUrl = getSafeHref(item.url, { allowContactSchemes: true });
+    const isExternal = safeActionUrl?.startsWith("http");
     return (
       <a
-        href={item.url}
+        href={safeActionUrl || "#"}
+        onClick={!safeActionUrl ? (e) => e.preventDefault() : undefined}
         className="view-linker-link view-linker-action-button"
         {...(isExternal ? { target: "_blank", rel: "noopener noreferrer" } : {})}
       >
         <span className="view-linker-action-icon">
-          {item.url?.startsWith("mailto:")
+          {safeActionUrl?.startsWith("mailto:")
             ? "✉"
-            : item.url?.startsWith("tel:")
+            : safeActionUrl?.startsWith("tel:")
               ? "☎"
               : "💬"}
         </span>
@@ -90,18 +97,24 @@ export default function LinkerBlockRenderer({ item }) {
     );
   }
 
+  const safeUrl = getSafeHref(item.url);
+  const safeFavicon = getSafeHref(item.favicon_url) || (safeUrl ? getFallbackFavicon(safeUrl) : "");
+
   return (
     <a
-      href={item.url}
+      href={safeUrl || "#"}
+      onClick={!safeUrl ? (e) => e.preventDefault() : undefined}
       className="view-linker-link"
       target="_blank"
       rel="noopener noreferrer"
     >
-      <img
-        src={item.favicon_url || getFallbackFavicon(item.url)}
-        alt=""
-        className="view-linker-favicon"
-      />
+      {safeFavicon && (
+        <img
+          src={safeFavicon}
+          alt=""
+          className="view-linker-favicon"
+        />
+      )}
       <span className="view-linker-link-name">{item.name}</span>
       <ExternalLink
         size={15}

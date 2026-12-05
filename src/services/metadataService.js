@@ -10,6 +10,22 @@ export function isValidHttpUrl(value) {
   }
 }
 
+export function getSafeHref(value, { allowContactSchemes = false } = {}) {
+  if (!value || typeof value !== "string") return null;
+  const trimmed = value.trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed);
+    const allowed = allowContactSchemes
+      ? ["http:", "https:", "mailto:", "tel:"]
+      : ["http:", "https:"];
+    if (!allowed.includes(parsed.protocol)) return null;
+    return parsed.href;
+  } catch {
+    return null;
+  }
+}
+
 export function getFallbackFavicon(url) {
   try {
     const parsed = new URL(url);

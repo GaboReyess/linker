@@ -1820,3 +1820,68 @@ body.dark .linker-action-btn--danger:hover {
   border-color: rgba(248, 113, 113, 0.45);
   color: #f87171;
 }
+
+/* ===== REFINAMIENTOS UX/UI Y ACCESIBILIDAD (ViewLinker y acciones) ===== */
+.view-linker-page {
+  font-family: 'Plus Jakarta Sans', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  overflow-x: clip;
+}
+
+.view-linker-title {
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+}
+
+.view-linker-description {
+  color: #d4d4d8;
+  opacity: 1;
+}
+
+.view-linker-owner-label {
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.view-linker-link {
+  min-height: 52px;
+}
+
+.view-linker-link:focus-visible,
+.view-linker-others-btn:focus-visible,
+.view-linker-branding:focus-visible,
+.view-linker-footer a:focus-visible,
+.view-linker-not-found a:focus-visible,
+.linker-action-btn:focus-visible {
+  outline: 2px solid #818cf8;
+  outline-offset: 3px;
+}
+
+.view-linker-footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 0 4px;
+}
+
+@media (max-width: 600px) {
+  .view-linker-page {
+    padding: 20px 16px 32px;
+  }
+
+  .view-linker-owner {
+    position: relative;
+    top: auto;
+    right: auto;
+    align-self: flex-end;
+    margin-bottom: 14px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-linker-container {
+    animation: none;
+  }
+
+  .view-linker-link {
+    transition: none;
+  }
+}
