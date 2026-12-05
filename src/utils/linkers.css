@@ -1289,3 +1289,44 @@ body.dark .save-links-modal-footer {
     font-size: 1.7rem;
   }
 }
+
+/* =========================================================
+   Glass Oscuro + Acento en Borde/Hover (Link Buttons)
+   ========================================================= */
+.view-linker-link {
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px);
+  color: #f8fafc;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-left: 3px solid var(--theme-color);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.24);
+}
+
+.view-linker-link:hover {
+  filter: none;
+  background: color-mix(in srgb, var(--theme-color) 14%, rgba(255, 255, 255, 0.08));
+  border-color: color-mix(in srgb, var(--theme-color) 65%, rgba(255, 255, 255, 0.22));
+  border-left-color: var(--theme-color);
+  color: #ffffff;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36),
+    0 0 20px color-mix(in srgb, var(--theme-color) 26%, transparent);
+}
+
+.view-linker-link:active {
+  filter: none;
+  background: color-mix(in srgb, var(--theme-color) 20%, rgba(255, 255, 255, 0.06));
+}
+
+.view-linker-action-button {
+  background: color-mix(in srgb, var(--theme-color) 10%, rgba(255, 255, 255, 0.06));
+  border-color: color-mix(in srgb, var(--theme-color) 38%, rgba(255, 255, 255, 0.14));
+}
+
+.view-linker-favicon {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.view-linker-section-header::before,
+.view-linker-section-header::after {
+  background: color-mix(in srgb, var(--theme-color) 35%, rgba(255, 255, 255, 0.14));
+}
