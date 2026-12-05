@@ -22,6 +22,7 @@ import SharedLinkers from './pages/linkers/SharedLinkers';
 import CreateLinker from './pages/linkers/CreateLinker';
 import EditLinker from './pages/linkers/EditLinker';
 import ViewLinker from './pages/linkers/ViewLinker';
+import AcceptInvite from './pages/linkers/AcceptInvite';
 import QuickSave from './pages/tools/QuickSave';
 
 //Navegacion
@@ -59,6 +60,7 @@ function AppContent({ session }) {
         <Routes>
           {/* Vista pública de linkers (sin auth, sin sidebar) */}
           <Route path="/l/:slug" element={<ViewLinker />} />
+          <Route path="/invite/:token" element={<AcceptInvite session={session} />} />
           <Route path="/quick-save" element={<QuickSave session={session} />} />
 
           {/* Rutas de autenticacion */}

@@ -1,4 +1,4 @@
-# Linker (`v0.6.0`)
+# Linker (`v0.7.0`)
 
 **Linker** es un gestor personal de enlaces y constructor de murales compartibles (**Linkers**) con URLs amigables (`/l/:slug`), control de acceso, sincronización dinámica y herramientas de productividad.
 
@@ -9,6 +9,7 @@
 - **Gestión de Categorías y Enlaces:** organización por colores, vistas de tarjetas/lista/compacta y extracción automática de metadatos Open Graph (`fetch-og-metadata`).
 - **Linkers Públicos y Dinámicos:** bloques ricos ordenables (`featured_card`, `section_header`, `text_block`, `action_button`), categorías dinámicas sincronizadas automáticamente y vista previa en tiempo real.
 - **Privacidad y Vigencia Temporal:** sección *Linkers Compartidos*, protección mediante PIN/contraseña validada en servidor (`verify_linker_access`) y fechas de inicio/expiración (`starts_at`, `expires_at`).
+- **Linkers Colaborativos y RBAC:** invitaciones por correo in-app y enlaces de un solo uso (`/invite/:token`), apartado **Personas** con roles (`owner`, `admin`, `editor`, `viewer`), permisos granulares (`can_create_links`, `can_create_sections`, `can_edit_own`, `can_edit_others`, `can_reorder`, `can_link_dynamic_categories`), trazabilidad (`created_by` / `updated_by`) y políticas RLS estrictas.
 - **Códigos QR:** generación y descarga en alta resolución (`PNG` 1024px y `SVG`) con color, marco, etiqueta y branding de Linker.
 - **Productividad:**
   - **Captura rápida:** popup `/quick-save`, Bookmarklet de 1 clic y Extensión Web Manifest V3 descargable (`extension/`).

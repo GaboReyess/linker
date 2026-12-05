@@ -25,6 +25,9 @@ export default function LinkerRightPanel({
   isProtected,
   startsAt,
   expiresAt,
+  canEditItem,
+  canReorder = true,
+  authorMap,
 }) {
   const [activeTab, setActiveTab] = useState("order");
   const [healthResults, setHealthResults] = useState(null);
@@ -47,8 +50,34 @@ export default function LinkerRightPanel({
     [dynamicCategories]
   );
 
+  const displayItems = useMemo(() => {
+    const hasEmbeddedDynamic = selectedItems.some((i) => i.isDynamicCategory);
+    if (hasEmbeddedDynamic) {
+      return selectedItems.map((item) => {
+        if (!item.isDynamicCategory) return item;
+        const cat = categories.find((c) => c.id === item.category_id);
+        return cat
+          ? { ...item, name: cat.name, links: cat.links || [] }
+          : item;
+      });
+    }
+    return [
+      ...selectedItems,
+      ...dynamicCategories.map((cat) => ({
+        tempId: `dyn-cat-${cat.id}`,
+        isDynamicCategory: true,
+        block_type: "dynamic_category",
+        category_id: cat.id,
+        name: cat.name,
+        links: cat.links || [],
+      })),
+    ];
+  }, [selectedItems, dynamicCategories, categories]);
+
   const handleCheckHealth = async () => {
-    const urls = selectedItems.map((i) => i.url).filter(Boolean);
+    const urls = selectedItems
+      .filter((i) => !i.isDynamicCategory && i.url)
+      .map((i) => i.url);
     if (urls.length === 0 || checkingHealth) return;
     setCheckingHealth(true);
     try {
@@ -61,7 +90,15 @@ export default function LinkerRightPanel({
     }
   };
 
-  const totalCount = selectedItems.length + dynamicLinksCount;
+  const staticCount = selectedItems.filter((i) => !i.isDynamicCategory).length;
+  const embeddedDynamicCount = selectedItems
+    .filter((i) => i.isDynamicCategory)
+    .reduce((total, item) => total + (item.links?.length || 0), 0);
+  const totalCount =
+    staticCount +
+    (selectedItems.some((i) => i.isDynamicCategory)
+      ? embeddedDynamicCount
+      : dynamicLinksCount);
 
   return (
     <div className="col-md-6 linker-editor-sticky-col">
@@ -73,7 +110,7 @@ export default function LinkerRightPanel({
           </h5>
 
           <div className="d-flex align-items-center gap-2">
-            {selectedItems.some((i) => i.url) && (
+            {selectedItems.some((i) => !i.isDynamicCategory && i.url) && (
               <button
                 type="button"
                 className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
@@ -90,46 +127,53 @@ export default function LinkerRightPanel({
               role="tablist"
               aria-label="Modo de panel derecho"
             >
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "order"}
-              className={`btn ${
-                activeTab === "order" ? "btn-primary" : "btn-outline-secondary"
-              }`}
-              onClick={() => setActiveTab("order")}
-            >
-              <ListOrdered size={14} className="me-1" aria-hidden="true" />
-              Ordenar
-            </button>
-            <button
-              type="button"
-              role="tab"
-              aria-selected={activeTab === "preview"}
-              className={`btn ${
-                activeTab === "preview" ? "btn-primary" : "btn-outline-secondary"
-              }`}
-              onClick={() => setActiveTab("preview")}
-            >
-              <Eye size={14} className="me-1" aria-hidden="true" />
-              Vista previa
-            </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "order"}
+                className={`btn ${
+                  activeTab === "order" ? "btn-primary" : "btn-outline-secondary"
+                }`}
+                onClick={() => setActiveTab("order")}
+              >
+                <ListOrdered size={14} className="me-1" aria-hidden="true" />
+                Ordenar
+              </button>
+              <button
+                type="button"
+                role="tab"
+                aria-selected={activeTab === "preview"}
+                className={`btn ${
+                  activeTab === "preview"
+                    ? "btn-primary"
+                    : "btn-outline-secondary"
+                }`}
+                onClick={() => setActiveTab("preview")}
+              >
+                <Eye size={14} className="me-1" aria-hidden="true" />
+                Vista previa
+              </button>
             </div>
           </div>
         </div>
 
         {activeTab === "order" ? (
-          totalCount === 0 && dynamicCategories.length === 0 ? (
+          displayItems.length === 0 ? (
             <p className="text-muted mb-0">{emptyText}</p>
           ) : (
             <div className="d-flex flex-column gap-3">
               {healthResults && Object.keys(healthResults).length > 0 && (
                 <div className="d-flex flex-column gap-1 p-2 rounded border small">
-                  <div className="fw-semibold">Resultado de salud de enlaces:</div>
+                  <div className="fw-semibold">
+                    Resultado de salud de enlaces:
+                  </div>
                   {selectedItems
-                    .filter((i) => i.url && healthResults[i.url])
+                    .filter((i) => !i.isDynamicCategory && i.url && healthResults[i.url])
                     .map((i) => (
-                      <div key={i.tempId} className="d-flex justify-content-between align-items-center gap-2">
+                      <div
+                        key={i.tempId}
+                        className="d-flex justify-content-between align-items-center gap-2"
+                      >
                         <span className="text-truncate">{i.name}</span>
                         <LinkHealthBadge result={healthResults[i.url]} />
                       </div>
@@ -137,13 +181,16 @@ export default function LinkerRightPanel({
                 </div>
               )}
 
-              {selectedItems.length > 0 && (
+              {displayItems.length > 0 && (
                 <SortableBlocksList
-                  items={selectedItems}
+                  items={displayItems}
                   onReorder={onReorder}
                   onMove={onMove}
                   onRemove={onRemove}
                   onToggleFeatured={onToggleFeatured}
+                  canEditItem={canEditItem}
+                  canReorder={canReorder}
+                  authorMap={authorMap}
                 />
               )}
 
@@ -155,40 +202,13 @@ export default function LinkerRightPanel({
                       Categorías dinámicas ({dynamicCategories.length})
                     </span>
                   </div>
-                  <p className="small text-muted mb-2 d-flex align-items-center gap-1">
+                  <p className="small text-muted mb-0 d-flex align-items-center gap-1">
                     <Lock size={12} aria-hidden="true" />
                     <span>
-                      El orden propio de estos links no es modificable; se toma
-                      el orden de la categoría.
+                      Puedes mover la categoría de lugar arriba; el orden propio de
+                      estos links no es modificable.
                     </span>
                   </p>
-
-                  <div className="d-flex flex-column gap-2">
-                    {dynamicCategories.map((cat) => (
-                      <div key={cat.id} className="linker-dynamic-group">
-                        <div className="d-flex justify-content-between align-items-center mb-1">
-                          <span className="fw-semibold small">{cat.name}</span>
-                          <span className="badge bg-secondary">
-                            {cat.links?.length || 0}{" "}
-                            {(cat.links?.length || 0) === 1 ? "link" : "links"}
-                          </span>
-                        </div>
-                        {cat.links && cat.links.length > 0 ? (
-                          <ul className="linker-dynamic-links-list mb-0">
-                            {cat.links.map((link) => (
-                              <li key={link.id} className="text-truncate">
-                                {link.name}
-                              </li>
-                            ))}
-                          </ul>
-                        ) : (
-                          <p className="small text-muted mb-0">
-                            Sin links en esta categoría aún.
-                          </p>
-                        )}
-                      </div>
-                    ))}
-                  </div>
                 </div>
               )}
             </div>
