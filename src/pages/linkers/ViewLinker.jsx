@@ -233,6 +233,7 @@ export default function ViewLinker() {
       className="view-linker-page"
       style={{ "--theme-color": themeColor, "--theme-text": textColor }}
     >
+      <div className="view-linker-ambient" aria-hidden="true" />
       <div className="view-linker-container">
         {owner && (
           <div className="view-linker-owner">
