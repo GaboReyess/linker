@@ -24,7 +24,11 @@ export default function QuickCaptureModal({ isOpen, onClose }) {
     : "Tu cuenta";
 
   useEffect(() => {
-    if (isOpen && bookmarkletRef.current) {
+    if (!isOpen) {
+      setCopied(false);
+      return;
+    }
+    if (bookmarkletRef.current) {
       bookmarkletRef.current.setAttribute("href", bookmarkletHref);
     }
   }, [isOpen, bookmarkletHref]);

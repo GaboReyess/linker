@@ -27,19 +27,17 @@ export default function CreateLinkModal({
   const lastFetchedUrlRef = useRef("");
 
   useEffect(() => {
-    if (isOpen) {
-      setForm({
-        name: "",
-        link: "",
-        description: "",
-        favicon_url: "",
-        og_image_url: "",
-      });
-      setFetchingMeta(false);
-      setSubmitting(false);
-      setError(null);
-      lastFetchedUrlRef.current = "";
-    }
+    setForm({
+      name: "",
+      link: "",
+      description: "",
+      favicon_url: "",
+      og_image_url: "",
+    });
+    setFetchingMeta(false);
+    setSubmitting(false);
+    setError(null);
+    lastFetchedUrlRef.current = "";
   }, [isOpen]);
 
   const runMetadataFetch = async (urlValue, force = false) => {

@@ -23,13 +23,11 @@ export default function CreateCategoryModal({
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
-    if (isOpen) {
-      setName("");
-      setDescription("");
-      setPreviewColor(DEFAULT_COLOR);
-      setError(null);
-      setSubmitting(false);
-    }
+    setName("");
+    setDescription("");
+    setPreviewColor(DEFAULT_COLOR);
+    setError(null);
+    setSubmitting(false);
   }, [isOpen]);
 
   const handleClose = () => {

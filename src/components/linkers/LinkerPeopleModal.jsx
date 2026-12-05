@@ -85,8 +85,25 @@ export default function LinkerPeopleModal({
   }, [linker?.id, linker?.user_id, canManage]);
 
   useEffect(() => {
-    if (isOpen && linker?.id) {
+    if (!isOpen) {
+      setEmail("");
+      setRole("editor");
+      setInvitePermissions(DEFAULT_PERMISSIONS_BY_ROLE.editor);
+      setShowInvitePerms(false);
       setGeneratedInvite(null);
+      setCopiedToken(null);
+      setError(null);
+      setEditingMemberId(null);
+      return;
+    }
+
+    if (linker?.id) {
+      setEmail("");
+      setRole("editor");
+      setInvitePermissions(DEFAULT_PERMISSIONS_BY_ROLE.editor);
+      setShowInvitePerms(false);
+      setGeneratedInvite(null);
+      setCopiedToken(null);
       setError(null);
       setEditingMemberId(null);
       loadData();
