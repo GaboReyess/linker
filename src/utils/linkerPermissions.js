@@ -18,6 +18,7 @@ export const DEFAULT_PERMISSIONS_BY_ROLE = {
     can_create_sections: true,
     can_edit_own: true,
     can_edit_others: true,
+    can_reorder: true,
     can_link_dynamic_categories: true,
   },
   admin: {
@@ -25,6 +26,7 @@ export const DEFAULT_PERMISSIONS_BY_ROLE = {
     can_create_sections: true,
     can_edit_own: true,
     can_edit_others: true,
+    can_reorder: true,
     can_link_dynamic_categories: true,
   },
   editor: {
@@ -32,6 +34,7 @@ export const DEFAULT_PERMISSIONS_BY_ROLE = {
     can_create_sections: true,
     can_edit_own: true,
     can_edit_others: false,
+    can_reorder: false,
     can_link_dynamic_categories: false,
   },
   viewer: {
@@ -39,6 +42,7 @@ export const DEFAULT_PERMISSIONS_BY_ROLE = {
     can_create_sections: false,
     can_edit_own: false,
     can_edit_others: false,
+    can_reorder: false,
     can_link_dynamic_categories: false,
   },
 };
@@ -53,6 +57,7 @@ export const EDITOR_PRESETS = [
       can_create_sections: true,
       can_edit_own: true,
       can_edit_others: false,
+      can_reorder: false,
       can_link_dynamic_categories: false,
     },
   },
@@ -65,6 +70,7 @@ export const EDITOR_PRESETS = [
       can_create_sections: true,
       can_edit_own: true,
       can_edit_others: true,
+      can_reorder: true,
       can_link_dynamic_categories: false,
     },
   },
@@ -77,6 +83,7 @@ export const EDITOR_PRESETS = [
       can_create_sections: false,
       can_edit_own: true,
       can_edit_others: false,
+      can_reorder: false,
       can_link_dynamic_categories: false,
     },
   },
@@ -101,7 +108,12 @@ export const PERMISSION_LABELS = [
   {
     key: "can_edit_others",
     label: "Editar y eliminar bloques de otros",
-    description: "Modificar, reordenar o eliminar bloques de cualquier miembro.",
+    description: "Modificar o eliminar bloques de cualquier miembro.",
+  },
+  {
+    key: "can_reorder",
+    label: "Reordenar bloques y categorías",
+    description: "Mover de lugar links, bloques y categorías dinámicas.",
   },
   {
     key: "can_link_dynamic_categories",

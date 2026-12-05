@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { RefreshCw } from "lucide-react";
+import { Lock, RefreshCw } from "lucide-react";
 import { getFallbackFavicon } from "../../services/metadataService";
 
 const BLOCK_BADGES = {
@@ -166,6 +166,15 @@ export default function SortableBlocksList({
             </div>
 
             <div className="d-flex gap-1 align-items-center">
+              {!editable && (
+                <span
+                  className="text-muted px-1"
+                  title="Solo lectura (sin permiso para editar o quitar)"
+                  aria-label="Solo lectura"
+                >
+                  <Lock size={13} />
+                </span>
+              )}
               {editable && canToggleFeatured && onToggleFeatured && (
                 <button
                   type="button"

@@ -58,6 +58,7 @@ describe("linkerPermissions", () => {
     const full = {
       ...basic,
       can_edit_others: true,
+      can_reorder: true,
     };
     expect(detectEditorPreset(full)).toBe("full");
 

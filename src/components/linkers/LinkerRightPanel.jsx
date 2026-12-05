@@ -91,7 +91,14 @@ export default function LinkerRightPanel({
   };
 
   const staticCount = selectedItems.filter((i) => !i.isDynamicCategory).length;
-  const totalCount = staticCount + dynamicLinksCount;
+  const embeddedDynamicCount = selectedItems
+    .filter((i) => i.isDynamicCategory)
+    .reduce((total, item) => total + (item.links?.length || 0), 0);
+  const totalCount =
+    staticCount +
+    (selectedItems.some((i) => i.isDynamicCategory)
+      ? embeddedDynamicCount
+      : dynamicLinksCount);
 
   return (
     <div className="col-md-6 linker-editor-sticky-col">
