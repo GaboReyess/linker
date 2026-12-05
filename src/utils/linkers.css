@@ -1568,3 +1568,86 @@ body.dark .save-links-modal-footer {
     animation: none;
   }
 }
+
+/* =========================================================
+   Featured Card: Real Rotating Beam Border (transform: rotate)
+   ========================================================= */
+@keyframes featuredBorderRotate {
+  0% {
+    transform: translate(-50%, -50%) rotate(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(360deg);
+  }
+}
+
+.view-linker-featured-card {
+  position: relative;
+  padding: 1.5px;
+  border: none;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.3);
+}
+
+.view-linker-featured-card::before {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 220%;
+  aspect-ratio: 1;
+  padding: 0;
+  border-radius: 0;
+  -webkit-mask: none;
+  mask: none;
+  background: conic-gradient(
+    from 0deg,
+    transparent 0deg,
+    transparent 115deg,
+    color-mix(in srgb, var(--theme-color) 65%, transparent) 144deg,
+    var(--theme-color) 164deg,
+    #ffffff 172deg,
+    var(--theme-color) 178deg,
+    transparent 180deg,
+    transparent 295deg,
+    color-mix(in srgb, var(--theme-color) 65%, transparent) 324deg,
+    var(--theme-color) 344deg,
+    #ffffff 352deg,
+    var(--theme-color) 358deg,
+    transparent 360deg
+  );
+  transform: translate(-50%, -50%) rotate(0deg);
+  animation: featuredBorderRotate 3.8s linear infinite;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.view-linker-featured-inner {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  border-radius: 14.5px;
+  overflow: hidden;
+  background: color-mix(in srgb, #ffffff 6%, #0b0c10);
+  transition: background 0.25s ease;
+}
+
+.view-linker-featured-card:hover {
+  background: rgba(255, 255, 255, 0.16);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.38),
+    0 0 22px color-mix(in srgb, var(--theme-color) 28%, transparent);
+}
+
+.view-linker-featured-card:hover .view-linker-featured-inner {
+  background: color-mix(in srgb, var(--theme-color) 14%, #15171e);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .view-linker-featured-card::before {
+    animation: none;
+  }
+}
