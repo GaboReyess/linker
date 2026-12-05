@@ -945,3 +945,172 @@ body.dark .save-links-modal-footer {
   background: var(--bg-page);
   color: var(--text-primary);
 }
+
+/* =========================================================
+   Paquete 7 (US-030 / US-031): Personas, Invitaciones y Colaboradores
+   ========================================================= */
+.people-invite-box {
+  background: var(--bg-surface-alt, rgba(148, 163, 184, 0.08));
+  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.25));
+  border-radius: 12px;
+  padding: 0.9rem 1rem;
+}
+
+.people-perms-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+  gap: 0.5rem 0.9rem;
+}
+
+.people-perm-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  cursor: pointer;
+  margin: 0;
+}
+
+.people-perm-item .form-check-input {
+  margin-top: 0.2rem;
+  flex-shrink: 0;
+}
+
+.people-generated-link {
+  background: rgba(79, 70, 229, 0.08);
+  border: 1px solid rgba(79, 70, 229, 0.25);
+  border-radius: 10px;
+  padding: 0.65rem 0.8rem;
+}
+
+.people-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.people-row-wrapper {
+  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.25));
+  border-radius: 10px;
+  overflow: hidden;
+}
+
+.people-row-wrapper .people-row {
+  border: none;
+  border-radius: 0;
+}
+
+.people-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.6rem 0.8rem;
+  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.25));
+  border-radius: 10px;
+  flex-wrap: wrap;
+}
+
+.people-row-info {
+  min-width: 0;
+  flex: 1 1 200px;
+}
+
+.people-member-perms {
+  background: var(--bg-surface-alt, rgba(148, 163, 184, 0.08));
+  border-top: 1px solid var(--border-color, rgba(148, 163, 184, 0.2));
+  padding: 0.75rem 0.9rem;
+}
+
+.shared-invitations-banner {
+  background: rgba(79, 70, 229, 0.07);
+  border: 1px solid rgba(79, 70, 229, 0.24);
+  border-radius: 14px;
+  padding: 0.9rem 1rem;
+}
+
+.shared-invitation-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  background: var(--bg-surface, #fff);
+  border: 1px solid var(--border-color, rgba(148, 163, 184, 0.22));
+  border-radius: 10px;
+  padding: 0.55rem 0.75rem;
+  flex-wrap: wrap;
+}
+
+[data-theme="dark"] .shared-invitation-item {
+  background: rgba(15, 23, 42, 0.75);
+}
+
+.view-linker-others-btn {
+  background: none;
+  border: none;
+  padding: 0 2px;
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  opacity: 0.9;
+}
+
+.view-linker-others-btn:hover {
+  opacity: 1;
+}
+
+.view-linker-collab-popover {
+  align-self: flex-end;
+  width: min(300px, 100%);
+  background: rgba(255, 255, 255, 0.96);
+  color: #1e293b;
+  border-radius: 12px;
+  box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+  padding: 0.65rem 0.8rem;
+  margin-bottom: 0.75rem;
+  backdrop-filter: blur(8px);
+}
+
+.view-linker-collab-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.78rem;
+  font-weight: 700;
+  margin-bottom: 0.45rem;
+  padding-bottom: 0.35rem;
+  border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+.view-linker-collab-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  max-height: 220px;
+  overflow-y: auto;
+}
+
+.view-linker-collab-item {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.view-linker-collab-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.view-linker-collab-role {
+  font-size: 0.72rem;
+  color: #64748b;
+}

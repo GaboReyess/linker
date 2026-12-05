@@ -9,7 +9,9 @@ import QuickLinkInput from "../../components/linkers/QuickLinkInput";
 import DynamicCategoriesSelector from "../../components/linkers/DynamicCategoriesSelector";
 import CategoryLinksSelector from "../../components/linkers/CategoryLinksSelector";
 import RichBlockBuilder from "../../components/linkers/RichBlockBuilder";
+import { Users } from "lucide-react";
 import LinkerRightPanel from "../../components/linkers/LinkerRightPanel";
+import LinkerPeopleModal from "../../components/linkers/LinkerPeopleModal";
 import LinkerAccessSettings, {
   localDatetimeToIso,
   toLocalDatetimeInput,
@@ -40,6 +42,9 @@ export default function EditLinker() {
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [linkerRecord, setLinkerRecord] = useState(null);
+  const [currentUserId, setCurrentUserId] = useState(null);
+  const [showPeopleModal, setShowPeopleModal] = useState(false);
 
   useEffect(() => {
     document.title = "Linker | Editar Linker";
@@ -49,6 +54,7 @@ export default function EditLinker() {
   const loadLinkerData = async () => {
     const { data: { user } } = await supabase.auth.getUser();
     if (!user) return;
+    setCurrentUserId(user.id);
 
     const { data: linkerData, error: linkerError } = await supabase
       .from("linkers").select("*").eq("id", id).eq("user_id", user.id).single();
@@ -59,6 +65,7 @@ export default function EditLinker() {
       return;
     }
 
+    setLinkerRecord(linkerData);
     setTitle(linkerData.title);
     setSlug(linkerData.slug);
     setDescription(linkerData.description || "");
@@ -245,7 +252,29 @@ export default function EditLinker() {
 
   return (
     <PageContainer>
-      <PageHeader title="Editar Linker" sticky action={<button className="btn btn-outline-secondary" onClick={() => navigate("/linkers")}>Volver</button>} />
+      <PageHeader
+        title="Editar Linker"
+        sticky
+        action={
+          <div className="d-flex align-items-center gap-2">
+            <button
+              type="button"
+              className="btn btn-outline-primary d-inline-flex align-items-center gap-1"
+              onClick={() => setShowPeopleModal(true)}
+            >
+              <Users size={16} />
+              <span>Personas</span>
+            </button>
+            <button
+              type="button"
+              className="btn btn-outline-secondary"
+              onClick={() => navigate("/linkers")}
+            >
+              Volver
+            </button>
+          </div>
+        }
+      />
 
       <div className="row g-4 align-items-start">
         <div className="col-md-6">
@@ -337,6 +366,13 @@ export default function EditLinker() {
           expiresAt={expiresAt}
         />
       </div>
+      <LinkerPeopleModal
+        isOpen={showPeopleModal}
+        onClose={() => setShowPeopleModal(false)}
+        linker={linkerRecord}
+        currentUserId={currentUserId}
+        canManage={true}
+      />
     </PageContainer>
   );
 }

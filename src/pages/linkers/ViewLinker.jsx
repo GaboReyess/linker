@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import { useParams } from "react-router-dom";
 import { CalendarClock, Clock, Lock } from "lucide-react";
 import { supabase } from "../../services/supabaseClient";
+import { fetchPublicCollaborators } from "../../services/collaborationService";
+import { ROLE_LABELS } from "../../utils/linkerPermissions";
 import { getTextColor } from "../../utils/colorUtils";
 import UserAvatar from "../../components/ui/UserAvatar";
 import "../../utils/linkers.css";
@@ -39,6 +41,8 @@ export default function ViewLinker() {
   const [linker, setLinker] = useState(null);
   const [items, setItems] = useState([]);
   const [owner, setOwner] = useState(null);
+  const [collaborators, setCollaborators] = useState([]);
+  const [showCollabList, setShowCollabList] = useState(false);
   const [loading, setLoading] = useState(true);
   const [notFound, setNotFound] = useState(false);
 
@@ -83,6 +87,13 @@ export default function ViewLinker() {
         profileData = fallbackProfile;
       }
       if (profileData) setOwner(profileData);
+
+      try {
+        const collabList = await fetchPublicCollaborators(linkerData.id);
+        setCollaborators(collabList);
+      } catch {
+        setCollaborators([]);
+      }
 
       const { data: accessResult, error: accessError } = await supabase.rpc(
         "verify_linker_access",
@@ -212,7 +223,22 @@ export default function ViewLinker() {
           <div className="view-linker-owner">
             <div className="view-linker-owner-info">
               <span className="view-linker-owner-label">creado por</span>
-              <span className="view-linker-owner-name">{ownerName}</span>
+              <span className="view-linker-owner-name">
+                {ownerName}
+                {collaborators.length > 0 && (
+                  <>
+                    {" "}
+                    <button
+                      type="button"
+                      className="view-linker-others-btn"
+                      onClick={() => setShowCollabList((prev) => !prev)}
+                      aria-expanded={showCollabList}
+                    >
+                      y otros
+                    </button>
+                  </>
+                )}
+              </span>
             </div>
             <UserAvatar
               src={owner.photo_url}
@@ -220,6 +246,49 @@ export default function ViewLinker() {
               size={40}
               className="view-linker-owner-photo"
             />
+          </div>
+        )}
+
+        {owner && showCollabList && collaborators.length > 0 && (
+          <div
+            className="view-linker-collab-popover"
+            role="dialog"
+            aria-label="Colaboradores del Linker"
+          >
+            <div className="view-linker-collab-header">
+              <span>Colaboradores ({collaborators.length})</span>
+              <button
+                type="button"
+                className="btn-close btn-close-sm"
+                aria-label="Cerrar"
+                onClick={() => setShowCollabList(false)}
+              />
+            </div>
+            <ul className="view-linker-collab-list">
+              {collaborators.map((collab) => {
+                const collabName =
+                  [collab.name, collab.lastname]
+                    .filter(Boolean)
+                    .join(" ") || "Colaborador";
+                return (
+                  <li key={collab.user_id} className="view-linker-collab-item">
+                    <UserAvatar
+                      src={collab.photo_url}
+                      alt={collabName}
+                      size={28}
+                    />
+                    <div className="min-w-0 flex-grow-1">
+                      <div className="view-linker-collab-name">
+                        {collabName}
+                      </div>
+                      <div className="view-linker-collab-role">
+                        {ROLE_LABELS[collab.role] || collab.role}
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         )}
 
