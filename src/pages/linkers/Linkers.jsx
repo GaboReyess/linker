@@ -5,6 +5,7 @@ import { useTheme } from "../../context/ThemeProvider";
 import { useAppData } from "../../context/dataContext";
 import "../../utils/linkers.css";
 import LinkerCard from "../../components/linkers/LinkerCard";
+import LinkerPeopleModal from "../../components/linkers/LinkerPeopleModal";
 import QrShareModal from "../../components/ui/QrShareModal";
 import PageContainer from "../../components/ui/PageContainer";
 import PageHeader from "../../components/ui/PageHeader";
@@ -15,10 +16,15 @@ export default function Linkers() {
   const { linkers, loadingLinkers, ensureLinkers, removeLinker } = useAppData();
   const [copiedId, setCopiedId] = useState(null);
   const [qrLinker, setQrLinker] = useState(null);
+  const [peopleLinker, setPeopleLinker] = useState(null);
+  const [currentUserId, setCurrentUserId] = useState(null);
 
   useEffect(() => {
     document.title = "Linker | Mis Linkers";
     ensureLinkers();
+    supabase?.auth?.getUser?.().then((res) => {
+      setCurrentUserId(res?.data?.user?.id || null);
+    });
   }, [ensureLinkers]);
 
   const isLoading = linkers === null && loadingLinkers;
@@ -70,6 +76,7 @@ export default function Linkers() {
                 copiedId={copiedId}
                 onCopy={copyLink}
                 onQr={(item) => setQrLinker(item)}
+                onPeople={(item) => setPeopleLinker(item)}
                 onEdit={(id) => navigate(`/linkers/${id}/edit`)}
                 onDelete={handleDelete}
               />
@@ -83,6 +90,13 @@ export default function Linkers() {
         url={qrLinker ? window.location.origin + "/l/" + qrLinker.slug : ""}
         title={qrLinker?.title || ""}
         initialColor={qrLinker?.theme_color || "#4F46E5"}
+      />
+      <LinkerPeopleModal
+        isOpen={Boolean(peopleLinker)}
+        onClose={() => setPeopleLinker(null)}
+        linker={peopleLinker}
+        currentUserId={currentUserId}
+        canManage={true}
       />
     </PageContainer>
   );

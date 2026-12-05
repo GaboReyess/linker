@@ -5,8 +5,9 @@ import {
   faExternalLinkAlt,
   faTrash,
 } from "@fortawesome/free-solid-svg-icons";
-import { QrCode } from "lucide-react";
+import { QrCode, Users } from "lucide-react";
 import { getTextColor } from "../../utils/colorUtils";
+import { ROLE_LABELS } from "../../utils/linkerPermissions";
 import LinkerStatusBadges from "./LinkerStatusBadges";
 
 export default function LinkerCard({
@@ -15,6 +16,7 @@ export default function LinkerCard({
   copiedId,
   onCopy,
   onQr,
+  onPeople,
   onEdit,
   onDelete,
   canEdit = true,
@@ -50,8 +52,21 @@ export default function LinkerCard({
             {linker.itemCount ?? 0}{" "}
             {(linker.itemCount ?? 0) === 1 ? "link" : "links"}
           </span>
+          {linker.isCollaborative && linker.myRole && (
+            <span className="badge bg-primary-subtle text-primary-emphasis border border-primary-subtle">
+              {ROLE_LABELS[linker.myRole] || linker.myRole}
+            </span>
+          )}
           <LinkerStatusBadges linker={linker} />
         </div>
+        {linker.isCollaborative && linker.ownerProfile && (
+          <div className="small text-muted mt-2">
+            De{" "}
+            {[linker.ownerProfile.name, linker.ownerProfile.lastname]
+              .filter(Boolean)
+              .join(" ") || "Usuario"}
+          </div>
+        )}
       </div>
 
       <div className="linker-card-actions">
@@ -76,6 +91,18 @@ export default function LinkerCard({
             aria-label="Compartir y código QR"
           >
             <QrCode size={14} />
+          </button>
+        )}
+
+        {onPeople && (
+          <button
+            type="button"
+            className="btn btn-sm btn-outline-secondary"
+            onClick={() => onPeople(linker)}
+            title="Personas y permisos"
+            aria-label="Personas y permisos"
+          >
+            <Users size={14} />
           </button>
         )}
 
