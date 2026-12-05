@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
 import { ThemeProvider } from "../context/ThemeProvider";
 import Landing from "../pages/public/Landing";
-import PrivacyPolicy from "../pages/public/PrivacyPolicy";
+import DataPolicy from "../pages/public/DataPolicy";
 import TermsOfService from "../pages/public/TermsOfService";
 
 describe("Public Landing and Legal pages", () => {
@@ -34,7 +34,7 @@ describe("Public Landing and Legal pages", () => {
     render(
       <MemoryRouter>
         <ThemeProvider>
-          <PrivacyPolicy />
+          <DataPolicy />
         </ThemeProvider>
       </MemoryRouter>
     );
