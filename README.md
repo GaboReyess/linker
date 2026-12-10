@@ -1,4 +1,4 @@
-# Linker (`v0.8.2`)
+# Linker (`v0.8.3`)
 
 **Linker** es un gestor personal de enlaces y constructor de murales compartibles (**Linkers**) con URLs amigables (`/l/:slug`), control de acceso, sincronización dinámica y herramientas de productividad.
 

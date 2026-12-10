@@ -964,6 +964,9 @@ export default function EditLinker() {
       </div>
 
       <LinkerMobileSaveBar
+        activeTab={isOwnerOrAdmin ? mobileTab : mobileTab === "info" ? "content" : mobileTab}
+        onTabChange={setMobileTab}
+        showInfoTab={isOwnerOrAdmin}
         itemCount={selectedItems.length}
         saving={saving}
         submitLabel="Guardar Cambios"
