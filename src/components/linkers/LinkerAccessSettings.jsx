@@ -69,10 +69,15 @@ export default function LinkerAccessSettings({
 
   return (
     <div className="app-card p-4 mb-4 w-100">
-      <div className="d-flex align-items-center gap-2 mb-3">
+      <div className="d-flex align-items-center gap-2 mb-1">
         <Lock size={18} aria-hidden="true" />
         <h5 className="mb-0">Privacidad y vigencia</h5>
+        <span className="badge bg-secondary-subtle text-secondary-emphasis ms-auto">Opcional</span>
       </div>
+
+      <small className="form-text text-muted d-block mb-3">
+        Por defecto tu Linker es público y sin fecha límite. Configura esto solo si quieres pedir un PIN o ponerle fechas.
+      </small>
 
       <div className="mb-3">
         <label className="form-label d-block">Visibilidad del Linker</label>
@@ -97,6 +102,9 @@ export default function LinkerAccessSettings({
             Privado (PIN / contraseña)
           </button>
         </div>
+        <small className="form-text text-muted d-block mt-1">
+          Público: cualquiera con el enlace puede verlo. Privado: pide un PIN o contraseña para entrar.
+        </small>
       </div>
 
       {isProtected && (
@@ -140,6 +148,9 @@ export default function LinkerAccessSettings({
         <CalendarClock size={16} aria-hidden="true" />
         <span className="fw-semibold small">Vigencia temporal (opcional)</span>
       </div>
+      <small className="form-text text-muted d-block mb-2">
+        Define entre qué fechas estará visible el Linker. Si lo dejas vacío, nunca caduca.
+      </small>
 
       <div className="row g-2 mb-2">
         <div className="col-sm-6">
