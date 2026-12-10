@@ -1,5 +1,5 @@
 /**
- * Mobile navigation tabs and sticky save bar for CreateLinker / EditLinker.
+ * Mobile navigation tabs and guided bottom bar for CreateLinker / EditLinker.
  * Keeps desktop 2-column layout untouched while reducing mobile scroll.
  */
 export function LinkerMobileTabs({
@@ -72,35 +72,80 @@ export function LinkerContentSourcePills({ sources, activeSource, onChange }) {
 }
 
 /**
- * Sticky bottom action bar on mobile so Save is always reachable.
+ * Sticky bottom guided bar on mobile: shows "Siguiente" on early steps
+ * and only reveals the final Save/Create action on the Revisar step.
  */
 export function LinkerMobileSaveBar({
+  activeTab = "review",
+  onTabChange,
+  showInfoTab = true,
   itemCount = 0,
   saving = false,
   submitLabel = "Guardar",
   error = null,
   onSave,
 }) {
+  const isReview = activeTab === "review";
+
   return (
     <div className="d-md-none linker-mobile-save-bar">
-      {error && (
-        <div className="text-danger small mb-1 text-truncate" title={error}>
+      {isReview && error && (
+        <div className="alert alert-danger py-2 px-3 small mb-2 linker-mobile-error">
           {error}
         </div>
       )}
-      <div className="d-flex align-items-center justify-content-between gap-2">
-        <span className="small text-muted">
-          {itemCount} {itemCount === 1 ? "bloque" : "bloques"}
-        </span>
-        <button
-          type="button"
-          className="btn btn-primary btn-sm px-4"
-          disabled={saving}
-          onClick={onSave}
-        >
-          {saving ? "Guardando..." : submitLabel}
-        </button>
-      </div>
+
+      {activeTab === "info" && showInfoTab ? (
+        <div className="d-flex align-items-center justify-content-between gap-2">
+          <span className="small text-muted">Paso 1 de 3</span>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm px-3"
+            onClick={() => onTabChange?.("content")}
+          >
+            Siguiente: Contenido →
+          </button>
+        </div>
+      ) : activeTab === "content" ? (
+        <div className="d-flex align-items-center justify-content-between gap-2">
+          {showInfoTab ? (
+            <button
+              type="button"
+              className="btn btn-outline-secondary btn-sm"
+              onClick={() => onTabChange?.("info")}
+            >
+              ← Datos
+            </button>
+          ) : (
+            <span className="small text-muted">Paso 1 de 2</span>
+          )}
+          <button
+            type="button"
+            className="btn btn-primary btn-sm px-3"
+            onClick={() => onTabChange?.("review")}
+          >
+            Siguiente: Revisar ({itemCount}) →
+          </button>
+        </div>
+      ) : (
+        <div className="d-flex align-items-center justify-content-between gap-2">
+          <button
+            type="button"
+            className="btn btn-outline-secondary btn-sm"
+            onClick={() => onTabChange?.("content")}
+          >
+            ← Contenido
+          </button>
+          <button
+            type="button"
+            className="btn btn-primary btn-sm px-4"
+            disabled={saving}
+            onClick={onSave}
+          >
+            {saving ? "Guardando..." : submitLabel}
+          </button>
+        </div>
+      )}
     </div>
   );
 }

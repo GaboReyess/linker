@@ -481,6 +481,8 @@ export default function CreateLinker() {
       </div>
 
       <LinkerMobileSaveBar
+        activeTab={mobileTab}
+        onTabChange={setMobileTab}
         itemCount={selectedItems.length + dynamicCategoryIds.length}
         saving={saving}
         submitLabel="Crear Linker"
