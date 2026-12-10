@@ -599,7 +599,11 @@ export default function EditLinker() {
       }
     }
 
-    if (userPermissions.can_link_dynamic_categories || isOwnerOrAdmin) {
+    if (
+      userPermissions.can_link_dynamic_categories ||
+      userPermissions.can_edit_others ||
+      isOwnerOrAdmin
+    ) {
       const prevSet = new Set(initialDynCatIdsRef.current);
       const allDynEntries = selectedItems
         .map((item, index) => ({ item, index }))
