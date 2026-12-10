@@ -375,7 +375,7 @@ export default function CreateLinker() {
               <input type="text" className="form-control" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Mi Portfolio" maxLength={50} />
             </div>
             <div className="mb-3">
-              <label className="form-label">Slug (URL)</label>
+              <label className="form-label">Slug (URL) <span className="text-muted fw-normal small">(opcional)</span></label>
               <div className="input-group">
                 <span className="input-group-text">/l/</span>
                 <input type="text" className="form-control" value={slug} onChange={(e) => { setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "")); setSlugEdited(true); }} placeholder="mi-portfolio" />
@@ -383,11 +383,11 @@ export default function CreateLinker() {
               <small className="form-text text-muted">Este será el link que compartirás</small>
             </div>
             <div className="mb-3">
-              <label className="form-label">Descripción</label>
+              <label className="form-label">Descripción <span className="text-muted fw-normal small">(opcional)</span></label>
               <textarea className="form-control" value={description} onChange={(e) => setDescription(e.target.value)} rows={2} maxLength={100} placeholder="Una breve descripción..." />
             </div>
             <div className="mb-3">
-              <label className="form-label">Color del Linker</label>
+              <label className="form-label">Color del Linker <span className="text-muted fw-normal small">(opcional)</span></label>
               <div className="d-flex align-items-center gap-3">
                 <input type="color" value={themeColor} onChange={(e) => setThemeColor(e.target.value)} style={{ width: 50, height: 40, border: "none", cursor: "pointer", borderRadius: 6 }} />
                 <span className="form-text text-muted">{themeColor}</span>
