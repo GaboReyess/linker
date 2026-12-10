@@ -1885,3 +1885,88 @@ body.dark .linker-action-btn--danger:hover {
     transition: none;
   }
 }
+
+
+/* Mini vista previa en RichBlockBuilder */
+.rich-block-example {
+  width: 100%;
+  min-width: 0;
+}
+
+.rich-block-example-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 500;
+  color: var(--text-muted, #64748b);
+  margin-bottom: 6px;
+}
+
+.rich-block-example-tag {
+  font-size: 0.7rem;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(79, 70, 229, 0.12);
+  color: #4f46e5;
+}
+
+.rich-block-example-stage {
+  position: relative;
+  overflow: hidden;
+  width: 100%;
+  min-width: 0;
+  background: #0f0f13;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  padding: 14px 12px;
+  pointer-events: none;
+  word-break: break-word;
+  overflow-wrap: anywhere;
+}
+
+.rich-block-example-stage::before {
+  content: "";
+  position: absolute;
+  top: -40px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 220px;
+  height: 140px;
+  background: var(--theme-color, #4f46e5);
+  filter: blur(70px);
+  opacity: 0.22;
+  pointer-events: none;
+}
+
+.rich-block-example-stage > * {
+  position: relative;
+  z-index: 1;
+}
+
+.rich-block-example-stage .view-linker-section-header {
+  margin-top: 0;
+  margin-bottom: 0;
+}
+
+.rich-block-example-stage .view-linker-link,
+.rich-block-example-stage .view-linker-featured-card,
+.rich-block-example-stage .view-linker-text-block {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.rich-block-example-stage .view-linker-link-name,
+.rich-block-example-stage .view-linker-featured-title {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 576px) {
+  .rich-block-example-stage {
+    padding: 10px;
+  }
+}
