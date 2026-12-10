@@ -2036,3 +2036,7 @@ body.dark .linker-action-btn--danger:hover {
   border-top: 1px solid var(--border-subtle, rgba(148, 163, 184, 0.3));
   box-shadow: 0 -4px 16px rgba(0, 0, 0, 0.08);
 }
+.linker-mobile-error {
+  overflow-wrap: anywhere;
+  white-space: normal;
+}
