@@ -412,7 +412,7 @@ export default function CreateLinker() {
             subtitle="Este link solo se guardará en el Linker, no en tus categorías."
           />
 
-          <RichBlockBuilder onAdd={addRichBlock} />
+          <RichBlockBuilder onAdd={addRichBlock} themeColor={themeColor} />
         </div>
 
         <LinkerRightPanel
