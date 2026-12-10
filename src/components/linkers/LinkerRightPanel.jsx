@@ -25,6 +25,7 @@ export default function LinkerRightPanel({
   isProtected,
   startsAt,
   expiresAt,
+  className = "",
   canEditItem,
   canReorder = true,
   authorMap,
@@ -101,7 +102,7 @@ export default function LinkerRightPanel({
       : dynamicLinksCount);
 
   return (
-    <div className="col-md-6 linker-editor-sticky-col">
+    <div className={`col-md-6 linker-editor-sticky-col ${className}`.trim()}>
       <div className="app-card p-4 mb-3 w-100">
         <div className="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
           <h5 className="mb-0 d-flex align-items-center">

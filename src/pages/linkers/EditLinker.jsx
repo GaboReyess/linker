@@ -16,6 +16,11 @@ import DynamicCategoriesSelector from "../../components/linkers/DynamicCategorie
 import CategoryLinksSelector from "../../components/linkers/CategoryLinksSelector";
 import RichBlockBuilder from "../../components/linkers/RichBlockBuilder";
 import LinkerRightPanel from "../../components/linkers/LinkerRightPanel";
+import {
+  LinkerContentSourcePills,
+  LinkerMobileSaveBar,
+  LinkerMobileTabs,
+} from "../../components/linkers/LinkerMobileNav";
 import LinkerPeopleModal from "../../components/linkers/LinkerPeopleModal";
 import LinkerAccessSettings, {
   localDatetimeToIso,
@@ -59,6 +64,8 @@ export default function EditLinker() {
   );
   const [authorMap, setAuthorMap] = useState({});
   const [showPeopleModal, setShowPeopleModal] = useState(false);
+  const [mobileTab, setMobileTab] = useState("info");
+  const [contentMode, setContentMode] = useState("links");
 
   const loadLinkerData = useCallback(async () => {
     setLoading(true);
@@ -731,6 +738,7 @@ export default function EditLinker() {
     <PageContainer>
       <PageHeader
         title="Editar Linker"
+        subtitle="Edita esta página compartible (/l/...) y organiza sus enlaces o bloques."
         sticky
         action={
           <div className="d-flex align-items-center gap-2">
@@ -767,8 +775,16 @@ export default function EditLinker() {
         </div>
       )}
 
+      <LinkerMobileTabs
+        activeTab={isOwnerOrAdmin ? mobileTab : mobileTab === "info" ? "content" : mobileTab}
+        onChange={setMobileTab}
+        itemCount={selectedItems.length}
+        showInfoTab={isOwnerOrAdmin}
+      />
+
       <div className="row g-4 align-items-start">
         <div className="col-md-6">
+          <div className={(!isOwnerOrAdmin || mobileTab === "info") ? "" : "d-none d-md-block"}>
           {isOwnerOrAdmin ? (
             <>
               <div className="app-card p-4 mb-4 w-100">
@@ -857,6 +873,20 @@ export default function EditLinker() {
             </div>
           )}
 
+          </div>
+
+          <div className={(mobileTab === "content" || (!isOwnerOrAdmin && mobileTab === "info")) ? "" : "d-none d-md-block"}>
+            <LinkerContentSourcePills
+              activeSource={contentMode}
+              onChange={setContentMode}
+              sources={[
+                ...(userPermissions.can_create_links ? [{ id: "links", label: "Mis links" }] : []),
+                ...(userPermissions.can_link_dynamic_categories ? [{ id: "dynamic", label: "Cat. dinámica" }] : []),
+                ...(userPermissions.can_create_links ? [{ id: "quick", label: "Link rápido" }] : []),
+                ...((userPermissions.can_create_links || userPermissions.can_create_sections) ? [{ id: "rich", label: "Bloque rico" }] : []),
+              ]}
+            />
+            <div className={contentMode === "links" ? "" : "d-none d-md-block"}>
           {userPermissions.can_create_links && (
             <CategoryLinksSelector
               title="Agregar más links"
@@ -871,6 +901,8 @@ export default function EditLinker() {
             />
           )}
 
+            </div>
+            <div className={contentMode === "dynamic" ? "" : "d-none d-md-block"}>
           {userPermissions.can_link_dynamic_categories && (
             <DynamicCategoriesSelector
               categories={categories}
@@ -880,6 +912,8 @@ export default function EditLinker() {
             />
           )}
 
+            </div>
+            <div className={contentMode === "quick" ? "" : "d-none d-md-block"}>
           {userPermissions.can_create_links && (
             <QuickLinkInput
               onAdd={addQuickLink}
@@ -887,6 +921,8 @@ export default function EditLinker() {
             />
           )}
 
+            </div>
+            <div className={contentMode === "rich" ? "" : "d-none d-md-block"}>
           {(userPermissions.can_create_links ||
             userPermissions.can_create_sections) && (
             <RichBlockBuilder
@@ -896,9 +932,12 @@ export default function EditLinker() {
               canCreateSections={Boolean(userPermissions.can_create_sections)}
             />
           )}
+            </div>
+          </div>
         </div>
 
         <LinkerRightPanel
+          className={mobileTab === "review" ? "" : "d-none d-md-block"}
           panelTitle="Links del Linker"
           emptyText="No hay links. Agrega algunos de tus categorías o crea nuevos."
           submitLabel="Guardar Cambios"
@@ -923,6 +962,14 @@ export default function EditLinker() {
           authorMap={authorMap}
         />
       </div>
+
+      <LinkerMobileSaveBar
+        itemCount={selectedItems.length}
+        saving={saving}
+        submitLabel="Guardar Cambios"
+        error={error}
+        onSave={handleSave}
+      />
 
       <LinkerPeopleModal
         isOpen={showPeopleModal}
