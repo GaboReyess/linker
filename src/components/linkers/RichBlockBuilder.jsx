@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { getTextColor } from "../../utils/colorUtils";
+import LinkerBlockRenderer from "./LinkerBlockRenderer";
 import { fetchLinkMetadata, getSafeHref, isValidHttpUrl } from "../../services/metadataService";
 
 const BLOCK_TYPES = [
@@ -21,6 +23,7 @@ export default function RichBlockBuilder({
   onAdd,
   canCreateLinks = true,
   canCreateSections = true,
+  themeColor = "#4F46E5",
 }) {
   const availableTypes = BLOCK_TYPES.filter((t) =>
     t.value === "section_header" ? canCreateSections : canCreateLinks
@@ -123,6 +126,65 @@ export default function RichBlockBuilder({
 
   const activeAction = ACTION_PREFIXES.find((a) => a.prefix === actionScheme) || ACTION_PREFIXES[0];
 
+  const effectiveColor = themeColor || "#4F46E5";
+  const textColor = getTextColor(effectiveColor);
+  const hasCustomPreview = Boolean(
+    name.trim() || description.trim() || url.trim() || ogImageUrl
+  );
+
+  const previewItem = useMemo(() => {
+    if (blockType === "section_header") {
+      return {
+        id: "rich-preview",
+        block_type: "section_header",
+        name: name.trim() || "Mis redes y contacto",
+      };
+    }
+
+    if (blockType === "text_block") {
+      return {
+        id: "rich-preview",
+        block_type: "text_block",
+        name: name.trim() || "Sobre mí",
+        description:
+          description.trim() ||
+          "Aquí puedes escribir una breve bio, bienvenida o nota para quienes visiten tu Linker.",
+      };
+    }
+
+    if (blockType === "action_button") {
+      const defaultTitle =
+        actionScheme === "mailto:"
+          ? "Enviar correo"
+          : actionScheme === "tel:"
+            ? "Llamar ahora"
+            : "Escribir por WhatsApp";
+      const defaultTarget =
+        actionScheme === "mailto:" ? "hola@ejemplo.com" : "573001234567";
+      const rawTarget = url.trim() || defaultTarget;
+      const previewUrl = rawTarget.startsWith(actionScheme)
+        ? rawTarget
+        : actionScheme + rawTarget;
+      return {
+        id: "rich-preview",
+        block_type: "action_button",
+        name: name.trim() || defaultTitle,
+        url: previewUrl,
+      };
+    }
+
+    return {
+      id: "rich-preview",
+      block_type: "featured_card",
+      name: name.trim() || "Mi proyecto destacado",
+      description:
+        description.trim() ||
+        "Tarjeta visual con título, descripción e imagen para resaltar un enlace importante.",
+      url: isValidHttpUrl(url) ? url.trim() : "https://ejemplo.com",
+      og_image_url: ogImageUrl || "",
+    };
+  }, [blockType, name, description, url, actionScheme, ogImageUrl]);
+
   if (availableTypes.length === 0) return null;
 
   return (
@@ -147,6 +209,25 @@ export default function RichBlockBuilder({
             </option>
           ))}
         </select>
+      </div>
+
+      <div className="rich-block-example mb-3">
+        <div className="rich-block-example-header">
+          <span>Así se verá en tu Linker</span>
+          {!hasCustomPreview && (
+            <span className="rich-block-example-tag">Ejemplo</span>
+          )}
+        </div>
+        <div
+          className="rich-block-example-stage"
+          style={{
+            "--theme-color": effectiveColor,
+            "--theme-text": textColor,
+          }}
+          aria-hidden="true"
+        >
+          <LinkerBlockRenderer item={previewItem} />
+        </div>
       </div>
 
       {blockType === "action_button" && (

@@ -891,6 +891,7 @@ export default function EditLinker() {
             userPermissions.can_create_sections) && (
             <RichBlockBuilder
               onAdd={addRichBlock}
+              themeColor={themeColor}
               canCreateLinks={Boolean(userPermissions.can_create_links)}
               canCreateSections={Boolean(userPermissions.can_create_sections)}
             />
