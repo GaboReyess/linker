@@ -230,7 +230,7 @@ export default function EditLinker() {
         .map((d) => d.category_id)
         .filter((cid) => !myCatIdsSet.has(cid));
 
-      initialDynCatIdsRef.current = myLinked;
+      initialDynCatIdsRef.current = dynLinks.map((d) => d.category_id);
       setDynamicCategoryIds(myLinked);
       setOtherDynamicCategoryIds(othersLinked);
 
@@ -380,9 +380,15 @@ export default function EditLinker() {
       const target = prev.find((item) => item.tempId === tempId);
       if (target && !canEditItem(target)) return prev;
       if (target?.isDynamicCategory) {
-        setDynamicCategoryIds((ids) =>
-          ids.filter((cid) => cid !== target.category_id)
-        );
+        if (target.isExternalDynamic) {
+          setOtherDynamicCategoryIds((ids) =>
+            ids.filter((cid) => cid !== target.category_id)
+          );
+        } else {
+          setDynamicCategoryIds((ids) =>
+            ids.filter((cid) => cid !== target.category_id)
+          );
+        }
       }
       return prev.filter((item) => item.tempId !== tempId);
     });
@@ -392,7 +398,10 @@ export default function EditLinker() {
     const nextSet = new Set(nextIds);
     setSelectedItems((prev) => {
       const kept = prev.filter(
-        (item) => !item.isDynamicCategory || nextSet.has(item.category_id)
+        (item) =>
+          !item.isDynamicCategory ||
+          item.isExternalDynamic ||
+          nextSet.has(item.category_id)
       );
       const existingDynIds = new Set(
         kept.filter((i) => i.isDynamicCategory).map((i) => i.category_id)
@@ -590,14 +599,19 @@ export default function EditLinker() {
       }
     }
 
-    if (userPermissions.can_link_dynamic_categories) {
+    if (userPermissions.can_link_dynamic_categories || isOwnerOrAdmin) {
       const prevSet = new Set(initialDynCatIdsRef.current);
-      const dynEntries = selectedItems
+      const allDynEntries = selectedItems
         .map((item, index) => ({ item, index }))
-        .filter(({ item }) => item.isDynamicCategory && !item.isExternalDynamic);
-      const nextSet = new Set(dynEntries.map(({ item }) => item.category_id));
+        .filter(({ item }) => item.isDynamicCategory);
+      const allNextSet = new Set(
+        allDynEntries.map(({ item }) => item.category_id)
+      );
+      const dynEntries = allDynEntries.filter(
+        ({ item }) => !item.isExternalDynamic
+      );
       const removedCats = initialDynCatIdsRef.current.filter(
-        (cid) => !nextSet.has(cid)
+        (cid) => !allNextSet.has(cid)
       );
       const addedEntries = dynEntries.filter(
         ({ item }) => !prevSet.has(item.category_id)
