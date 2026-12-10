@@ -229,11 +229,11 @@ export default function LinkerRightPanel({
         )}
       </div>
 
-      {error && <div className="alert alert-danger">{error}</div>}
+      {error && <div className="alert alert-danger d-none d-md-block">{error}</div>}
 
       <button
         type="button"
-        className="btn btn-primary w-100 py-2 fw-bold"
+        className="btn btn-primary w-100 py-2 fw-bold d-none d-md-block"
         onClick={onSave}
         disabled={saving}
       >
