@@ -13,7 +13,7 @@ import {
 import "../../utils/linksfromcategory.css";
 import CreateLinkModal from "../../components/category/CreateLinkModal";
 import QrShareModal from "../../components/ui/QrShareModal";
-import { Activity, QrCode } from "lucide-react";
+import { Activity, ArrowLeft, Plus, QrCode } from "lucide-react";
 import LinkHealthBadge from "../../components/ui/LinkHealthBadge";
 import { checkLinksHealth } from "../../services/healthCheckService";
 
@@ -33,17 +33,17 @@ export default function LinksfromCategory() {
   const [links, setLinks] = useState([]);
   const [category, setCategory] = useState(null);
   const [loading, setLoading] = useState(true);
-  const [hoveredLink, setHoveredLink] = useState(null);
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [qrLink, setQrLink] = useState(null);
   const [healthResults, setHealthResults] = useState({});
   const [checkingHealth, setCheckingHealth] = useState(false);
- const [view, setView] = useState(
-    localStorage.getItem('preferredView') || 'cards'
+  const [view, setView] = useState(
+    localStorage.getItem("preferredView") || "cards"
   );
-    const changeView = (newView) => {
+
+  const changeView = (newView) => {
     setView(newView);
-    localStorage.setItem('preferredView', newView);
+    localStorage.setItem("preferredView", newView);
   };
 
   useEffect(() => {
@@ -84,7 +84,7 @@ export default function LinksfromCategory() {
       document.title = `${category.name} | Links`;
     }
   }, [category]);
-//Eliminación de enlaces
+
   const handleCheckHealth = async () => {
     if (links.length === 0 || checkingHealth) return;
     setCheckingHealth(true);
@@ -109,31 +109,77 @@ export default function LinksfromCategory() {
         console.error(error);
       } else {
         alert("Enlace eliminado con éxito.");
-        setLinks(links.filter((link) => link.id !== linkId));
+        setLinks((prev) => prev.filter((link) => link.id !== linkId));
       }
     }
   };
-//Renderizado de enlaces en vista de card
+
+  const openQr = (e, linkId) => {
+    e.preventDefault();
+    e.stopPropagation();
+    const found = links.find((l) => l.id === linkId);
+    if (found) setQrLink(found);
+  };
+
+  const goToEdit = (e, linkId) => {
+    e.preventDefault();
+    e.stopPropagation();
+    navigate(`/categories/${id}/edit-link/${linkId}`);
+  };
+
+  const triggerDelete = (e, linkId) => {
+    e.preventDefault();
+    e.stopPropagation();
+    handleDelete(linkId);
+  };
+
+  const renderActionsCard = (linkId) => (
+    <div className="action-buttons">
+      <button
+        type="button"
+        className="icon-btn"
+        title="Código QR"
+        aria-label="Código QR"
+        onClick={(e) => openQr(e, linkId)}
+      >
+        <QrCode size={14} />
+      </button>
+      <button
+        type="button"
+        className="icon-btn edit-btn"
+        title="Editar"
+        aria-label="Editar enlace"
+        onClick={(e) => goToEdit(e, linkId)}
+      >
+        <FontAwesomeIcon icon={faEdit} />
+      </button>
+      <button
+        type="button"
+        className="icon-btn delete-btn"
+        title="Eliminar"
+        aria-label="Eliminar enlace"
+        onClick={(e) => triggerDelete(e, linkId)}
+      >
+        <FontAwesomeIcon icon={faTrash} />
+      </button>
+    </div>
+  );
+
   const renderCardView = () => (
-    <div className="row row-cols-1 row-cols-md-3 g-3">
+    <div className="row row-cols-1 row-cols-sm-2 row-cols-lg-3 g-3">
       {links.map((link) => (
-        <div
-          key={link.id}
-          className="col"
-          onMouseEnter={() => setHoveredLink(link.id)}
-          onMouseLeave={() => setHoveredLink(null)}
-        >
-          <div className="card link-card position-relative">
+        <div key={link.id} className="col">
+          <div className="card link-card position-relative h-100">
             <a
               href={link.link}
-              className="card-body text-decoration-none d-flex align-items-center gap-3"
+              className="card-body text-decoration-none d-flex align-items-center gap-3 h-100"
               target="_blank"
               rel="noopener noreferrer"
-              style={{ height: "100%" }}
             >
               <img
                 src={link.favicon_url || getFaviconUrl(link.link)}
                 alt="favicon"
+                className="flex-shrink-0"
                 style={{
                   width: 32,
                   height: 32,
@@ -142,88 +188,84 @@ export default function LinksfromCategory() {
                   borderRadius: 4,
                 }}
               />
-              <div className="overflow-hidden w-100 d-flex flex-column justify-content-center">
+              <div className="min-w-0 w-100 d-flex flex-column justify-content-center">
                 <h5 className="card-title mb-1 text-truncate" title={link.name}>
-                  {link.name.length > 25
-                    ? link.name.slice(0, 25) + "..."
-                    : link.name}
+                  {link.name}
                 </h5>
                 {link.description && (
-                  <p className="card-text small mb-0 text-wrap">
+                  <p className="card-text small mb-0 link-card-desc">
                     {link.description}
                   </p>
                 )}
-                <div className="mt-1"><LinkHealthBadge result={healthResults[link.link]} /></div>
+                <div className="mt-1">
+                  <LinkHealthBadge result={healthResults[link.link]} />
+                </div>
               </div>
             </a>
-            {hoveredLink === link.id && renderActionsCard(link.id)}
+            {renderActionsCard(link.id)}
           </div>
         </div>
       ))}
     </div>
   );
-  //Acciones de edición y eliminación en vista de card
-  const renderActionsCard = (linkId) => (
-    <div className="action-buttons">
+
+  const renderActionsList = (linkId) => (
+    <div className="d-flex flex-wrap gap-1 justify-content-end flex-shrink-0 link-list-actions">
       <button
-        className="icon-btn"
+        type="button"
+        className="btn btn-sm btn-outline-info d-inline-flex align-items-center gap-1"
         title="Código QR"
         aria-label="Código QR"
-        onClick={(e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          const found = links.find((l) => l.id === linkId);
-          if (found) setQrLink(found);
-        }}
+        onClick={(e) => openQr(e, linkId)}
       >
         <QrCode size={14} />
+        <span className="d-none d-md-inline">QR</span>
       </button>
       <button
-        className="icon-btn edit-btn"
-        id="btn-edit"
-        onClick={(e) => {
-          e.stopPropagation();
-          navigate(`/categories/${id}/edit-link/${linkId}`);
-        }}
+        type="button"
+        className="btn btn-sm btn-outline-primary d-inline-flex align-items-center gap-1"
+        title="Editar"
+        aria-label="Editar enlace"
+        onClick={(e) => goToEdit(e, linkId)}
       >
         <FontAwesomeIcon icon={faEdit} />
+        <span className="d-none d-md-inline">Editar</span>
       </button>
       <button
-        className="icon-btn delete-btn"
-        id="btn-delete"
-        onClick={(e) => {
-          e.stopPropagation();
-          handleDelete(linkId);
-        }}
+        type="button"
+        className="btn btn-sm btn-outline-danger d-inline-flex align-items-center gap-1"
+        title="Eliminar"
+        aria-label="Eliminar enlace"
+        onClick={(e) => triggerDelete(e, linkId)}
       >
         <FontAwesomeIcon icon={faTrash} />
+        <span className="d-none d-md-inline">Eliminar</span>
       </button>
     </div>
   );
-//Renderizado de enlaces en vista de lista
+
   const renderListView = () => (
     <ul className={`list-group ${theme === "dark" ? "dark-mode" : ""}`}>
       {links.map((link) => (
         <li
           key={link.id}
-          className={`list-group-item d-flex align-items-center justify-content-between ${
+          className={`list-group-item link-list-item d-flex flex-column flex-sm-row align-items-stretch align-items-sm-center justify-content-between gap-2 gap-sm-3 ${
             theme === "dark" ? "dark-mode-item" : ""
           }`}
-          onMouseEnter={() => setHoveredLink(link.id)}
-          onMouseLeave={() => setHoveredLink(null)}
         >
           <a
             href={link.link}
-            className={`text-decoration-none w-100 ${
+            className={`text-decoration-none flex-grow-1 min-w-0 ${
               theme === "dark" ? "text-light" : "text-dark"
             }`}
             target="_blank"
             rel="noopener noreferrer"
           >
-            <div className="d-flex align-items-center gap-4 w-100">
+            <div className="d-flex align-items-start align-items-sm-center gap-3 min-w-0">
               <img
                 src={link.favicon_url || getFaviconUrl(link.link)}
                 alt="favicon"
+                className="flex-shrink-0"
                 style={{
                   width: 32,
                   height: 32,
@@ -232,221 +274,198 @@ export default function LinksfromCategory() {
                   borderRadius: 4,
                 }}
               />
-              <span
-                className="text-truncate-ellipsis fw-bold"
-                title={link.name}
-              >
-                {link.name}
-              </span>
-              <span
-                
-                title={link.description}
-              >
-                {link.description || ""}
-              </span>
-              <LinkHealthBadge result={healthResults[link.link]} />
+              <div className="min-w-0 flex-grow-1">
+                <div className="fw-bold text-truncate" title={link.name}>
+                  {link.name}
+                </div>
+                {link.description && (
+                  <div
+                    className="small text-muted link-list-desc"
+                    title={link.description}
+                  >
+                    {link.description}
+                  </div>
+                )}
+                {healthResults[link.link] && (
+                  <div className="mt-1">
+                    <LinkHealthBadge result={healthResults[link.link]} />
+                  </div>
+                )}
+              </div>
             </div>
           </a>
-          {hoveredLink === link.id && renderActionsList(link.id)}
+          {renderActionsList(link.id)}
         </li>
       ))}
     </ul>
   );
-  //Acciones de edición y eliminación en vista de lista
-  const renderActionsList = (linkId) => (
-    <div className="d-flex gap-2">
+
+  const renderActionsCompact = (linkId) => (
+    <div className="d-flex gap-1 justify-content-center mt-2 pt-2 border-top w-100 compact-actions">
       <button
-        className="btn btn-sm btn-outline-info d-flex align-items-center gap-1"
+        type="button"
+        className="icon-btn"
         title="Código QR"
         aria-label="Código QR"
-        onClick={(e) => {
-          e.stopPropagation();
-          const found = links.find((l) => l.id === linkId);
-          if (found) setQrLink(found);
-        }}
+        onClick={(e) => openQr(e, linkId)}
       >
         <QrCode size={14} />
-        <span>QR</span>
       </button>
       <button
-        className="btn btn-sm btn-outline-primary d-flex align-items-center gap-1"
-        onClick={(e) => {
-          e.stopPropagation();
-          navigate(`/categories/${id}/edit-link/${linkId}`);
-        }}
+        type="button"
+        className="icon-btn edit-btn"
+        title="Editar"
+        aria-label="Editar enlace"
+        onClick={(e) => goToEdit(e, linkId)}
       >
         <FontAwesomeIcon icon={faEdit} />
-        <span>Editar</span>
       </button>
       <button
-        className="btn btn-sm btn-outline-danger d-flex align-items-center gap-1"
-        onClick={(e) => {
-          e.stopPropagation();
-          handleDelete(linkId);
-        }}
+        type="button"
+        className="icon-btn delete-btn"
+        title="Eliminar"
+        aria-label="Eliminar enlace"
+        onClick={(e) => triggerDelete(e, linkId)}
       >
         <FontAwesomeIcon icon={faTrash} />
-        <span>Eliminar</span>
       </button>
     </div>
   );
-//Renderizado de enlaces en vista compacta
-const renderCompactView = () => (
-  <div className="d-flex flex-wrap gap-3 justify-content-center">
-    {links.map((link) => (
-      <div
-        key={link.id}
-        className={`compact-card link-card border rounded p-3 d-flex flex-column align-items-center justify-content-center text-center ${
-          theme === "dark" ? "dark-mode" : ""
-        }`}
-        onMouseEnter={() => setHoveredLink(link.id)}
-        onMouseLeave={() => setHoveredLink(null)}
-        style={{
-          width: "180px",
-          minHeight: "150px",
-        }}
-      >
-        <a
-  href={link.link}
-  className="text-reset text-decoration-none d-flex flex-column align-items-center justify-content-center link-content"
-  target="_blank"
-  rel="noopener noreferrer"
->
-<img
-    src={link.favicon_url || getFaviconUrl(link.link)}
-    alt="favicon"
-    style={{
-      width: 32,
-      height: 32,
-      marginBottom: 8,
-      backgroundColor: theme === "dark" ? "#444" : "#f1f1f1",
-      borderRadius: 4,
-    }}
-  />
-           <span className="fw-semibold text-truncate link-text" style={{ maxWidth: "100%" }}>
-    {link.name}
-  </span>
-  <div className="mt-1">
-    <LinkHealthBadge result={healthResults[link.link]} />
-  </div>
-</a>
-{hoveredLink === link.id && (
-  <div className="compact-actions animate-fade-in">
-    {renderActionsCompact(link.id)}
-  </div>
-)}
-      </div>
-    ))}
-  </div>
-);
 
-//Acciones de edición y eliminación en vista compacta
-const renderActionsCompact = (linkId) => (
-  <div className="d-flex gap-2 justify-content-center mt-2">
-    <button
-      className="icon-btn"
-      title="Código QR"
-      aria-label="Código QR"
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const found = links.find((l) => l.id === linkId);
-        if (found) setQrLink(found);
-      }}
-    >
-      <QrCode size={14} />
-    </button>
-    <button
-      className="icon-btn edit-btn"
-      title="Editar"
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        navigate(`/categories/${id}/edit-link/${linkId}`);
-      }}
-    >
-      <FontAwesomeIcon icon={faEdit} />
-    </button>
-    <button
-      className="icon-btn delete-btn"
-      title="Eliminar"
-      onClick={(e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        handleDelete(linkId);
-      }}
-    >
-      <FontAwesomeIcon icon={faTrash} />
-    </button>
-  </div>
-);
+  const renderCompactView = () => (
+    <div className="row row-cols-2 row-cols-sm-3 row-cols-md-4 row-cols-lg-5 g-3">
+      {links.map((link) => (
+        <div key={link.id} className="col">
+          <div
+            className={`compact-card link-card border rounded p-3 h-100 d-flex flex-column align-items-center justify-content-between text-center ${
+              theme === "dark" ? "dark-mode" : ""
+            }`}
+          >
+            <a
+              href={link.link}
+              className="text-reset text-decoration-none d-flex flex-column align-items-center justify-content-center w-100 min-w-0 link-content"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              <img
+                src={link.favicon_url || getFaviconUrl(link.link)}
+                alt="favicon"
+                style={{
+                  width: 32,
+                  height: 32,
+                  marginBottom: 8,
+                  backgroundColor: theme === "dark" ? "#444" : "#f1f1f1",
+                  borderRadius: 4,
+                }}
+              />
+              <span
+                className="fw-semibold text-truncate link-text w-100"
+                title={link.name}
+              >
+                {link.name}
+              </span>
+              {healthResults[link.link] && (
+                <div className="mt-1">
+                  <LinkHealthBadge result={healthResults[link.link]} />
+                </div>
+              )}
+            </a>
+            {renderActionsCompact(link.id)}
+          </div>
+        </div>
+      ))}
+    </div>
+  );
 
-//Renderizado del componente
   return (
-    <div className="container mt-4">
-      <div className="row mb-3">
-        {/* Columna izquierda - Título y descripción */}
-        <div className="col-md-8">
+    <div className="container mt-4 pb-4">
+      <div className="row g-3 align-items-start mb-3">
+        <div className="col-12 col-lg-7 min-w-0">
           {loading ? (
             <div className="skeleton skeleton-title"></div>
           ) : (
             <div>
-              <h2 style={{ color: category?.color }}>
+              <h2
+                className="mb-1"
+                style={{ color: category?.color, overflowWrap: "anywhere" }}
+              >
                 {category?.name || "Categoría no encontrada"}
               </h2>
-              {category?.description && <p className="mb-0">{category.description}</p>}
+              {category?.description && (
+                <p className="mb-0 text-muted">{category.description}</p>
+              )}
             </div>
           )}
         </div>
-  
-        {/* Columna derecha - Botones */}
-        <div className="col-md-4">
-          <div className="d-flex flex-column align-items-end">
-            {/* Grupo de botones superiores */}
-            <div className="d-flex mb-2">
-              <Link to="/categories" className="btn btn-outline-secondary me-2">
-                Volver
+
+        <div className="col-12 col-lg-5">
+          <div className="d-flex flex-column align-items-stretch align-items-lg-end gap-2">
+            <div className="d-flex flex-wrap gap-2 justify-content-start justify-content-lg-end category-links-toolbar">
+              <Link
+                to="/categories"
+                className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
+              >
+                <ArrowLeft size={15} />
+                <span>Volver</span>
               </Link>
               <button
                 type="button"
-                className="btn btn-outline-secondary d-inline-flex align-items-center gap-1"
+                className="btn btn-sm btn-outline-secondary d-inline-flex align-items-center gap-1"
                 onClick={handleCheckHealth}
                 disabled={checkingHealth || links.length === 0}
                 title="Verificar si los enlaces responden correctamente"
               >
                 <Activity size={15} />
-                <span>{checkingHealth ? "Verificando..." : "Verificar enlaces"}</span>
+                <span>
+                  {checkingHealth ? "Verificando..." : "Verificar enlaces"}
+                </span>
               </button>
               <button
                 type="button"
-                className="btn btn-outline-dark"
+                className="btn btn-sm btn-primary d-inline-flex align-items-center gap-1"
                 id="add-info"
                 onClick={() => setShowCreateModal(true)}
               >
-                Agregar Enlace
+                <Plus size={15} />
+                <span>Agregar enlace</span>
               </button>
             </div>
-  
-            {/* Grupo de botones de vista */}
-            <div className="btn-group" role="group">
+
+            <div
+              className="btn-group btn-group-sm align-self-start align-self-lg-end"
+              role="group"
+              aria-label="Cambiar vista de enlaces"
+            >
               <button
-                className={`btn ${theme === 'dark' ? 'btn-dark' : 'btn-light'} ${view === 'cards' ? 'active' : ''}`}
+                type="button"
+                className={`btn ${theme === "dark" ? "btn-dark" : "btn-light"} ${
+                  view === "cards" ? "active" : ""
+                }`}
                 onClick={() => changeView("cards")}
                 title="Vista de tarjetas"
+                aria-label="Vista de tarjetas"
               >
                 <FontAwesomeIcon icon={faTh} />
               </button>
               <button
-                className={`btn ${theme === 'dark' ? 'btn-dark' : 'btn-light'} ${view === 'list' ? 'active' : ''}`}
+                type="button"
+                className={`btn ${theme === "dark" ? "btn-dark" : "btn-light"} ${
+                  view === "list" ? "active" : ""
+                }`}
                 onClick={() => changeView("list")}
                 title="Vista de lista"
+                aria-label="Vista de lista"
               >
                 <FontAwesomeIcon icon={faList} />
               </button>
               <button
-                className={`btn ${theme === 'dark' ? 'btn-dark' : 'btn-light'} ${view === 'compact' ? 'active' : ''}`}
+                type="button"
+                className={`btn ${theme === "dark" ? "btn-dark" : "btn-light"} ${
+                  view === "compact" ? "active" : ""
+                }`}
                 onClick={() => changeView("compact")}
                 title="Vista compacta"
+                aria-label="Vista compacta"
               >
                 <FontAwesomeIcon icon={faGripHorizontal} />
               </button>
@@ -475,7 +494,9 @@ const renderActionsCompact = (linkId) => (
           }
         })()
       ) : (
-        <p className={`text-center w-100 ${theme === 'dark' ? 'text-light' : ''}`}>
+        <p
+          className={`text-center w-100 ${theme === "dark" ? "text-light" : ""}`}
+        >
           No hay enlaces en esta categoría.
         </p>
       )}
