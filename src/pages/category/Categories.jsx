@@ -30,6 +30,7 @@ export default function Categories({ initialCreateOpen = false }) {
     <PageContainer>
       <PageHeader
         title="Mis Categorías"
+        subtitle="Tu biblioteca privada para guardar y ordenar enlaces por temas. Luego podrás usarlos en tus Linkers."
         action={
           <>
             <button

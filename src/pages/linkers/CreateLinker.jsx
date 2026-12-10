@@ -10,6 +10,11 @@ import DynamicCategoriesSelector from "../../components/linkers/DynamicCategorie
 import CategoryLinksSelector from "../../components/linkers/CategoryLinksSelector";
 import RichBlockBuilder from "../../components/linkers/RichBlockBuilder";
 import LinkerRightPanel from "../../components/linkers/LinkerRightPanel";
+import {
+  LinkerContentSourcePills,
+  LinkerMobileSaveBar,
+  LinkerMobileTabs,
+} from "../../components/linkers/LinkerMobileNav";
 import LinkerAccessSettings, {
   localDatetimeToIso,
   validateAccessSettings,
@@ -59,6 +64,8 @@ export default function CreateLinker() {
   const [error, setError] = useState(null);
   const [saving, setSaving] = useState(false);
 
+  const [mobileTab, setMobileTab] = useState("info");
+  const [contentMode, setContentMode] = useState("links");
   const [showSaveModal, setShowSaveModal] = useState(false);
   const [newLinksToSave, setNewLinksToSave] = useState([]);
 
@@ -345,10 +352,22 @@ export default function CreateLinker() {
 
   return (
     <PageContainer>
-      <PageHeader title="Crear Linker" sticky action={<button className="btn btn-outline-secondary" onClick={() => navigate("/linkers")}>Volver</button>} />
+      <PageHeader
+        title="Crear Linker"
+        subtitle="Arma una página compartible (/l/...) con links de tus categorías, enlaces sueltos o bloques."
+        sticky
+        action={<button className="btn btn-outline-secondary" onClick={() => navigate("/linkers")}>Volver</button>}
+      />
+
+      <LinkerMobileTabs
+        activeTab={mobileTab}
+        onChange={setMobileTab}
+        itemCount={selectedItems.length + dynamicCategoryIds.length}
+      />
 
       <div className="row g-4 align-items-start">
         <div className="col-md-6">
+          <div className={mobileTab === "info" ? "" : "d-none d-md-block"}>
           <div className="app-card p-4 mb-4 w-100">
             <h5 className="mb-3">Información del Linker</h5>
             <div className="mb-3">
@@ -388,6 +407,20 @@ export default function CreateLinker() {
             onChangeExpiresAt={setExpiresAt}
           />
 
+          </div>
+
+          <div className={mobileTab === "content" ? "" : "d-none d-md-block"}>
+            <LinkerContentSourcePills
+              activeSource={contentMode}
+              onChange={setContentMode}
+              sources={[
+                { id: "links", label: "Mis links" },
+                { id: "dynamic", label: "Cat. dinámica" },
+                { id: "quick", label: "Link rápido" },
+                { id: "rich", label: "Bloque rico" },
+              ]}
+            />
+            <div className={contentMode === "links" ? "" : "d-none d-md-block"}>
           <CategoryLinksSelector
             title="Mis Links"
             subtitle="Selecciona links de tus categorías para agregarlos al Linker."
@@ -400,6 +433,8 @@ export default function CreateLinker() {
             onToggleLink={toggleLink}
           />
 
+            </div>
+            <div className={contentMode === "dynamic" ? "" : "d-none d-md-block"}>
           <DynamicCategoriesSelector
             categories={categories}
             linkedCategoryIds={dynamicCategoryIds}
@@ -407,15 +442,22 @@ export default function CreateLinker() {
             onChange={handleDynamicCategoriesChange}
           />
 
+            </div>
+            <div className={contentMode === "quick" ? "" : "d-none d-md-block"}>
           <QuickLinkInput
             onAdd={addQuickLink}
             subtitle="Este link solo se guardará en el Linker, no en tus categorías."
           />
 
+            </div>
+            <div className={contentMode === "rich" ? "" : "d-none d-md-block"}>
           <RichBlockBuilder onAdd={addRichBlock} themeColor={themeColor} />
+            </div>
+          </div>
         </div>
 
         <LinkerRightPanel
+          className={mobileTab === "review" ? "" : "d-none d-md-block"}
           panelTitle="Links seleccionados"
           emptyText="Selecciona links de tus categorías o agrega nuevos."
           submitLabel="Crear Linker"
@@ -437,6 +479,14 @@ export default function CreateLinker() {
           expiresAt={expiresAt}
         />
       </div>
+
+      <LinkerMobileSaveBar
+        itemCount={selectedItems.length + dynamicCategoryIds.length}
+        saving={saving}
+        submitLabel="Crear Linker"
+        error={error}
+        onSave={handleSave}
+      />
 
       {showSaveModal && (
         <div className="save-links-overlay">

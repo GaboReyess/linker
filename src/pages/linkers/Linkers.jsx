@@ -48,7 +48,11 @@ export default function Linkers() {
 
   return (
     <PageContainer>
-      <PageHeader title="Mis Linkers" action={<Link to="/linkers/create" className="btn btn-outline-dark" id="add-info">Crear Linker</Link>} />
+      <PageHeader
+        title="Mis Linkers"
+        subtitle="Páginas públicas o con PIN (/l/...) para compartir colecciones de tus enlaces con quien quieras."
+        action={<Link to="/linkers/create" className="btn btn-primary" id="add-info">Crear Linker</Link>}
+      />
 
       {isLoading ? (
         <div className="row row-cols-1 row-cols-md-3 g-4">
