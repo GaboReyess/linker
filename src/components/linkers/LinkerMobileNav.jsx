@@ -4,7 +4,6 @@
  */
 export function LinkerMobileTabs({
   activeTab,
-  onChange,
   itemCount = 0,
   showInfoTab = true,
 }) {
@@ -20,22 +19,18 @@ export function LinkerMobileTabs({
   return (
     <div
       className="d-md-none linker-mobile-tabs mb-3"
-      role="tablist"
-      aria-label="Pasos del editor"
+      aria-label="Progreso del editor"
     >
       {tabs.map((tab) => (
-        <button
+        <span
           key={tab.id}
-          type="button"
-          role="tab"
-          aria-selected={activeTab === tab.id}
-          className={`linker-mobile-tab-btn ${
-            activeTab === tab.id ? "is-active" : ""
-          }`}
-          onClick={() => onChange(tab.id)}
+          aria-current={activeTab === tab.id ? "step" : undefined}
+          className={`linker-mobile-tab-btn text-center ${activeTab === tab.id ? "is-active" : ""}`}
+
+
         >
           {tab.label}
-        </button>
+        </span>
       ))}
     </div>
   );
