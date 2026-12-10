@@ -801,7 +801,7 @@ export default function EditLinker() {
                   />
                 </div>
                 <div className="mb-3">
-                  <label className="form-label">Slug (URL)</label>
+                  <label className="form-label">Slug (URL) <span className="text-muted fw-normal small">(opcional)</span></label>
                   <div className="input-group">
                     <span className="input-group-text">/l/</span>
                     <input
@@ -823,7 +823,7 @@ export default function EditLinker() {
                   </small>
                 </div>
                 <div className="mb-3">
-                  <label className="form-label">Descripción</label>
+                  <label className="form-label">Descripción <span className="text-muted fw-normal small">(opcional)</span></label>
                   <textarea
                     className="form-control"
                     value={description}
@@ -834,7 +834,7 @@ export default function EditLinker() {
                   />
                 </div>
                 <div className="mb-3">
-                  <label className="form-label">Color del Linker</label>
+                  <label className="form-label">Color del Linker <span className="text-muted fw-normal small">(opcional)</span></label>
                   <div className="d-flex align-items-center gap-3">
                     <input
                       type="color"
